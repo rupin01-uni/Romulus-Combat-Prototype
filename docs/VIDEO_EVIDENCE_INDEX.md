@@ -1,7 +1,7 @@
 # Romulus Combat Prototype — Video Evidence Index
 
 **Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
-**Evidence status:** Nine earlier milestone videos have on-page GitHub video attachments in the [README](../README.md). Two additional final-combat-reaction recordings were supplied on 7 December 2026 and are awaiting GitHub video attachment.
+**Evidence status:** Nine earlier milestone videos have on-page GitHub video attachments in the [README](../README.md). Two additional final-combat-reaction recordings were supplied and embedded as GitHub video attachments, bringing the showcase to eleven clips.
 
 ## Received training-dummy recordings
 
@@ -21,14 +21,14 @@
 
 ## Final combat reaction recordings (new)
 
-Two short recordings were received and their file formats and durations checked. They have not yet been attached to the GitHub README.
+Two short recordings were received and embedded directly in the GitHub README.
 
 | Recording | Duration | File size | Purpose | GitHub status |
 |---|---:|---:|---|---|
-| `Romulus_Jailing_Final.mp4` | 11.57 s | 4.8 MiB | Jailing, temporary movement/attack lock after knockback | Pending attachment |
-| `Romulus_BlockedChain_Knockback_Final.mp4` | 6.70 s | 2.6 MiB | Guard held through overhead/reverse, stronger defender knockback | Pending attachment |
+| [Romulus_Jailing_Final.mp4](https://github.com/user-attachments/assets/80499361-49bf-45a7-a267-31b3c5223271) | 11.57 s | 4.8 MiB | Jailing, temporary movement/attack lock after knockback | Embedded |
+| [Romulus_BlockedChain_Knockback_Final.mp4](https://github.com/user-attachments/assets/8f7b1229-cd40-4cc2-a851-cd903a489225) | 6.70 s | 2.6 MiB | Guard held through overhead/reverse, stronger defender knockback | Embedded |
 
-Both files are below the 10 MB GitHub README-editor video attachment threshold. The clips must be attached to the matching **Final combat reactions** headings before we can add verified playback links here.
+Both files are embedded below the matching **Final combat reactions** headings in the README.
 
 ## Earlier combat-development footage
 
