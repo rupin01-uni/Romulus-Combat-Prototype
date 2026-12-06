@@ -95,6 +95,22 @@ https://github.com/user-attachments/assets/935e3329-177d-48e8-a4fd-2d5b266bb14a
 
 For the complete development history, see the [milestone report](docs/TRAINING_DUMMY_MILESTONE.md). For all filenames and evidence status, see the [video index](docs/VIDEO_EVIDENCE_INDEX.md).
 
+### 4. Final combat reactions
+
+These two clips demonstrate the final training-dummy behaviour added after the earlier recovery and guard tests.
+
+#### Jailing — movement and attack lock
+
+After a successful overhead hit and knockback, the dummy is briefly unable to move or attack. Its legitimate guard opportunities are preserved.
+
+**VIDEO SLOT — drag `Romulus_Jailing_Final.mp4` here in GitHub's README editor.**
+
+#### Blocked chain — stronger defender knockback
+
+When the dummy blocks the overhead, it holds guard through the reverse; the defended reverse does no damage but pushes the guarding enemy farther away, while Romulus recoils.
+
+**VIDEO SLOT — drag `Romulus_BlockedChain_Knockback_Final.mp4` here in GitHub's README editor.**
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
