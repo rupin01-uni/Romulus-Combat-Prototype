@@ -103,13 +103,21 @@ These two clips demonstrate the final training-dummy behaviour added after the e
 
 After a successful overhead hit and knockback, the dummy is briefly unable to move or attack. Its legitimate guard opportunities are preserved.
 
-**VIDEO SLOT — drag `Romulus_Jailing_Final.mp4` here in GitHub's README editor.**
+
+
+https://github.com/user-attachments/assets/80499361-49bf-45a7-a267-31b3c5223271
+
+
 
 #### Blocked chain — stronger defender knockback
 
 When the dummy blocks the overhead, it holds guard through the reverse; the defended reverse does no damage but pushes the guarding enemy farther away, while Romulus recoils.
 
-**VIDEO SLOT — drag `Romulus_BlockedChain_Knockback_Final.mp4` here in GitHub's README editor.**
+
+
+https://github.com/user-attachments/assets/8f7b1229-cd40-4cc2-a851-cd903a489225
+
+
 
 ## What is implemented?
 
