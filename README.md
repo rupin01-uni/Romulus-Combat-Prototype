@@ -119,6 +119,28 @@ https://github.com/user-attachments/assets/8f7b1229-cd40-4cc2-a851-cd903a489225
 
 
 
+### 5. Earlier combat development — input timing & hitstop
+
+These recordings show the foundations developed **before** the completed training-dummy milestone.
+
+#### Slash input timing — BEFORE → AFTER
+
+The original input-delay problem and the subsequent timing improvements.
+
+**Before:** [Watch the original slash input-delay recording](gameplay/basic_attack_input/Slash_inputdelaybefore.mp4)
+
+**After:** [Watch the improved slash input-delay recording](gameplay/basic_attack_input/Slash_inputdelayafter.mp4)
+
+#### Hitstop & impact synchronisation
+
+A short demonstration of how impact timing and hitstop give successful strikes clearer feedback.
+
+[Watch the hitstop and impact-sync recording](Romulus_Hitstop_ImpactSync_Final.mp4)
+
+**Read more:** [Basic attack input development report](Romulus_Basic_Attack_Input_Development_Report_v0.2.docx) · [Hitstop implementation report](Romulus_Hitstop_Impact_Synchronisation_Development_Report.docx)
+
+> These three recordings are already committed as MP4 files in the repository. The links open their GitHub file pages; playback depends on GitHub's file preview. The eleven newer training-dummy recordings above are embedded directly on this page.
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
