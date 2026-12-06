@@ -1,48 +1,56 @@
 # Romulus Combat Prototype — Video Evidence Index
 
-**Milestone:** Training Dummy Behaviour (accepted by developer, 7 December 2026)  
-**Status:** Documentation published; media links pending file upload.
+**Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
+**Evidence status:** Nine milestone videos received and verified as readable MP4 files in the ChatGPT conversation. **The MP4 bytes are not yet present in GitHub.** No video link is claimed until GitHub confirms it.
 
-This index separates **recordings confirmed present in the current conversation files** from **recordings reported as saved on the developer's computer**. A filename here does not mean a video has been pushed to the repository.
+## Received training-dummy recordings
 
-## Recordings available in the current conversation
+| Recording | Duration | Size (MiB) | What it is intended to show |
+|---|---:|---:|---|
+| `Romulus_GuardRhythm_Before.mp4` | 14.7 s | 6.1 | BEFORE: guard rhythm and pressure |
+| `Romulus_EnemyGuard_After.mp4` | 15.4 s | 6.5 | AFTER: guarding adjustment |
+| `Romulus_SwordCollision_Before.mp4` | 18.0 s | 7.7 | BEFORE: hitbox detection issues |
+| `Romulus_SwordCollision_After.mp4` | 16.0 s | 6.7 | AFTER: simplified collision profiles |
+| `Romulus_Knockback_Directional_Fixed.mp4` | 25.6 s | 11.0 | Directional enemy knockback |
+| `Enemyguardknockback.mp4` | 11.2 s | 4.6 | Guard-impact knockback/recoil |
+| `Romulus_Attack_Interruption_Recovery.mp4` | 20.0 s | 8.6 | Attack interruption and recovery |
+| `Romulus_Enemy_Pursuit_Attack.mp4` | 14.8 s | 6.2 | Enemy pursuit and attack |
+| `Romulus_Enemy_Guard_Behaviour.mp4` | 29.4 s | 12.8 | Enemy guarding behaviour |
 
-| File | Purpose | GitHub status |
-|---|---|---|
-| `Slash_inputdelaybefore.mp4` | Before: early slash input-delay behaviour | Not uploaded to GitHub |
-| `Slash_inputdelayafter.mp4` | After: slash input-delay refinement | Not uploaded to GitHub |
-| `Romulus_Hitstop_ImpactSync_Final.mp4` | Final hitstop and impact-sync demonstration | Not uploaded to GitHub |
+**Total received for this milestone:** 9 clips, approximately 89 seconds? No — the combined duration is **165.1 seconds** (about 2 min 45 sec) and approximately 70 MiB. These are uploaded conversation attachments, **not committed repository assets**.
 
-These are earlier combat-prototype recordings, **not verified substitutes for the final training-dummy milestone**.
+## Earlier combat-development footage
 
-## Developer's locally reported training-dummy recordings
+The following three additional recordings were available separately in conversation context but are outside the nine-file training-dummy batch:
 
-| Expected filename | Demonstrates | Verification status |
-|---|---|---|
-| `Romulus_GuardRhythm_Before.mp4` | Guard pressure before adjustments | Name mentioned in development; file not provided here |
-| `Romulus_EnemyGuard_After.mp4` | Guard reaction after adjustment | Name mentioned; file not provided here |
-| `Romulus_Knockback_Directional_Fixed.mp4` | Correct directional knockback | Name mentioned; file not provided here |
-| `Romulus_BlockedAttack_Recoil.mp4` or `Enemyguardknockback.mp4` | Blocked sword recoil | Exact local filename needs confirmation |
-| `Romulus_Enemy_Pursuit_Attack.mp4` | Detection, chase and windup attack | Name mentioned; file not provided here |
-| `Romulus_Enemy_Guard_Behaviour.mp4` | Guard eligibility and reactions | Name mentioned; file not provided here |
-| `Romulus_SwordCollision_Before.mp4` | Collision before simplification | Recording not confirmed |
-| `Romulus_SwordCollision_After.mp4` | Simplified two-profile hitbox, accepted | Recording confirmed by developer; file not provided here |
-| `Romulus_TrainingDummy_Complete.mp4` | Final dummy showcase | Suggested; recording not confirmed |
+- `Slash_inputdelaybefore.mp4` — BEFORE slash input-delay (17.0 s; 7.2 MiB)
+- `Slash_inputdelayafter.mp4` — AFTER slash input-delay (13.1 s; 5.5 MiB)
+- `Romulus_Hitstop_ImpactSync_Final.mp4` — final hitstop/impact sync (17.7 s; 7.5 MiB)
 
-## What the final showcase should demonstrate
+## Recommended repository media paths
 
-1. Four-direction normal/reverse sword contact, with impact frames and appropriately sized collision profiles.
-2. Unblocked overhead (10 damage, knockback) and reverse (18 damage, no further normal knockback).
-3. Jailing/recovery: dummy cannot move or attack during the lock.
-4. Blocked overhead → guarded reverse, no damage, stronger guarded-reverse knockback and Romulus block recoil.
-5. Guard opportunity after three **complete** (two-swing) chains; Romulus can continue inputs.
-6. Pursuit, windup attacks, training-mode AI toggle (F).
+Upload verified clips as `media/training-dummy/<original-filename>.mp4`. Preserve filenames to match this index and BEFORE/AFTER comparisons. GitHub web uploads can accept individual files of this size; GitHub Desktop or Git CLI is also suitable. Do **not** add links until upload completes.
 
-## Publishing media
+## Mechanics covered in the milestone
 
-- Review footage first to avoid exposing personal information, desktop notifications or unrelated windows.
-- Place curated clips in `media/` if they fit GitHub's size constraints; otherwise use Git LFS or external video hosting.
-- Add actual links **only after verifying that each video exists at the destination**.
-- The authoritative working Godot project/scripts and scene settings should be committed separately from this documentation. Do not treat a reconstructed chat script as a verified snapshot of the local working build.
+- Normal overhead: 10 damage with knockback
+- Reverse: 18 damage, without normal knockback
+- Guard: prevents damage, Romulus recoils
+- Blocked overhead can hold guard through reverse; blocked reverse pushes the defender farther away
+- Damage interrupts dummy attacks; recovery and jailing stop movement/attacks
+- Guard opportunity after three complete overhead/reverse chains, without capping player input
+- Simplified directional sword collision; collision active at overhead frame 4 and reverse frame 2
+- Dummy detection/pursuit/attack, F-key training-mode toggle
 
-See [Training Dummy Milestone Report](TRAINING_DUMMY_MILESTONE.md) and [Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md).
+**Do not infer that a particular mechanic has been visually verified solely from a filename.** Review the clip before making portfolio claims.
+
+## Related documents
+
+- [Training Dummy Milestone Report](TRAINING_DUMMY_MILESTONE.md)
+- [Romulus Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md)
+
+## Pending publishing actions
+
+1. Upload actual MP4 files to the repo (or use approved video hosting) and verify file URLs.
+2. Update this index with clickable links and optionally embed selected highlights into the README.
+3. Commit the exact local Godot scenes and scripts separately: chat-reconstructed scripts are **not** a verified archive of the running local build.
