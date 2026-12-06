@@ -8,7 +8,7 @@ Romulus is an independent game-development portfolio project exploring deliberat
 
 ## Watch Romulus in action
 
-**Gameplay recordings are being added as inline GitHub videos.** The clips exist, but the players are **not embedded yet**. Once published here, visitors will be able to press Play on this page without downloading anything.
+**Watch the before-and-after sword collision comparison below.** Other combat demonstrations are being added as inline videos.
 
 ### 1. Sword collision — BEFORE → AFTER
 
@@ -23,8 +23,6 @@ https://github.com/user-attachments/assets/e14bc92a-6b2d-4508-9b58-dd737a5f0d6e
 
 https://github.com/user-attachments/assets/bab932d2-7f1e-466f-bf4e-affc2eaa3478
 
-
-*Video players pending GitHub media attachment.*
 
 ### 2. Enemy guard rhythm — BEFORE → AFTER
 
