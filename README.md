@@ -1,3 +1,5 @@
+
+https://github.com/user-attachments/assets/940592b3-f356-4a42-82aa-f52998c1731e
 # Romulus — 2D Sword Combat Prototype
 
 **A timing-focused action combat system built with Godot 4 and GDScript.**
@@ -10,8 +12,17 @@ Romulus is an independent game-development portfolio project exploring deliberat
 
 ### 1. Sword collision — BEFORE → AFTER
 
-**Before:** Slash visuals and hit detection did not consistently agree.  
+**Before:** Slash visuals and hit detection did not consistently agree. 
+
+
+https://github.com/user-attachments/assets/e14bc92a-6b2d-4508-9b58-dd737a5f0d6e
+
+
 **After:** Two simple, direction-aware collision profiles, tested across facing directions, replaced overcomplicated per-frame collision experiments.
+
+
+https://github.com/user-attachments/assets/bab932d2-7f1e-466f-bf4e-affc2eaa3478
+
 
 *Video players pending GitHub media attachment.*
 
