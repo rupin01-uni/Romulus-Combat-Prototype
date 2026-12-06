@@ -1,4 +1,6 @@
 
+https://github.com/user-attachments/assets/ae6218c9-5750-470c-a108-3aca4e68ae7b
+
 https://github.com/user-attachments/assets/940592b3-f356-4a42-82aa-f52998c1731e
 # Romulus — 2D Sword Combat Prototype
 
@@ -27,7 +29,16 @@ https://github.com/user-attachments/assets/bab932d2-7f1e-466f-bf4e-affc2eaa3478
 ### 2. Enemy guard rhythm — BEFORE → AFTER
 
 **Before:** Guard opportunities and combo pressure required adjustment.  
+
+
+https://github.com/user-attachments/assets/0c0ba796-670a-43ac-a578-9a87640f1ea9
+
+
 **After:** Guarding responds to the two-strike chain system, with blocking, recovery, and recoil.
+
+
+https://github.com/user-attachments/assets/ba69803d-4c4c-48d7-8881-7a21edd82a82
+
 
 *Video players pending GitHub media attachment.*
 
