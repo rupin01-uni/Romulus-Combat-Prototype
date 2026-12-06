@@ -1,23 +1,23 @@
 # Romulus Combat Prototype — Video Evidence Index
 
 **Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
-**Evidence status:** Nine milestone videos received and verified as readable MP4 files in the ChatGPT conversation. **The MP4 bytes are not yet present in GitHub.** No video link is claimed until GitHub confirms it.
+**Evidence status:** All nine milestone videos have on-page GitHub video attachments in the [README](../README.md). The files are hosted as GitHub user attachments rather than tracked files in the repository tree.
 
 ## Received training-dummy recordings
 
 | Recording | Duration | Size (MiB) | What it is intended to show |
 |---|---:|---:|---|
-| `Romulus_GuardRhythm_Before.mp4` | 14.7 s | 6.1 | BEFORE: guard rhythm and pressure |
-| `Romulus_EnemyGuard_After.mp4` | 15.4 s | 6.5 | AFTER: guarding adjustment |
-| `Romulus_SwordCollision_Before.mp4` | 18.0 s | 7.7 | BEFORE: hitbox detection issues |
-| `Romulus_SwordCollision_After.mp4` | 16.0 s | 6.7 | AFTER: simplified collision profiles |
-| `Romulus_Knockback_Directional_Fixed.mp4` | 25.6 s | 11.0 | Directional enemy knockback |
-| `Enemyguardknockback.mp4` | 11.2 s | 4.6 | Guard-impact knockback/recoil |
-| `Romulus_Attack_Interruption_Recovery.mp4` | 20.0 s | 8.6 | Attack interruption and recovery |
-| `Romulus_Enemy_Pursuit_Attack.mp4` | 14.8 s | 6.2 | Enemy pursuit and attack |
-| `Romulus_Enemy_Guard_Behaviour.mp4` | 29.4 s | 12.8 | Enemy guarding behaviour |
+| [Romulus_GuardRhythm_Before.mp4](https://github.com/user-attachments/assets/0c0ba796-670a-43ac-a578-9a87640f1ea9) | 14.7 s | 6.1 | BEFORE: guard rhythm and pressure |
+| [Romulus_EnemyGuard_After.mp4](https://github.com/user-attachments/assets/ba69803d-4c4c-48d7-8881-7a21edd82a82) | 15.4 s | 6.5 | AFTER: guarding adjustment |
+| [Romulus_SwordCollision_Before.mp4](https://github.com/user-attachments/assets/e14bc92a-6b2d-4508-9b58-dd737a5f0d6e) | 18.0 s | 7.7 | BEFORE: hitbox detection issues |
+| [Romulus_SwordCollision_After.mp4](https://github.com/user-attachments/assets/bab932d2-7f1e-466f-bf4e-affc2eaa3478) | 16.0 s | 6.7 | AFTER: simplified collision profiles |
+| [Romulus_Knockback_Directional_Fixed.mp4](https://github.com/user-attachments/assets/c9b56efa-c7f0-4abd-994f-d0eb13411983) | 25.6 s | 11.0 | Directional enemy knockback |
+| [Enemyguardknockback.mp4](https://github.com/user-attachments/assets/c9e16b05-c2a2-41ea-9fd4-c687e2817da8) | 11.2 s | 4.6 | Guard-impact knockback/recoil |
+| [Romulus_Attack_Interruption_Recovery.mp4](https://github.com/user-attachments/assets/935e3329-177d-48e8-a4fd-2d5b266bb14a) | 20.0 s | 8.6 | Attack interruption and recovery |
+| [Romulus_Enemy_Pursuit_Attack.mp4](https://github.com/user-attachments/assets/a13cb308-b23e-4904-a9e1-55e6a3e235a6) | 14.8 s | 6.2 | Enemy pursuit and attack |
+| [Romulus_Enemy_Guard_Behaviour.mp4](https://github.com/user-attachments/assets/4db11d49-5d14-4957-8da9-c03297381da9) | 29.4 s | 12.8 | Enemy guarding behaviour |
 
-**Total received for this milestone:** 9 clips, approximately 89 seconds? No — the combined duration is **165.1 seconds** (about 2 min 45 sec) and approximately 70 MiB. These are uploaded conversation attachments, **not committed repository assets**.
+**Total evidence for this milestone:** 9 clips (about 2 min 45 sec). All are embedded in the README using GitHub attachment URLs; these are not separate version-controlled repository files.
 
 ## Earlier combat-development footage
 
@@ -29,7 +29,7 @@ The following three additional recordings were available separately in conversat
 
 ## Recommended repository media paths
 
-Upload verified clips as `media/training-dummy/<original-filename>.mp4`. Preserve filenames to match this index and BEFORE/AFTER comparisons. GitHub web uploads can accept individual files of this size; GitHub Desktop or Git CLI is also suitable. Do **not** add links until upload completes.
+The nine clips are embedded as GitHub user-attachment URLs in the [README](../README.md). Two larger recordings were compressed before attachment. GitHub attachments are not version-controlled source media; retain originals locally.
 
 ## Mechanics covered in the milestone
 
@@ -49,8 +49,9 @@ Upload verified clips as `media/training-dummy/<original-filename>.mp4`. Preserv
 - [Training Dummy Milestone Report](TRAINING_DUMMY_MILESTONE.md)
 - [Romulus Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md)
 
-## Pending publishing actions
+## Remaining portfolio maintenance
 
-1. Upload actual MP4 files to the repo (or use approved video hosting) and verify file URLs.
-2. Update this index with clickable links and optionally embed selected highlights into the README.
-3. Commit the exact local Godot scenes and scripts separately: chat-reconstructed scripts are **not** a verified archive of the running local build.
+1. Preserve original high-quality MP4 files locally; GitHub attachments are publication copies, not a versioned backup.
+2. Commit a verified snapshot of the working Godot scenes and scripts. Do not substitute scripts reconstructed from chat for the locally tested project.
+3. Optionally add a 30–60 second highlights reel in a future milestone.
+
