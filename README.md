@@ -1,81 +1,74 @@
-# Romulus — 2D Combat Prototype
+# Romulus — 2D Sword Combat Prototype
 
-### A timing-focused melee combat system developed in Godot 4
+**A timing-focused action combat system built with Godot 4 and GDScript.**
 
-## Project Overview
+Romulus is an independent game-development portfolio project exploring deliberate swordplay, precise combo timing, meaningful blocking and responsive enemies. The prototype is not a finished game; this repository documents the playable combat systems and how they evolved through testing.
 
-Romulus is an independently designed 2D melee-combat prototype exploring deliberate swordplay, precise combo timing, attack commitment, and reactive enemy behaviour.
+## Watch Romulus in action
 
-The objective is to develop a combat system that rewards player skill and deliberate inputs rather than repetitive button-mashing.
+**Gameplay recordings are being added as inline GitHub videos.** The clips exist, but the players are **not embedded yet**. Once published here, visitors will be able to press Play on this page without downloading anything.
 
-This project also serves as a practical game-design portfolio, documenting how gameplay ideas evolve through implementation, testing, and iteration.
+### 1. Sword collision — BEFORE → AFTER
 
-## Design Philosophy
+**Before:** Slash visuals and hit detection did not consistently agree.  
+**After:** Two simple, direction-aware collision profiles, tested across facing directions, replaced overcomplicated per-frame collision experiments.
 
-The combat system is built around four principles:
+*Video players pending GitHub media attachment.*
 
-- **Precision over button-mashing:** Successfully chaining attacks requires carefully timed inputs.
-- **Attack commitment:** Players temporarily sacrifice movement during committed sword attacks.
-- **Meaningful enemy reactions:** Successful hits, blocks, parries, and knockback should produce distinct combat outcomes.
-- **Skill-based progression:** Players should improve through understanding timing, positioning, and enemy behaviour.
+### 2. Enemy guard rhythm — BEFORE → AFTER
 
-## Implemented Features
+**Before:** Guard opportunities and combo pressure required adjustment.  
+**After:** Guarding responds to the two-strike chain system, with blocking, recovery, and recoil.
 
-The current prototype includes:
+*Video players pending GitHub media attachment.*
 
-- Four-direction character movement and animations.
-- Keyboard and controller input support.
-- Normal and reverse sword-slash animations.
-- Timing-dependent alternating sword combos.
-- Early-input penalties that interrupt combo chains.
-- Directional sword hit detection.
-- Active attack frames and one-hit-per-swing tracking.
-- A training dummy with physical collision and health.
-- Damage calculations: 10 damage for a single slash and 28 total damage for a successful two-hit combo.
+### 3. Other combat demonstrations
 
-## Planned Features
+| Gameplay demonstration | What to look for |
+|---|---|
+| Enemy pursuit and attack | Detection, movement, attack windup |
+| Enemy guard behaviour | Guard opportunities and blocked strikes |
+| Directional knockback | A successful overhead pushes the dummy away |
+| Guard-impact knockback | Defended sword strikes cause distinct reactions |
+| Attack interruption and recovery | Enemy attack cancellation and temporary movement/attack lock |
 
-The following mechanics are designed but not yet fully implemented:
+*Videos pending GitHub media attachment. See [recording inventory](docs/VIDEO_EVIDENCE_INDEX.md) for exact filenames.*
 
-- Brief hitstop and red visual feedback on successful hits.
-- Enemy guarding and blocked-attack reactions.
-- Knockback on chained attacks.
-- Charged thrusts, skewering, and parrying.
-- Player hitstun and recovery.
-- Dodging and expanded movement mechanics.
-- Reactive enemy AI and combat encounter design.
+## What is implemented?
 
-## Development Documentation
+- **Four-direction movement and attack animations** with keyboard/controller input.
+- **Two-hit sword chains:** overhead (10 damage) → reverse (18 damage). Correctly timed inputs allow continued chaining.
+- **Attack timing:** normal damage on frame 4, reverse on frame 2; one hit per slash.
+- **Hit feedback:** impact hitstop and red damage flash.
+- **Enemy reactions:** normal knockback, attack interruption, recovery and jailing (temporary movement/attack lock).
+- **Guarding:** blocked attacks deal no damage; Romulus recoils. A defended overhead can hold guard through the reverse; a blocked reverse produces stronger defender knockback.
+- **Guard pressure:** enemy gains a guard opportunity after three *complete* two-hit chains; player inputs remain unrestricted.
+- **Training controls:** toggle dummy AI using **F** for testing.
 
-The project includes **Romulus Development Report v0.1**, documenting the initial development process, technical challenges, solutions, gameplay testing, and design decisions.
+**Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. These are the values in the most recently uploaded player code. Other tuning values may be overridden by the Godot Inspector.
 
-Future reports will include additional implementation results, gameplay screenshots, and short video demonstrations.
+## How it was built
 
-## Technology
+This project records the *reasoning*, not just the result. A particularly useful lesson: visual hit detection was eventually fixed with **two appropriately sized rectangles** after several more complicated approaches failed.
 
-- **Engine:** Godot 4
-- **Language:** GDScript
-- **Graphics:** Universal LPC character sprites
-- **Development approach:** Iterative prototyping and playtesting
+For a technical review, start here:
 
-## Development Contributions and AI Assistance
+- **[Training Dummy milestone — mechanics, problems and solutions](docs/TRAINING_DUMMY_MILESTONE.md)**
+- **[Development Bible — tested decisions and rules to reuse](docs/ROMULUS_DEVELOPMENT_BIBLE.md)**
+- **[Video evidence and recording list](docs/VIDEO_EVIDENCE_INDEX.md)**
 
-Combat mechanics, gameplay rules, input timing, balancing decisions, and playtesting are directed by the project designer.
+The reports distinguish finished features, rejected experiments, and work deferred to later development.
 
-AI assistance is used for GDScript implementation, debugging, technical explanations, and development documentation.
+## Next development phase
 
-The project is intended to demonstrate game-design reasoning, practical prototyping, and iterative problem-solving.
+Romulus's expanded player moveset, beginning with a backward dodge and blocked-attack recoil cancellation. Later work includes secondary weapons, additional enemies, bosses and level design.
 
-## Artwork Attribution
+## Tech and credits
 
-Character sprites were generated using the Universal LPC Spritesheet Character Generator.
+**Engine:** Godot 4 · **Language:** GDScript · **Approach:** iterative gameplay prototyping.
 
-The original artwork belongs to its respective contributors and is subject to applicable third-party licences.
+The combat rules, gameplay decisions and playtesting are directed by the project designer. AI assistance has been used for code implementation, debugging, technical explanation and documentation.
 
-The full artwork attribution records are retained separately. Character sprites are not yet included in this public repository pending completion of the licensing review.
+Character artwork is based on the Universal LPC sprite ecosystem. Artwork belongs to its contributors and is subject to third-party licences; see [art credits](ART_CREDITS.txt). Character assets are not included publicly pending attribution/licensing review.
 
-## Project Status
-
-**Early prototype — active development**
-
-The combat system is undergoing incremental development and testing. This repository currently contains source code and documentation, but is not yet a complete downloadable or playable demonstration.
+**Status:** Training Dummy behaviour milestone accepted through local developer playtesting. Source files in this repository should not be assumed to match the latest local build until the verified scene and script snapshot is committed. This is a development portfolio, not yet a packaged playable release.
