@@ -1,7 +1,7 @@
 # Romulus Combat Prototype — Video Evidence Index
 
 **Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
-**Evidence status:** All nine milestone videos have on-page GitHub video attachments in the [README](../README.md). The files are hosted as GitHub user attachments rather than tracked files in the repository tree.
+**Evidence status:** Nine earlier milestone videos have on-page GitHub video attachments in the [README](../README.md). Two additional final-combat-reaction recordings were supplied on 7 December 2026 and are awaiting GitHub video attachment.
 
 ## Received training-dummy recordings
 
@@ -18,6 +18,17 @@
 | [Romulus_Enemy_Guard_Behaviour.mp4](https://github.com/user-attachments/assets/4db11d49-5d14-4957-8da9-c03297381da9) | 29.4 s | 12.8 | Enemy guarding behaviour |
 
 **Total evidence for this milestone:** 9 clips (about 2 min 45 sec). All are embedded in the README using GitHub attachment URLs; these are not separate version-controlled repository files.
+
+## Final combat reaction recordings (new)
+
+Two short recordings were received and their file formats and durations checked. They have not yet been attached to the GitHub README.
+
+| Recording | Duration | File size | Purpose | GitHub status |
+|---|---:|---:|---|---|
+| `Romulus_Jailing_Final.mp4` | 11.57 s | 4.8 MiB | Jailing, temporary movement/attack lock after knockback | Pending attachment |
+| `Romulus_BlockedChain_Knockback_Final.mp4` | 6.70 s | 2.6 MiB | Guard held through overhead/reverse, stronger defender knockback | Pending attachment |
+
+Both files are below the 10 MB GitHub README-editor video attachment threshold. The clips must be attached to the matching **Final combat reactions** headings before we can add verified playback links here.
 
 ## Earlier combat-development footage
 
