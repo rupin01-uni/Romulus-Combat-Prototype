@@ -54,25 +54,45 @@ https://github.com/user-attachments/assets/a13cb308-b23e-4904-a9e1-55e6a3e235a6
 
 Guard opportunities, blocking and enemy reactions.
 
-**VIDEO SLOT — upload `Romulus_Enemy_Guard_Behaviour.mp4` here.**
+
+https://github.com/user-attachments/assets/4db11d49-5d14-4957-8da9-c03297381da9
+
+
 
 #### Directional knockback
 
 A successful overhead slash knocks the enemy away from Romulus.
 
-**VIDEO SLOT — upload `Romulus_Knockback_Directional_Fixed.mp4` here.**
+
+
+https://github.com/user-attachments/assets/c9b56efa-c7f0-4abd-994f-d0eb13411983
+
+
+
 
 #### Guard impact & recoil
 
 A blocked sword combination produces defensive recoil and knockback.
 
-**VIDEO SLOT — upload `Enemyguardknockback.mp4` here.**
+
+
+https://github.com/user-attachments/assets/c9e16b05-c2a2-41ea-9fd4-c687e2817da8
+
+
 
 #### Attack interruption & recovery
 
 Damage interrupts an enemy attack; recovery prevents an immediate response.
 
-**VIDEO SLOT — upload `Romulus_Attack_Interruption_Recovery.mp4` here.**
+
+
+Uploading Romulus_Enemy_Guard_Behaviour_GitHub (1).mp4…
+
+
+
+https://github.com/user-attachments/assets/935e3329-177d-48e8-a4fd-2d5b266bb14a
+
+
 
 For the complete development history, see the [milestone report](docs/TRAINING_DUMMY_MILESTONE.md). For all filenames and evidence status, see the [video index](docs/VIDEO_EVIDENCE_INDEX.md).
 
