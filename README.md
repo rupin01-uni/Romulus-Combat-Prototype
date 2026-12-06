@@ -10,7 +10,7 @@ Romulus is an independent game-development portfolio project exploring deliberat
 
 ## Watch Romulus in action
 
-**Watch two before-and-after comparisons below:** sword collision and enemy guard rhythm. Other combat demonstrations are being added as inline videos.
+**Watch the before-and-after comparisons first**, then explore short demonstrations of the completed enemy combat behaviours.
 
 ### 1. Sword collision — BEFORE → AFTER
 
@@ -40,22 +40,41 @@ https://github.com/user-attachments/assets/0c0ba796-670a-43ac-a578-9a87640f1ea9
 https://github.com/user-attachments/assets/ba69803d-4c4c-48d7-8881-7a21edd82a82
 
 
-### 3. Other combat demonstrations
+### 3. Combat demonstrations
 
-| Gameplay demonstration | What to look for |
-|---|---|
-| Enemy pursuit and attack | Detection, movement, attack windup |
+Short, focused clips of the training dummy's finished combat behaviours.
 
+#### Enemy pursuit & attack
+
+The dummy detects Romulus, approaches him and starts a timed attack.
 
 https://github.com/user-attachments/assets/a13cb308-b23e-4904-a9e1-55e6a3e235a6
 
+#### Enemy guard behaviour
 
-| Enemy guard behaviour | Guard opportunities and blocked strikes |
-| Directional knockback | A successful overhead pushes the dummy away |
-| Guard-impact knockback | Defended sword strikes cause distinct reactions |
-| Attack interruption and recovery | Enemy attack cancellation and temporary movement/attack lock |
+Guard opportunities, blocking and enemy reactions.
 
-*Videos pending GitHub media attachment. See [recording inventory](docs/VIDEO_EVIDENCE_INDEX.md) for exact filenames.*
+**VIDEO SLOT — upload `Romulus_Enemy_Guard_Behaviour.mp4` here.**
+
+#### Directional knockback
+
+A successful overhead slash knocks the enemy away from Romulus.
+
+**VIDEO SLOT — upload `Romulus_Knockback_Directional_Fixed.mp4` here.**
+
+#### Guard impact & recoil
+
+A blocked sword combination produces defensive recoil and knockback.
+
+**VIDEO SLOT — upload `Enemyguardknockback.mp4` here.**
+
+#### Attack interruption & recovery
+
+Damage interrupts an enemy attack; recovery prevents an immediate response.
+
+**VIDEO SLOT — upload `Romulus_Attack_Interruption_Recovery.mp4` here.**
+
+For the complete development history, see the [milestone report](docs/TRAINING_DUMMY_MILESTONE.md). For all filenames and evidence status, see the [video index](docs/VIDEO_EVIDENCE_INDEX.md).
 
 ## What is implemented?
 
