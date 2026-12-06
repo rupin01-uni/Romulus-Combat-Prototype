@@ -45,6 +45,11 @@ https://github.com/user-attachments/assets/ba69803d-4c4c-48d7-8881-7a21edd82a82
 | Gameplay demonstration | What to look for |
 |---|---|
 | Enemy pursuit and attack | Detection, movement, attack windup |
+
+
+https://github.com/user-attachments/assets/a13cb308-b23e-4904-a9e1-55e6a3e235a6
+
+
 | Enemy guard behaviour | Guard opportunities and blocked strikes |
 | Directional knockback | A successful overhead pushes the dummy away |
 | Guard-impact knockback | Defended sword strikes cause distinct reactions |
