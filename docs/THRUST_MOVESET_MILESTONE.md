@@ -3,7 +3,7 @@
 **Development date:** 11 December 2026  
 **Engine:** Godot 4 · **Script:** `player.gd` · **Scene:** `Player.tscn` / `Combat_room.tscn`  
 **Status:** Player-side thrust input, four-direction animations, locked-direction strafing, and precision lunge **tested and accepted in the local project**. Enemy interaction is **designed but not implemented**.  
-**Video evidence:** Two demonstrations planned; links will be added once supplied. No thrust videos have been uploaded for this milestone yet.
+**Video evidence:** Both demonstrations were supplied and reviewed on 11 December 2026. GitHub-hosted MP4 attachment URLs have not yet been generated; public embedding is pending.
 
 > **Portfolio navigation:** [Repository overview](../README.md) · [Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md) · [Video index](VIDEO_EVIDENCE_INDEX.md)
 
@@ -184,16 +184,18 @@ These are **developer playtest confirmations**, not claims of automated tests or
 
 **Not included in this milestone:** thrust contact damage, thrust-specific hitbox, enemy displacement, final enemy knockback, sword-extraction animation/state, power shine or sound cue.
 
-## 10. Video demonstrations — pending upload
+## 10. Video demonstrations — supplied and reviewed; GitHub embedding pending
 
-The documentation is ready for two separate short clips:
+Both recordings were provided on **11 December 2026** and inspected from the uploaded MP4 files. They show gameplay in a Godot debug window, without completed thrust-specific enemy damage or displacement.
 
-| Video | Intended demonstration | Status |
-|---|---|---|
-| **Normal Thrust** | Hold Square, prepare, release outside sweet spot; stationary heavy stab; four-direction and strafing examples if useful | **Awaiting recording/upload** |
-| **Precision Thrust** | Hold Square, release during the sweet spot; compare stationary normal release with short forward lunge | **Awaiting recording/upload** |
+| Video | Duration | File size | Visible content | GitHub video link |
+|---|---:|---:|---|---|
+| **Normal Thrust.mp4** | **9.37 s** | **3.77 MiB** | Romulus executing the thrust moveset in the prototype combat room; player positioning and direction changes are visible. | **Pending attachment** |
+| **Precision Thrust.mp4** | **18.20 s** | **7.78 MiB** | Romulus demonstrating the precision-thrust prototype with direction changes and forward movement. | **Pending attachment** |
 
-When the footage is provided, embed links here and update [the video index](VIDEO_EVIDENCE_INDEX.md) and [README](../README.md). **Do not label future enemy damage or synchronized knockback as recorded until that system is built and shown.**
+**Evidence limits:** These gameplay recordings support the presence of the player-side animations and movement behaviour. The exact **0.80–0.95 s** input window is recorded as a code/design parameter, not something directly proven by frames of gameplay alone. Neither clip is evidence of future enemy stagger, sword embedding, synchronized enemy drive or final knockback.
+
+**Publishing step:** Attach each MP4 in GitHub's README editor (or a GitHub issue/comment) and copy the resulting `https://github.com/user-attachments/assets/...` URL. Add those URLs under this section, to the [video index](VIDEO_EVIDENCE_INDEX.md), and to the [README](../README.md). Until then, mark them as **received, reviewed, not yet embedded**.
 
 ---
 
