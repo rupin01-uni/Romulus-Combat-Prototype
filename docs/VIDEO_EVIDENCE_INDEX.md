@@ -3,6 +3,15 @@
 **Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
 **Evidence status:** Nine earlier milestone videos have on-page GitHub video attachments in the [README](../README.md). Two additional final-combat-reaction recordings were supplied and embedded as GitHub video attachments, bringing the showcase to eleven clips.
 
+## Thrust moveset demonstrations — pending (11 December 2026)
+
+The [Thrust Moveset milestone report](THRUST_MOVESET_MILESTONE.md) documents completed local player-side mechanics. **No thrust demonstration video has been received yet.** Two short clips will be added after the user supplies them:
+
+1. **Normal Thrust:** hold Square, stationary release and direction-locked preparation.
+2. **Precision Thrust:** 0.80–0.95-second release, showing the short forward lunge versus normal thrust.
+
+Do not claim enemy stagger, damage, synchronized enemy drive, sword embedding or final knockback as demonstrated; those mechanics are planned for Enemy Behaviour Part 2.
+
 ## Received training-dummy recordings
 
 | Recording | Duration | Size (MiB) | What it is intended to show |
