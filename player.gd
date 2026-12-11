@@ -1,3 +1,4 @@
+
 extends CharacterBody2D
 
 @export var speed: float = 200.0
@@ -8,85 +9,219 @@ extends CharacterBody2D
 
 var facing_direction: String = "down"
 var is_attacking: bool = false
+
+# Tracks the hold-and-release thrust attack.
+var thrust_hold_timer: float = 0.0
+var thrust_hold_threshold: float = 0.20
+
+# Precision thrust timing.
+var precision_release_start: float = 0.80
+var precision_release_end: float = 0.95
+
+# Short forward burst for a successful precision release.
+var precision_thrust_speed: float = 300.0
+var precision_thrust_duration: float = 0.15
+var precision_thrust_timer: float = 0.0
+var is_precision_thrust: bool = false
+
+var thrust_input_pending: bool = false
+var is_thrust_preparing: bool = false
+var is_thrust_releasing: bool = false
+var thrust_direction: String = "right"
+
+
+# Combo tracking
 var combo_step: int = 0
+var completed_chains: int = 0
 var combo_broken: bool = false
 var successful_chain: bool = false
+var combo_pressure_active: bool = false
 var already_hit: bool = false
-var combo_window: float = 0.2
-var combo_timer: float = 0.0
+
+# Three complete chains give enemies a guard opportunity.
+const MAX_PRESSURE_CHAINS: int = 3
+
+var guard_triggered_this_reverse: bool = false
+
+# Continuation window
+var chain_grace_duration: float = 0.15
+var chain_grace_timer: float = 0.0
+
+# Recovery
 var recovery_timer: float = 0.0
 var recovery_duration: float = 0.0
-var hitstop_duration: float = 0.11
+
+# Hitstop
+var hitstop_duration: float = 0.20
 var hitstop_active: bool = false
 
+# Block recoil
+var block_recoil_velocity: Vector2 = Vector2.ZERO
+var block_recoil_speed: float = 180.0
+var block_recoil_friction: float = 800.0
 
-func _ready():
+@export var max_health: int = 100
+var health: int = 100
+
+
+# Initialises Romulus and calculates attack recovery.
+func _ready() -> void:
 	sprite.animation_finished.connect(_on_animation_finished)
+	health = max_health
+
 	var animation_name = "reverse_" + facing_direction
 	var frame_count = sprite.sprite_frames.get_frame_count(animation_name)
 	var animation_speed = sprite.sprite_frames.get_animation_speed(animation_name)
+
 	recovery_duration = float(frame_count) / animation_speed
 
 
+# Controls movement, attacks, combos and recovery.
+func _physics_process(delta: float) -> void:
+	block_recoil_velocity = block_recoil_velocity.move_toward(
+		Vector2.ZERO,
+		block_recoil_friction * delta
+	)
 
-func _physics_process(delta):
-	
-	if recovery_timer > 0:
+	if recovery_timer > 0.0:
 		recovery_timer = max(recovery_timer - delta, 0.0)
 
-	if combo_timer > 0:
-		combo_timer -= delta
-		if combo_timer <= 0:
-			combo_timer = 0
-			combo_step = 0
-	
-	
+	if chain_grace_timer > 0.0:
+		chain_grace_timer = max(chain_grace_timer - delta, 0.0)
+
+		if chain_grace_timer <= 0.0:
+			end_chain_pressure()
+			notify_enemies_guard()
+
+	# Attack currently in progress.
 	if is_attacking:
-		velocity = Vector2.ZERO
+		velocity = block_recoil_velocity
+		move_and_slide()
 		update_attack_window()
-		
-		var last_frame = sprite.sprite_frames.get_frame_count(sprite.animation) - 1
-		
+
+		var last_frame = sprite.sprite_frames.get_frame_count(
+			sprite.animation
+		) - 1
+
+		if sprite.animation.begins_with("reverse_"):
+			if completed_chains >= MAX_PRESSURE_CHAINS:
+				if sprite.frame == last_frame:
+					trigger_pressure_guard()
+
 		if Input.is_action_just_pressed("attack_light"):
 			if sprite.frame == last_frame and not combo_broken:
 				combo_step += 1
 				successful_chain = true
+				combo_pressure_active = true
 				already_hit = false
+
 				update_sword_hitbox()
+
 				if combo_step % 2 == 1:
+					completed_chains += 1
+					guard_triggered_this_reverse = false
 					sprite.play("reverse_" + facing_direction)
 				else:
 					sprite.play("halfslash_" + facing_direction)
 			else:
-				combo_step = 0
 				combo_broken = true
 
 		return
-
-
-	var direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	
-	if Input.is_action_just_pressed("attack_light") and recovery_timer <= 0.0:
-		is_attacking = true
-		successful_chain = false
-		combo_broken = false
-		already_hit = false
-		update_sword_hitbox()
-		
-		
-		if combo_timer > 0 and combo_step % 2 == 1:
-			sprite.play("reverse_" + facing_direction)
-		else:
-			sprite.play("halfslash_" + facing_direction)
-			
-		update_attack_window()
-		combo_timer = 0
+	
+	# Let the thrust finish without interruption.
+	
+	# Move Romulus forward during a precision thrust.
+	if is_thrust_releasing:
+		velocity = Vector2.ZERO
+
+		if is_precision_thrust and precision_thrust_timer > 0.0:
+			velocity = get_thrust_direction_vector() * precision_thrust_speed
+			precision_thrust_timer = max(
+				precision_thrust_timer - delta,
+				0.0
+			)
+
+		move_and_slide()
 		return
+
+
+	# Movement and attack start.
+	var direction = Input.get_vector(
+		"ui_left",
+		"ui_right",
+		"ui_up",
+		"ui_down"
+	)
+
 	
-	velocity = direction * speed
+	
+	# A press during the combo grace window continues the slash immediately.
+	if Input.is_action_just_pressed("attack_light"):
+		if chain_grace_timer > 0.0 and not combo_broken:
+			start_normal_slash()
+			return
+
+		# Outside a chain, wait to determine tap or hold.
+		if recovery_timer <= 0.0:
+			thrust_input_pending = true
+			thrust_hold_timer = 0.0
+
+	# Measure how long Square is held.
+	if thrust_input_pending and Input.is_action_pressed("attack_light"):
+		thrust_hold_timer += delta
+		
+		
+		if thrust_hold_timer >= thrust_hold_threshold and not is_thrust_preparing:
+			start_thrust_prepare()
+
+
+
+	# A short tap starts the normal slash.
+	
+	# Release Square to perform the thrust.
+	if Input.is_action_just_released("attack_light"):
+		
+		if is_thrust_preparing:
+			is_thrust_preparing = false
+			is_thrust_releasing = true
+			thrust_input_pending = false
+
+			# Check whether Square was released at the right moment.
+			is_precision_thrust = (
+				thrust_hold_timer >= precision_release_start
+				and thrust_hold_timer <= precision_release_end
+			)
+
+			if is_precision_thrust:
+				precision_thrust_timer = precision_thrust_duration
+				print("PRECISION THRUST!")
+			else:
+				precision_thrust_timer = 0.0
+				print("Normal thrust.")
+
+			thrust_hold_timer = 0.0
+			sprite.play("thrust_release_" + thrust_direction)
+			return
+
+
+		if thrust_input_pending:
+			thrust_input_pending = false
+			if thrust_hold_timer < thrust_hold_threshold:
+				thrust_hold_timer = 0.0
+				start_normal_slash()
+				return
+
+			thrust_hold_timer = 0.0
+
+
+
+
+	# Normal movement.
+	velocity = direction * speed + block_recoil_velocity
 	move_and_slide()
-	
-	if direction.length() > 0.2:
+
+	if direction.length() > 0.2 and not is_thrust_preparing:
 		if abs(direction.x) > abs(direction.y):
 			if direction.x > 0:
 				facing_direction = "right"
@@ -97,60 +232,157 @@ func _physics_process(delta):
 				facing_direction = "down"
 			else:
 				facing_direction = "up"
-	if direction != Vector2.ZERO:
+
+	
+	if is_thrust_preparing:
+		sprite.play("thrust_prepare_" + thrust_direction)
+	elif direction != Vector2.ZERO:
 		sprite.play("walk_" + facing_direction)
 	else:
 		sprite.play("idle_" + facing_direction)
 
-func _on_animation_finished():
-	if is_attacking:
-		is_attacking = false
-		
-		if successful_chain:
-			recovery_timer = 0.0
-		else:
-			recovery_timer = recovery_duration
 
-		sword_collision.set_deferred("disabled", true)
-		combo_step = 0
-		combo_timer = 0
+
+# Finishes an attack and manages combo continuation.
+func _on_animation_finished() -> void:
+	
+	if is_thrust_releasing and sprite.animation == "thrust_release_" + thrust_direction:
+		is_thrust_releasing = false
 		sprite.play("idle_" + facing_direction)
+		return
+
+	if not is_attacking:
+		return
+
+	var finished_reverse = sprite.animation.begins_with("reverse_")
+
+	is_attacking = false
+	sword_collision.set_deferred("disabled", true)
+
+	if finished_reverse and not combo_broken:
+		if completed_chains >= MAX_PRESSURE_CHAINS:
+			trigger_pressure_guard()
+
+		chain_grace_timer = chain_grace_duration
+		recovery_timer = 0.0
+		combo_pressure_active = true
+	else:
+		chain_grace_timer = 0.0
+		recovery_timer = recovery_duration
+		end_chain_pressure()
+		notify_enemies_guard()
+
+	sprite.play("idle_" + facing_direction)
 
 
+# Gives enemies a guard opportunity after three chains.
+func trigger_pressure_guard() -> void:
+	if guard_triggered_this_reverse:
+		return
+
+	guard_triggered_this_reverse = true
+	notify_enemies_guard()
+	completed_chains = 0
+
+	print("Three chains completed! Enemy can guard.")
+
+
+# Resets combo pressure without restricting future attacks.
+func end_chain_pressure() -> void:
+	combo_step = 0
+	completed_chains = 0
+	successful_chain = false
+	combo_pressure_active = false
+	guard_triggered_this_reverse = false
+
+
+# Notifies nearby guard-reactive enemies.
+func notify_enemies_guard() -> void:
+	for enemy in get_tree().get_nodes_in_group("guard_reactive"):
+		if enemy.has_method("reset_guard_opportunity"):
+			enemy.reset_guard_opportunity()
+
+
+# Handles sword damage and blocking reactions.
 func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 	if body == self:
 		return
-		
+
 	if already_hit:
 		return
-	
+
 	already_hit = true
+
 	var damage = 10
 
 	if combo_step % 2 == 1:
 		damage = 18
 
 	if body.has_method("take_damage"):
+
+		if body.get("is_guarding") == true:
+			print("Romulus's attack was BLOCKED!")
+
+			# First blocked slash keeps the enemy guarding.
+			if combo_step % 2 == 0:
+				if body.has_method("hold_guard_for_reverse"):
+					body.hold_guard_for_reverse()
+
+			# Blocked reverse pushes the enemy farther away.
+			else:
+				if body.has_method("apply_guard_knockback"):
+					var push_direction = (
+						body.global_position - global_position
+					)
+					body.apply_guard_knockback(push_direction)
+
+			apply_block_recoil(body.global_position)
+			return
+
 		body.take_damage(damage)
 		apply_hitstop()
-	
-func update_sword_hitbox():
+
+		if damage == 18 and body.has_method("restart_recovery"):
+			body.restart_recovery()
+
+		# Only normal attacks cause ordinary knockback.
+		if damage == 10 and body.has_method("apply_knockback"):
+			var push_direction = (
+				body.global_position - global_position
+			)
+			body.apply_knockback(push_direction)
+
+
+# Sets sword collision profiles for each facing direction.
+func update_sword_hitbox() -> void:
+	var blade_shape = sword_collision.shape as RectangleShape2D
+
+	if blade_shape:
+		if facing_direction == "up" or facing_direction == "down":
+			blade_shape.size = Vector2(80, 45)
+		else:
+			blade_shape.size = Vector2(25, 100)
+
 	match facing_direction:
 		"up":
-			sword_hitbox.position = Vector2(0, -30)
+			sword_hitbox.position = Vector2(0, -35)
 			sword_collision.rotation_degrees = 0
+
 		"down":
-			sword_hitbox.position = Vector2(0, 30)
+			sword_hitbox.position = Vector2(0, 35)
 			sword_collision.rotation_degrees = 0
+
 		"left":
-			sword_hitbox.position = Vector2(-30, 0)
+			sword_hitbox.position = Vector2(-55, 0)
 			sword_collision.rotation_degrees = 90
+
 		"right":
-			sword_hitbox.position = Vector2(30, 0)
+			sword_hitbox.position = Vector2(55, 0)
 			sword_collision.rotation_degrees = 90
 
 
-func update_attack_window():
+# Enables the hitbox only during the sword's impact frame.
+func update_attack_window() -> void:
 	if not is_attacking:
 		sword_collision.set_deferred("disabled", true)
 		return
@@ -165,12 +397,13 @@ func update_attack_window():
 	sword_collision.set_deferred("disabled", not active_hit)
 
 
-
+# Freezes the sword animation briefly on successful damage.
 func apply_hitstop() -> void:
 	if hitstop_active:
 		return
 
 	hitstop_active = true
+
 	var original_speed = sprite.speed_scale
 	sprite.speed_scale = 0.0
 
@@ -178,3 +411,87 @@ func apply_hitstop() -> void:
 
 	sprite.speed_scale = original_speed
 	hitstop_active = false
+
+
+# Pushes Romulus back after an enemy blocks.
+func apply_block_recoil(enemy_position: Vector2) -> void:
+	var push_direction = global_position - enemy_position
+
+	if push_direction.length() > 0.0:
+		block_recoil_velocity = (
+			push_direction.normalized() * block_recoil_speed
+		)
+
+
+# Reduces Romulus's health when struck.
+func take_damage(amount: int) -> void:
+	health = max(health - amount, 0)
+	flash_red()
+
+	print("Romulus took ", amount, " damage!")
+	print("Romulus HP: ", health, " / ", max_health)
+
+
+# Flashes Romulus red briefly when hit.
+func flash_red() -> void:
+	sprite.modulate = Color.RED
+
+	await get_tree().create_timer(0.12).timeout
+
+	sprite.modulate = Color.WHITE
+	
+
+# Enters the right-facing thrust preparation stance.
+
+# Enters the thrust preparation stance in any direction.
+func start_thrust_prepare() -> void:
+	is_thrust_preparing = true
+	thrust_direction = facing_direction
+	sprite.play("thrust_prepare_" + thrust_direction)
+
+	
+
+# Starts a normal slash or continues an existing chain.
+func start_normal_slash() -> void:
+	var continuing_chain = (
+		chain_grace_timer > 0.0 and not combo_broken
+	)
+
+	is_attacking = true
+	chain_grace_timer = 0.0
+	already_hit = false
+	combo_broken = false
+
+	if continuing_chain:
+		combo_step += 1
+		successful_chain = true
+		combo_pressure_active = true
+	else:
+		combo_step = 0
+		completed_chains = 0
+		successful_chain = false
+		combo_pressure_active = false
+		guard_triggered_this_reverse = false
+
+	update_sword_hitbox()
+
+	if combo_step % 2 == 1:
+		sprite.play("reverse_" + facing_direction)
+	else:
+		sprite.play("halfslash_" + facing_direction)
+
+	update_attack_window()
+
+# Converts the locked thrust direction into movement.
+func get_thrust_direction_vector() -> Vector2:
+	match thrust_direction:
+		"up":
+			return Vector2.UP
+		"down":
+			return Vector2.DOWN
+		"left":
+			return Vector2.LEFT
+		"right":
+			return Vector2.RIGHT
+
+	return Vector2.ZERO
