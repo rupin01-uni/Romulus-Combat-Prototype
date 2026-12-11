@@ -205,7 +205,7 @@ https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd
 
 
 
-See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026). These two videos have been supplied and reviewed but are not yet embedded in the README.
+See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026). Both videos are now **embedded and playable directly above**. The AFTER video is the compressed publication copy; the original recording is preserved separately.
 
 ## What is implemented?
 
