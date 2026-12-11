@@ -230,9 +230,9 @@ We also experimented with a child `LegsSprite` AnimatedSprite2D, using cropped s
 
 | Recording | Duration | Purpose | GitHub media status |
 |---|---:|---|---|
-| `Romulus_ThrustStrafing_BEFORE.mp4` | **14.3 s** | Original faster, diagonal-capable sliding in thrust stance | Received and reviewed; **embedding pending** |
-| `Romulus_ThrustStrafing_AFTER.mp4` | **30.1 s** | Accepted constrained heavy strafing and stepping bob | Received and reviewed; **embedding pending** |
+| [Romulus_ThrustStrafing_BEFORE.mp4](https://github.com/user-attachments/assets/7044bb93-d165-40eb-bbff-f861ad6e5a3f) | **14.3 s** | Original faster, diagonal-capable sliding in thrust stance | **Published in README** |
+| [Romulus_ThrustStrafing_AFTER (compressed).mp4](https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd) | **30.1 s** | Accepted constrained heavy strafing and stepping bob | **Published in README** |
 
-The videos have been supplied to the development conversation. Unlike the Normal Thrust and Precision Thrust recordings, these two **do not yet have GitHub attachment URLs**. When attached through GitHub, place the playable clips side by side in the README's strafing comparison section and update the [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md).
+Both videos are **embedded and playable in the [README's Thrust-Strafing BEFORE / AFTER section](../README.md)**. The AFTER clip was compressed for GitHub publication; the originally supplied higher-bitrate footage remains the development source. Their asset URLs are listed above and in the [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md).
 
 **Code status:** The user-supplied final `player.gd` with these settings was committed to the repository on 11 December 2026. The extra experimental `LegsSprite` is not part of the accepted setup. For a full playable project snapshot, verify and commit current `Player.tscn`, `Combat_room.tscn` and licensed game assets separately.
