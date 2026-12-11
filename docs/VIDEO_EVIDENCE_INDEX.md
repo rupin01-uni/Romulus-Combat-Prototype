@@ -20,10 +20,10 @@
 
 | Recording | Duration | Difference shown | Publication status |
 |---|---:|---|---|
-| `Romulus_ThrustStrafing_BEFORE.mp4` | **14.3 s** | Initial sliding with faster movement and diagonals | Received, reviewed; **GitHub attachment pending** |
-| `Romulus_ThrustStrafing_AFTER.mp4` | **30.1 s** | Heavy 45 px/s, no diagonals, slow 3-px bob at 4.5 rhythm | Received, reviewed; **GitHub attachment pending** |
+| [Romulus_ThrustStrafing_BEFORE.mp4](https://github.com/user-attachments/assets/7044bb93-d165-40eb-bbff-f861ad6e5a3f) | **14.3 s** | Initial sliding with faster movement and diagonals | **Embedded in README** |
+| [Romulus_ThrustStrafing_AFTER (compressed).mp4](https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd) | **30.1 s** | Heavy 45 px/s, no diagonals, slow 3-px bob at 4.5 rhythm | **Embedded in README** |
 
-The clips are available from the conversation uploads but are **not yet embedded in GitHub**; insert the GitHub attachment URLs when published. An experimental cropped-leg overlay was discarded due to fist/sword overlap.
+Both clips are [embedded and playable in the README](../README.md). The AFTER recording was compressed for the GitHub attachment; the original is preserved separately. An experimental cropped-leg overlay was discarded due to fist/sword overlap.
 
 ## Received training-dummy recordings
 
