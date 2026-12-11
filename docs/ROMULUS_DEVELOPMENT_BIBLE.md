@@ -12,7 +12,7 @@
 
 See the [Thrust Moveset milestone — Section 11](THRUST_MOVESET_MILESTONE.md) for the full before-and-after rationale, tuning history, and rejected leg-overlay experiment.
 
-**Accepted settings:** thrust preparation strafing **45 px/s** versus normal **200 px/s**; dominant-axis movement only (no diagonals); locked sword direction; **3 px** sprite-only vertical bob at **4.5** rhythm. Prototype-tested tuning progression: 90 → 65 → 45 px/s; 7.0 → 4.5 bob rhythm. Preserve the known-working thrust and slash inputs; future dedicated leg animation is **deferred**, as cropped walk-frame overlays introduced unwanted fist/sword overlap. BEFORE and AFTER recordings received, **GitHub links still pending**. The updated local `player.gd` was committed on 11 December 2026.
+**Accepted settings:** thrust preparation strafing **45 px/s** versus normal **200 px/s**; dominant-axis movement only (no diagonals); locked sword direction; **3 px** sprite-only vertical bob at **4.5** rhythm. Prototype-tested tuning progression: 90 → 65 → 45 px/s; 7.0 → 4.5 bob rhythm. Preserve the known-working thrust and slash inputs; future dedicated leg animation is **deferred**, as cropped walk-frame overlays introduced unwanted fist/sword overlap. BEFORE and AFTER recordings **published as playable README videos**: [BEFORE](https://github.com/user-attachments/assets/7044bb93-d165-40eb-bbff-f861ad6e5a3f) (14.3 s) and [AFTER](https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd) (30.1 s, compressed copy). The updated local `player.gd` was committed on 11 December 2026.
 
 ## Combat invariants — do not casually change
 
