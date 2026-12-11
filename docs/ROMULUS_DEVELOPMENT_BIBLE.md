@@ -1,8 +1,12 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Training Dummy Behaviour, accepted by developer December 7, 2026.  
+**Latest milestone:** Four-direction Thrust Moveset (player-side), accepted by developer December 11, 2026. Earlier: Training Dummy Behaviour, accepted December 7, 2026.  
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
+
+## New milestone: Thrust Moveset (11 December 2026)
+
+**[Full mechanics and design report — Thrust Moveset](THRUST_MOVESET_MILESTONE.md)**. Player-side hold/release input, all four directional animations, strafing with locked aim, and normal-versus-precision release were locally tested and accepted. **0.20 s** hold to enter preparation; **0.80–0.95 s** precision release window; **8 FPS** four-frame release; precision lunge defaults **300 px/s for 0.15 s** (~45 px). Normal thrust is stationary. Enemy damage/stagger, sword embedding, enemy drive/knockback, audiovisual timing cues and dedicated strafe animations are **deferred**. Two demonstration video links are pending.
 
 ## Combat invariants — do not casually change
 
@@ -93,6 +97,6 @@ Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported r
 
 ## Next development phase
 
-**Romulus Moveset:** backward dodge and cancel from blocked recoil; then other mobility/attack options. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
+**Current next phase:** Enemy Behaviour Part 2 for thrust contact, stagger, sword embedding/extraction and precision enemy displacement/knockback; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
