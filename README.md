@@ -145,7 +145,7 @@ A short demonstration of how impact timing and hitstop give successful strikes c
 
 **[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
 
-Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** Normal Thrust and Precision Thrust demonstration videos are **pending**.
+Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** The **Normal Thrust (9.37 s)** and **Precision Thrust (18.20 s)** recordings have been received and reviewed; GitHub video embedding is **pending attachment URLs**.
 
 ## What is implemented?
 
@@ -185,4 +185,4 @@ The combat rules, gameplay decisions and playtesting are directed by the project
 
 Character artwork is based on the Universal LPC sprite ecosystem. Artwork belongs to its contributors and is subject to third-party licences; see [art credits](ART_CREDITS.txt). Character assets are not included publicly pending attribution/licensing review.
 
-**Status:** Training Dummy behaviour milestone accepted through local developer playtesting. Source files in this repository should not be assumed to match the latest local build until the verified scene and script snapshot is committed. This is a development portfolio, not yet a packaged playable release.
+**Status:** Training Dummy and player-side Thrust Moveset milestones accepted through local developer playtesting. The December 11 uploaded `player.gd` and `Player.tscn` are synced; `Combat_room.tscn` and some assets may still be older or absent. This is a development portfolio, not yet a packaged playable release.
