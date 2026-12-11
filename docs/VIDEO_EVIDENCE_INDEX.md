@@ -3,14 +3,16 @@
 **Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
 **Evidence status:** Nine earlier milestone videos have on-page GitHub video attachments in the [README](../README.md). Two additional final-combat-reaction recordings were supplied and embedded as GitHub video attachments, bringing the showcase to eleven clips.
 
-## Thrust moveset demonstrations — pending (11 December 2026)
+## Thrust moveset demonstrations — received 11 December 2026
 
-The [Thrust Moveset milestone report](THRUST_MOVESET_MILESTONE.md) documents completed local player-side mechanics. **No thrust demonstration video has been received yet.** Two short clips will be added after the user supplies them:
+[Read the Thrust Moveset design and implementation report](THRUST_MOVESET_MILESTONE.md).
 
-1. **Normal Thrust:** hold Square, stationary release and direction-locked preparation.
-2. **Precision Thrust:** 0.80–0.95-second release, showing the short forward lunge versus normal thrust.
+| Recording | Duration | Size (MiB) | Purpose | Publication status |
+|---|---:|---:|---|---|
+| **Normal Thrust.mp4** | **9.37 s** | **3.77** | Show normal thrust gameplay in the Godot prototype | Supplied and reviewed; **GitHub attachment URL pending** |
+| **Precision Thrust.mp4** | **18.20 s** | **7.78** | Show precision thrust gameplay and directional movement | Supplied and reviewed; **GitHub attachment URL pending** |
 
-Do not claim enemy stagger, damage, synchronized enemy drive, sword embedding or final knockback as demonstrated; those mechanics are planned for Enemy Behaviour Part 2.
+The files have been received in the development conversation, but are **not yet hosted or embedded on GitHub**. Add the attachment URLs here when generated. These clips are not evidence of enemy damage, stagger, sword embedding, synchronized enemy push or final knockback (Enemy Behaviour Part 2).
 
 ## Received training-dummy recordings
 
