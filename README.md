@@ -189,9 +189,20 @@ an opponent backward before delivering a final knockback.
 
 The first direction-locked thrust stance allowed Romulus to slide diagonally at his normal walking speed. After playtesting, we limited preparation movement to **45 px/s**, allowed **only four cardinal movement directions**, and added a subtle **3-pixel vertical stepping bob at a 4.5 rhythm**. His sword stays locked in its original aim direction. Normal walking and the thrust releases remain unchanged.
 
-**BEFORE video:** `Romulus_ThrustStrafing_BEFORE.mp4` — 14.3 s — **GitHub attachment pending**.
 
-**AFTER video:** `Romulus_ThrustStrafing_AFTER.mp4` — 30.1 s — **GitHub attachment pending**.
+**Before**
+https://github.com/user-attachments/assets/7044bb93-d165-40eb-bbff-f861ad6e5a3f
+
+**After**
+
+
+https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd
+
+
+
+
+
+
 
 See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026). These two videos have been supplied and reviewed but are not yet embedded in the README.
 
