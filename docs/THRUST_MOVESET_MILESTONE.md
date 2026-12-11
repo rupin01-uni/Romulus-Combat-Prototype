@@ -200,3 +200,39 @@ Both recordings were provided on **11 December 2026** and inspected from the upl
 ---
 
 **Milestone outcome:** Romulus now has a distinct, timing-driven thrust moveset layered on top of his previously working two-strike slash chain. The **player-side mechanic is complete for this stage**; enemy consequences and feedback polish are the next development work.
+
+## 11. Thrust-stance strafing polish — 11 December 2026
+
+### Why we changed it
+
+The first hold-to-prepare implementation allowed unrestricted movement while the sword direction remained locked. Mechanically, it worked, but the character **slid** in a static pose, making a committed heavy-sword stance look too light and unnatural. The goal was to communicate deliberate footwork **without investing in a new sprite animation sheet** or changing the working thrust and overhead/reverse input systems.
+
+### Implemented and accepted movement rules
+
+| Parameter | Before | Accepted AFTER |
+|---|---|---|
+| Movement during preparation | Normal movement speed (200 px/s) | **45 px/s** |
+| Diagonal movement | Allowed | **Disabled**: use the dominant X or Y input axis |
+| Sword facing | Locked to initial thrust direction | **Unchanged; still locked** |
+| Visual movement | Static sprite sliding | **Vertical stepping bob**, `3 px` amplitude and `4.5` step rhythm |
+| Normal movement | 200 px/s | **Unchanged** |
+| Thrust release | Regular / precision based on hold timing | **Unchanged** |
+
+**Mechanism:** While `is_thrust_preparing`, select only the strongest directional input component, limit movement to `45 px/s`, and gently offset the AnimatedSprite2D vertically using `-abs(sin(thrust_step_time)) * thrust_step_height`. The movement is on the actual character body via `move_and_slide()`; the bob affects **only the sprite**, not collision. The sprite eases back toward its normal Y position when not actively stepping.
+
+### Tuning and rejected alternative
+
+We tried 90 px/s, then 65 px/s, then accepted **45 px/s**. The stepping rate was adjusted from **7.0** to **4.5** to make the motion more deliberate. The bob remained **3 px**. These values were chosen through live developer playtesting rather than formula-only tuning.
+
+We also experimented with a child `LegsSprite` AnimatedSprite2D, using cropped strips from `walk.png` over the existing thrust pose. The strips included unwanted fist/sword pixels and overlapped the existing sprite. **The overlay experiment was rejected and the node removed**, preserving the accepted simple bob implementation. Dedicated legs/upper-body art is deferred polish, not required for the current moveset milestone.
+
+### Before-and-after evidence
+
+| Recording | Duration | Purpose | GitHub media status |
+|---|---:|---|---|
+| `Romulus_ThrustStrafing_BEFORE.mp4` | **14.3 s** | Original faster, diagonal-capable sliding in thrust stance | Received and reviewed; **embedding pending** |
+| `Romulus_ThrustStrafing_AFTER.mp4` | **30.1 s** | Accepted constrained heavy strafing and stepping bob | Received and reviewed; **embedding pending** |
+
+The videos have been supplied to the development conversation. Unlike the Normal Thrust and Precision Thrust recordings, these two **do not yet have GitHub attachment URLs**. When attached through GitHub, place the playable clips side by side in the README's strafing comparison section and update the [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md).
+
+**Code status:** The user-supplied final `player.gd` with these settings was committed to the repository on 11 December 2026. The extra experimental `LegsSprite` is not part of the accepted setup. For a full playable project snapshot, verify and commit current `Player.tscn`, `Combat_room.tscn` and licensed game assets separately.
