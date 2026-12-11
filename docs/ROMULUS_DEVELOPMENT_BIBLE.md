@@ -8,6 +8,12 @@
 
 **[Full mechanics and design report — Thrust Moveset](THRUST_MOVESET_MILESTONE.md)**. Player-side hold/release input, all four directional animations, strafing with locked aim, and normal-versus-precision release were locally tested and accepted. **0.20 s** hold to enter preparation; **0.80–0.95 s** precision release window; **8 FPS** four-frame release; precision lunge defaults **300 px/s for 0.15 s** (~45 px). Normal thrust is stationary. Enemy damage/stagger, sword embedding, enemy drive/knockback, audiovisual timing cues and dedicated strafe animations are **deferred**. Two playable demonstrations are published in the [README](../README.md): **[Normal Thrust](https://github.com/user-attachments/assets/82fc1d87-d0fc-45c8-91ec-24c7f986a171)** (9.37 s) and **[Precision Thrust](https://github.com/user-attachments/assets/fad68f8a-a9b5-4c0c-9b90-805c2e3451df)** (18.20 s). These demonstrate player-side mechanics only; enemy interactions remain deferred.
 
+## Thrust-stance strafing polish (11 December 2026)
+
+See the [Thrust Moveset milestone — Section 11](THRUST_MOVESET_MILESTONE.md) for the full before-and-after rationale, tuning history, and rejected leg-overlay experiment.
+
+**Accepted settings:** thrust preparation strafing **45 px/s** versus normal **200 px/s**; dominant-axis movement only (no diagonals); locked sword direction; **3 px** sprite-only vertical bob at **4.5** rhythm. Prototype-tested tuning progression: 90 → 65 → 45 px/s; 7.0 → 4.5 bob rhythm. Preserve the known-working thrust and slash inputs; future dedicated leg animation is **deferred**, as cropped walk-frame overlays introduced unwanted fist/sword overlap. BEFORE and AFTER recordings received, **GitHub links still pending**. The updated local `player.gd` was committed on 11 December 2026.
+
 ## Combat invariants — do not casually change
 
 1. One complete **chain slash** = **overhead + reverse**, **two distinct hits**.
