@@ -145,7 +145,7 @@ A short demonstration of how impact timing and hitstop give successful strikes c
 
 **[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
 
-Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** The **Normal Thrust (9.37 s)** and **Precision Thrust (18.20 s)** recordings have been received and reviewed; GitHub video embedding is **pending attachment URLs**.
+Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** The **Normal Thrust (9.37 s)** and **Precision Thrust (18.20 s)** recordings are **embedded and playable directly below**. Their mechanics and design history are recorded in the [thrust milestone report](docs/THRUST_MOVESET_MILESTONE.md).
 
 
 ### Thrust Attack — Gameplay Demonstrations
