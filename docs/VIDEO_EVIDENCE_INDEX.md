@@ -1,7 +1,7 @@
 # Romulus Combat Prototype — Video Evidence Index
 
-**Milestone:** Training Dummy Behaviour, accepted December 7, 2026.  
-**Evidence status:** Nine earlier milestone videos have on-page GitHub video attachments in the [README](../README.md). Two additional final-combat-reaction recordings were supplied and embedded as GitHub video attachments, bringing the showcase to eleven clips.
+**Milestones:** Training Dummy Behaviour (7 December 2026) and player-side Thrust Moveset (11 December 2026).  
+**Evidence status:** The [README](../README.md) embeds eleven training-dummy clips, two thrust clips, and links three earlier development recordings. The two thrust clips were published on 11 December 2026.
 
 ## Thrust moveset demonstrations — received 11 December 2026
 
@@ -9,10 +9,10 @@
 
 | Recording | Duration | Size (MiB) | Purpose | Publication status |
 |---|---:|---:|---|---|
-| **Normal Thrust.mp4** | **9.37 s** | **3.77** | Show normal thrust gameplay in the Godot prototype | Supplied and reviewed; **GitHub attachment URL pending** |
-| **Precision Thrust.mp4** | **18.20 s** | **7.78** | Show precision thrust gameplay and directional movement | Supplied and reviewed; **GitHub attachment URL pending** |
+| [Normal Thrust.mp4](https://github.com/user-attachments/assets/82fc1d87-d0fc-45c8-91ec-24c7f986a171) | **9.37 s** | **3.77** | Show stationary thrust preparation/release gameplay | **Embedded in README** |
+| [Precision Thrust.mp4](https://github.com/user-attachments/assets/fad68f8a-a9b5-4c0c-9b90-805c2e3451df) | **18.20 s** | **7.78** | Show timed-release lunge and directional movement | **Embedded in README** |
 
-The files have been received in the development conversation, but are **not yet hosted or embedded on GitHub**. Add the attachment URLs here when generated. These clips are not evidence of enemy damage, stagger, sword embedding, synchronized enemy push or final knockback (Enemy Behaviour Part 2).
+**Both videos are embedded and playable in the [Thrust Attack — Gameplay Demonstrations section of the README](../README.md).** These clips are not evidence of enemy damage, stagger, sword embedding, synchronized enemy push or final knockback (Enemy Behaviour Part 2).
 
 ## Received training-dummy recordings
 
