@@ -30,6 +30,13 @@ var is_thrust_releasing: bool = false
 var thrust_direction: String = "right"
 
 
+# Heavy stepping motion while preparing a thrust.
+var thrust_step_time: float = 0.0
+var thrust_step_speed: float = 4.5
+var thrust_step_height: float = 3.0
+
+
+
 # Combo tracking
 var combo_step: int = 0
 var completed_chains: int = 0
@@ -217,9 +224,37 @@ func _physics_process(delta: float) -> void:
 
 
 
-	# Normal movement.
-	velocity = direction * speed + block_recoil_velocity
+	
+	# Normal movement or heavy thrust-stance strafing.
+	var movement_direction = direction
+	var movement_speed = speed
+
+	if is_thrust_preparing:
+		movement_speed = 45.0
+
+		# Only one movement axis at a time.
+		if abs(direction.x) >= abs(direction.y):
+			movement_direction = Vector2(direction.x, 0)
+		else:
+			movement_direction = Vector2(0, direction.y)
+
+	velocity = movement_direction * movement_speed + block_recoil_velocity
 	move_and_slide()
+	
+	
+	# Give the thrust stance slow, heavy stepping motion.
+	if is_thrust_preparing and movement_direction.length() > 0.1:
+		thrust_step_time += delta * thrust_step_speed
+		sprite.position.y = -abs(sin(thrust_step_time)) * thrust_step_height
+	else:
+		thrust_step_time = 0.0
+		sprite.position.y = move_toward(
+			sprite.position.y,
+			0.0,
+			20.0 * delta
+		)
+
+
 
 	if direction.length() > 0.2 and not is_thrust_preparing:
 		if abs(direction.x) > abs(direction.y):
