@@ -106,3 +106,39 @@ Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported r
 **Current next phase:** Enemy Behaviour Part 2 for thrust contact, stagger, sword embedding/extraction and precision enemy displacement/knockback; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
+
+## Next-session combat design — Enemy Behaviour Part 2 (planned 11 December 2026)
+
+**Status: DESIGN ONLY — not yet implemented.** Agreed after completing and recording the player-side thrust moveset and heavy strafing. Preserve existing slash, thrust release, combo, guard, and movement behaviour during development. Implement and test one behaviour at a time.
+
+### 1. Normal thrust — skewer and manual dislodging
+
+- A successful normal thrust **skewers** the struck enemy. Romulus's sword becomes lodged, and **both Romulus and the enemy are briefly stuck** (initial target: approximately one second).
+- While the blade remains lodged, the enemy **continues losing health**.
+- Add a **small repeated animation of Romulus moving the sword back and forth** while skewering.
+- **Press/move in the opposite direction to the sword's thrust** to dislodge and recover the blade. The exact recovery and damage ticks remain to be tuned.
+- The skewering state happens **on enemy contact**, not on an ordinary missed normal thrust.
+
+### 2. Precision thrust — carry, knockback and line penetration
+
+- On contact, the struck enemy **travels backward together with Romulus's forward precision lunge**.
+- At the **end of the lunge animation**, the enemy receives **a small further knockback and additional damage**.
+- **No skewer** and no lodged-blade recovery for precision thrust.
+- Precision thrust can **hit multiple enemies lined up along the thrust path**; prevent accidental repeated hits on the same enemy in a single thrust.
+
+### 3. Thrust preparation stance — parry and counter-contact
+
+- The **thrust preparation stance is also a defensive parry stance**.
+- If an **enemy attacks Romulus while he is preparing**, **Romulus takes no damage**, is **pushed backward**, and **exits the stance**.
+- A **precision-timed contact against an enemy's lethal attack** triggers a special counter: **Romulus appears behind the enemy** and the enemy/mobs suffer **significant damage**. Timing, lethality condition, positioning safety, and affected targets require careful playtesting; do not treat this as implemented.
+- If Romulus **touches an enemy that is not attacking during the preparation stance**, **both are pushed apart**, the enemy takes **some damage**, and **Romulus retains the stance**.
+- **Future feature only:** stance may be cancelled into a dodge **with limits**. Do **not** implement stance-cancel dodge in this milestone.
+
+### Suggested implementation order and test cases
+
+1. Implement normal-thrust contact and a single explicit skewer state; confirm both bodies lock, continuous/tick damage occurs only while lodged, and opposite-direction input releases cleanly.
+2. Implement precision carry → end-of-lunge knockback/damage; then expand to multiple collinear enemies without double-hitting a target.
+3. Implement stance contact cases separately: enemy attacking → blocked damage, pushback and stance exit; idle enemy contact → mutual pushback, chip damage and stance maintained; special lethal precision-contact counter → behind-target reposition and substantial damage.
+4. Regression-test original overhead/reverse chains, guard timing, normal and precision thrust release windows, sword-direction lock, and 45 px/s cardinal-only preparation movement.
+
+**Open tuning questions:** How much skewer damage per second, maximum skewer duration, when the 1-second immobilization begins/ends, whether the player can release early, additional precision-thrust damage, multiple-enemy hit limits, contact detection windows, exact lethal-counter timing and its validity conditions. Decide via prototype tests rather than silently inventing values.
