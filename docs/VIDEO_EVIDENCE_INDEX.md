@@ -14,6 +14,17 @@
 
 **Both videos are embedded and playable in the [Thrust Attack — Gameplay Demonstrations section of the README](../README.md).** These clips are not evidence of enemy damage, stagger, sword embedding, synchronized enemy push or final knockback (Enemy Behaviour Part 2).
 
+## Thrust-stance strafing — BEFORE / AFTER (11 December 2026)
+
+[Development decisions and tuned movement settings](THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026).
+
+| Recording | Duration | Difference shown | Publication status |
+|---|---:|---|---|
+| `Romulus_ThrustStrafing_BEFORE.mp4` | **14.3 s** | Initial sliding with faster movement and diagonals | Received, reviewed; **GitHub attachment pending** |
+| `Romulus_ThrustStrafing_AFTER.mp4` | **30.1 s** | Heavy 45 px/s, no diagonals, slow 3-px bob at 4.5 rhythm | Received, reviewed; **GitHub attachment pending** |
+
+The clips are available from the conversation uploads but are **not yet embedded in GitHub**; insert the GitHub attachment URLs when published. An experimental cropped-leg overlay was discarded due to fist/sword overlap.
+
 ## Received training-dummy recordings
 
 | Recording | Duration | Size (MiB) | What it is intended to show |
