@@ -141,6 +141,12 @@ A short demonstration of how impact timing and hitstop give successful strikes c
 
 > These three recordings are already committed as MP4 files in the repository. The links open their GitHub file pages; playback depends on GitHub's file preview. The eleven newer training-dummy recordings above are embedded directly on this page.
 
+## Latest milestone — Thrust Moveset (11 December 2026)
+
+**[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
+
+Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** Normal Thrust and Precision Thrust demonstration videos are **pending**.
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
@@ -160,6 +166,7 @@ This project records the *reasoning*, not just the result. A particularly useful
 
 For a technical review, start here:
 
+- **[Thrust Moveset milestone — design, control decisions, tested moveset and planned enemy interactions](docs/THRUST_MOVESET_MILESTONE.md)**
 - **[Training Dummy milestone — mechanics, problems and solutions](docs/TRAINING_DUMMY_MILESTONE.md)**
 - **[Development Bible — tested decisions and rules to reuse](docs/ROMULUS_DEVELOPMENT_BIBLE.md)**
 - **[Video evidence and recording list](docs/VIDEO_EVIDENCE_INDEX.md)**
@@ -168,7 +175,7 @@ The reports distinguish finished features, rejected experiments, and work deferr
 
 ## Next development phase
 
-Romulus's expanded player moveset, beginning with a backward dodge and blocked-attack recoil cancellation. Later work includes secondary weapons, additional enemies, bosses and level design.
+**Enemy Behaviour Part 2 for the new thrust:** contact detection, normal-thrust stagger/sword-embedding recovery, precision-thrust enemy drive and final knockback. The 11 December 2026 player-side thrust milestone is documented separately. Later moveset work includes strafing animations, power/glint/sound cues, backward dodge and blocked-attack recoil cancellation.
 
 ## Tech and credits
 
