@@ -113,32 +113,32 @@ For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTO
 
 ### 1. Normal thrust — skewer and manual dislodging
 
-- A successful normal thrust **skewers** the struck enemy. Romulus's sword becomes lodged, and **both Romulus and the enemy are briefly stuck** (initial target: approximately one second).
-- While the blade remains lodged, the enemy **continues losing health**.
+- A successful normal thrust against an **unblocked target** **skewers** the struck enemy. Romulus's sword becomes lodged, and **both Romulus and the enemy are briefly stuck** (initial target: approximately one second). This is a slow, committed attack intended to be **risky and generally not recommended against multiple enemies**.
+- While the blade remains lodged, the enemy **continues losing health**. The skewer must also have a **finite duration**, not an unlimited damage/immobilisation loop; precise duration and timeout outcome will be tuned.
 - Add a **small repeated animation of Romulus moving the sword back and forth** while skewering.
 - **Press/move in the opposite direction to the sword's thrust** to dislodge and recover the blade. The exact recovery and damage ticks remain to be tuned.
-- The skewering state happens **on enemy contact**, not on an ordinary missed normal thrust.
+- The skewering state happens **on valid enemy contact**, not on an ordinary missed normal thrust. **If the enemy blocks the normal thrust, the skewer fails and Romulus is staggered instead.**
 
 ### 2. Precision thrust — carry, knockback and line penetration
 
 - On contact, the struck enemy **travels backward together with Romulus's forward precision lunge**.
 - At the **end of the lunge animation**, the enemy receives **a small further knockback and additional damage**.
 - **No skewer** and no lodged-blade recovery for precision thrust.
-- Precision thrust can **hit multiple enemies lined up along the thrust path**; prevent accidental repeated hits on the same enemy in a single thrust.
+- Precision thrust is a **straight attack with a slightly wider contact corridor** than a narrowly pinpointed stab. It can **hit multiple enemies lined up along that forward corridor**; prevent accidental repeated hits on the same enemy in a single thrust. Width and target handling are for testing.
 
 ### 3. Thrust preparation stance — parry and counter-contact
 
 - The **thrust preparation stance is also a defensive parry stance**.
-- If an **enemy attacks Romulus while he is preparing**, **Romulus takes no damage**, is **pushed backward**, and **exits the stance**.
+- If an **enemy attacks Romulus while he is preparing**, the stance acts as a parry: **Romulus takes no damage**, is **pushed backward**, and **exits the stance**. This is an exit, not a maintained defensive hold.
 - A **precision-timed contact against an enemy's lethal attack** triggers a special counter: **Romulus appears behind the enemy** and the enemy/mobs suffer **significant damage**. Timing, lethality condition, positioning safety, and affected targets require careful playtesting; do not treat this as implemented.
-- If Romulus **touches an enemy that is not attacking during the preparation stance**, **both are pushed apart**, the enemy takes **some damage**, and **Romulus retains the stance**.
+- If Romulus **touches an enemy that is not attacking during the preparation stance**, **both are pushed apart**, the enemy takes **some damage**, and **Romulus retains the stance**. **This is a commitment, not a free reset**: the player remains in the potentially dangerous stance and ultimately must choose a committed thrust (which risks a skewer and prolonged exposure) or, once implemented, a **limited dodge-cancel**.
 - **Future feature only:** stance may be cancelled into a dodge **with limits**. Do **not** implement stance-cancel dodge in this milestone.
 
 ### Suggested implementation order and test cases
 
-1. Implement normal-thrust contact and a single explicit skewer state; confirm both bodies lock, continuous/tick damage occurs only while lodged, and opposite-direction input releases cleanly.
-2. Implement precision carry → end-of-lunge knockback/damage; then expand to multiple collinear enemies without double-hitting a target.
+1. Implement normal-thrust contact and a single explicit **time-limited** skewer state; confirm both bodies lock, continuous/tick damage occurs only while lodged, opposite-direction input releases cleanly, multiple enemies remain a threat, and an enemy **block staggers Romulus instead of skewering**.
+2. Implement precision carry → end-of-lunge knockback/damage; then expand to multiple enemies within a **slightly wide, straight forward hit corridor** without double-hitting a target.
 3. Implement stance contact cases separately: enemy attacking → blocked damage, pushback and stance exit; idle enemy contact → mutual pushback, chip damage and stance maintained; special lethal precision-contact counter → behind-target reposition and substantial damage.
 4. Regression-test original overhead/reverse chains, guard timing, normal and precision thrust release windows, sword-direction lock, and 45 px/s cardinal-only preparation movement.
 
-**Open tuning questions:** How much skewer damage per second, maximum skewer duration, when the 1-second immobilization begins/ends, whether the player can release early, additional precision-thrust damage, multiple-enemy hit limits, contact detection windows, exact lethal-counter timing and its validity conditions. Decide via prototype tests rather than silently inventing values.
+**Open tuning questions:** How much skewer damage per second, **maximum skewer duration and what happens on timeout**, when the initial approximately one-second immobilization begins/ends, exact manual release rules, blocked-thrust stagger duration, precision-thrust width and additional damage, multiple-enemy hit limits, contact detection windows, precise parry/stance-exit recovery, exact lethal-counter timing and its validity conditions. Decide via prototype tests rather than silently inventing values.
