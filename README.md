@@ -147,6 +147,44 @@ A short demonstration of how impact timing and hitstop give successful strikes c
 
 Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** The **Normal Thrust (9.37 s)** and **Precision Thrust (18.20 s)** recordings have been received and reviewed; GitHub video embedding is **pending attachment URLs**.
 
+
+### Thrust Attack — Gameplay Demonstrations
+
+The following recordings demonstrate Romulus's four-direction
+hold-and-release thrust system, developed in Godot 4.
+
+#### 1. Normal Thrust — Preparation and Heavy Release
+
+Holding Square places Romulus in a committed thrust stance.
+He can strafe while maintaining his original sword direction.
+
+
+
+https://github.com/user-attachments/assets/82fc1d87-d0fc-45c8-91ec-24c7f986a171
+
+
+
+Releasing outside the precision window performs a stationary,
+heavy thrust. Enemy damage and stagger reactions will be
+implemented in Enemy Behaviour Part 2.
+
+
+#### 2. Precision Thrust — Timed Release and Forward Lunge
+
+Releasing Square during the 0.80–0.95-second precision
+window triggers a short forward-driving thrust.
+
+
+
+https://github.com/user-attachments/assets/fad68f8a-a9b5-4c0c-9b90-805c2e3451df
+
+
+
+Romulus lunges approximately 45 pixels in his locked sword
+direction. Future enemy interactions will allow him to drive
+an opponent backward before delivering a final knockback.
+
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
