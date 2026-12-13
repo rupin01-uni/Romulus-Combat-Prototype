@@ -93,7 +93,7 @@ https://github.com/user-attachments/assets/935e3329-177d-48e8-a4fd-2d5b266bb14a
 
 
 
-For the complete development history, see the [milestone report](docs/TRAINING_DUMMY_MILESTONE.md). For all filenames and evidence status, see the [video index](docs/VIDEO_EVIDENCE_INDEX.md).
+For the complete development history, see the [milestone report](docs/TRAINING_DUMMY_MILESTONE.md). For recording filenames, see the [video index](docs/VIDEO_EVIDENCE_INDEX.md).
 
 ### 4. Final combat reactions
 
@@ -141,17 +141,25 @@ A short demonstration of how impact timing and hitstop give successful strikes c
 
 > These three recordings are already committed as MP4 files in the repository. The links open their GitHub file pages; playback depends on GitHub's file preview. The eleven newer training-dummy recordings above are embedded directly on this page.
 
-## Latest milestone — Normal Thrust: Skewering (14 December 2026)
+## Normal Thrust — Skewering and Blocking
 
-Normal thrust now has a locally playtested enemy interaction: successful unblocked contact embeds the sword, immobilises both characters, and applies repeated damage until manual extraction or enemy death. Procedural sword movement and enemy vibration reuse existing art. Collision-aware attack magnetism targets a consistent separation. A blocked thrust instead produces directional recoil and stagger for Romulus and a smaller defensive pushback for the enemy, with zero damage.
+### Successful Skewer
 
-See the [Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md) for the latest mechanical rules and tuning. Successful-skewer and blocked-thrust gameplay recordings are pending publication. The latest local scripts and scenes have not yet been synced.
+Romulus snaps into range, embeds his sword and repeatedly damages the immobilised enemy until extraction.
 
-## Previous milestone — Thrust Moveset (11 December 2026)
+ 
+
+### Blocked Thrust
+
+Romulus recoils when the enemy blocks his thrust. The enemy slides backward slightly without taking damage or receiving additional stagger.
+
+ 
+
+## Thrust Moveset
 
 **[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
 
-Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. **Enemy damage, stagger, sword embedding, synchronized push and knockback are planned for Enemy Behaviour Part 2, not yet implemented.** The **Normal Thrust (9.37 s)** and **Precision Thrust (18.20 s)** recordings are **embedded and playable directly below**. Their mechanics and design history are recorded in the [thrust milestone report](docs/THRUST_MOVESET_MILESTONE.md).
+Romulus now has a tested four-direction **hold-Square → prepare → release** thrust, with direction-locked strafing. Releasing between **0.80 and 0.95 seconds** produces a short precision lunge (approximately **45 px**); other held releases perform a stationary thrust. Existing overhead/reverse chains remain working. The **Normal Thrust (9.37 s)** and **Precision Thrust (18.20 s)** recordings are **embedded and playable directly below**. Their mechanics and design history are recorded in the [thrust milestone report](docs/THRUST_MOVESET_MILESTONE.md).
 
 
 ### Thrust Attack — Gameplay Demonstrations
@@ -171,8 +179,7 @@ https://github.com/user-attachments/assets/82fc1d87-d0fc-45c8-91ec-24c7f986a171
 
 
 Releasing outside the precision window performs a stationary,
-heavy thrust. Enemy damage and stagger reactions will be
-implemented in Enemy Behaviour Part 2.
+heavy thrust. 
 
 
 #### 2. Precision Thrust — Timed Release and Forward Lunge
@@ -211,7 +218,7 @@ https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd
 
 
 
-See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026). Both videos are now **embedded and playable directly above**. The AFTER video is the compressed publication copy; the original recording is preserved separately.
+See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026). 
 
 ## What is implemented?
 
@@ -224,7 +231,7 @@ See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESE
 - **Guard pressure:** enemy gains a guard opportunity after three *complete* two-hit chains; player inputs remain unrestricted.
 - **Training controls:** toggle dummy AI using **F** for testing.
 
-**Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. These are the values in the most recently uploaded player code. Other tuning values may be overridden by the Godot Inspector.
+**Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 
 ## How it was built
 
@@ -240,10 +247,6 @@ For a technical review, start here:
 
 The reports distinguish finished features, rejected experiments, and work deferred to later development.
 
-## Next development phase
-
-**Enemy Behaviour Part 2 — next:** precision-thrust enemy drive, penetration and final knockback. Normal-thrust contact, skewering, extraction and blocked-thrust reactions have been accepted in local playtesting. The 11 December 2026 player-side thrust milestone is documented separately. Later moveset work includes strafing animations, power/glint/sound cues, backward dodge and blocked-attack recoil cancellation.
-
 ## Tech and credits
 
 **Engine:** Godot 4 · **Language:** GDScript · **Approach:** iterative gameplay prototyping.
@@ -252,4 +255,4 @@ The combat rules, gameplay decisions and playtesting are directed by the project
 
 Character artwork is based on the Universal LPC sprite ecosystem. Artwork belongs to its contributors and is subject to third-party licences; see [art credits](ART_CREDITS.txt). Character assets are not included publicly pending attribution/licensing review.
 
-**Status:** Training Dummy, player-side Thrust Moveset and normal-thrust skewering milestones accepted through local developer playtesting. Latest normal-thrust source sync and video publication are pending. The December 11 uploaded `player.gd` and `Player.tscn` are synced; `Combat_room.tscn` and some assets may still be older or absent. This is a development portfolio, not yet a packaged playable release.
+
