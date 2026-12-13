@@ -141,7 +141,13 @@ A short demonstration of how impact timing and hitstop give successful strikes c
 
 > These three recordings are already committed as MP4 files in the repository. The links open their GitHub file pages; playback depends on GitHub's file preview. The eleven newer training-dummy recordings above are embedded directly on this page.
 
-## Latest milestone — Thrust Moveset (11 December 2026)
+## Latest milestone — Normal Thrust: Skewering (14 December 2026)
+
+Normal thrust now has a locally playtested enemy interaction: successful unblocked contact embeds the sword, immobilises both characters, and applies repeated damage until manual extraction or enemy death. Procedural sword movement and enemy vibration reuse existing art. Collision-aware attack magnetism targets a consistent separation. A blocked thrust instead produces directional recoil and stagger for Romulus and a smaller defensive pushback for the enemy, with zero damage.
+
+See the [Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md) for the latest mechanical rules and tuning. Successful-skewer and blocked-thrust gameplay recordings are pending publication. The latest local scripts and scenes have not yet been synced.
+
+## Previous milestone — Thrust Moveset (11 December 2026)
 
 **[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
 
@@ -235,7 +241,7 @@ The reports distinguish finished features, rejected experiments, and work deferr
 
 ## Next development phase
 
-**Enemy Behaviour Part 2 for the new thrust:** contact detection, normal-thrust stagger/sword-embedding recovery, precision-thrust enemy drive and final knockback. The 11 December 2026 player-side thrust milestone is documented separately. Later moveset work includes strafing animations, power/glint/sound cues, backward dodge and blocked-attack recoil cancellation.
+**Enemy Behaviour Part 2 — next:** precision-thrust enemy drive, penetration and final knockback. Normal-thrust contact, skewering, extraction and blocked-thrust reactions have been accepted in local playtesting. The 11 December 2026 player-side thrust milestone is documented separately. Later moveset work includes strafing animations, power/glint/sound cues, backward dodge and blocked-attack recoil cancellation.
 
 ## Tech and credits
 
@@ -245,4 +251,4 @@ The combat rules, gameplay decisions and playtesting are directed by the project
 
 Character artwork is based on the Universal LPC sprite ecosystem. Artwork belongs to its contributors and is subject to third-party licences; see [art credits](ART_CREDITS.txt). Character assets are not included publicly pending attribution/licensing review.
 
-**Status:** Training Dummy and player-side Thrust Moveset milestones accepted through local developer playtesting. The December 11 uploaded `player.gd` and `Player.tscn` are synced; `Combat_room.tscn` and some assets may still be older or absent. This is a development portfolio, not yet a packaged playable release.
+**Status:** Training Dummy, player-side Thrust Moveset and normal-thrust skewering milestones accepted through local developer playtesting. Latest normal-thrust source sync and video publication are pending. The December 11 uploaded `player.gd` and `Player.tscn` are synced; `Combat_room.tscn` and some assets may still be older or absent. This is a development portfolio, not yet a packaged playable release.
