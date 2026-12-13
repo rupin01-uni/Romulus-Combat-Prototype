@@ -234,6 +234,7 @@ For a technical review, start here:
 
 - **[Thrust Moveset milestone — design, control decisions, tested moveset and planned enemy interactions](docs/THRUST_MOVESET_MILESTONE.md)**
 - **[Training Dummy milestone — mechanics, problems and solutions](docs/TRAINING_DUMMY_MILESTONE.md)**
+- **[Training Dummy AI — decision flow, combat behaviour and technical architecture](docs/TRAINING_DUMMY_AI.md)**
 - **[Development Bible — tested decisions and rules to reuse](docs/ROMULUS_DEVELOPMENT_BIBLE.md)**
 - **[Video evidence and recording list](docs/VIDEO_EVIDENCE_INDEX.md)**
 
