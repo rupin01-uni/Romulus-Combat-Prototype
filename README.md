@@ -149,11 +149,23 @@ Romulus snaps into range, embeds his sword and repeatedly damages the immobilise
 
  
 
+https://github.com/user-attachments/assets/3e95a91b-aae0-4edc-b49a-e2566996620f
+
+
+
 ### Blocked Thrust
 
 Romulus recoils when the enemy blocks his thrust. The enemy slides backward slightly without taking damage or receiving additional stagger.
 
- 
+
+
+
+Uploading Romulus_Normal_Thrust_Skewer.mp4…
+
+
+
+https://github.com/user-attachments/assets/efa86b38-9286-48e1-96f2-77e114457a27
+
 
 ## Thrust Moveset
 
