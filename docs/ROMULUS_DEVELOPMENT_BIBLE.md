@@ -1,12 +1,25 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Four-direction Thrust Moveset (player-side), accepted by developer December 11, 2026. Earlier: Training Dummy Behaviour, accepted December 7, 2026.  
+**Latest milestone:** Normal Thrust — Skewering, accepted by developer December 14, 2026 (Sydney time). Earlier: Four-direction Thrust Moveset, December 11, 2026. Earlier: Training Dummy Behaviour, accepted December 7, 2026.  
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
+## Latest milestone: Normal Thrust — Skewering (13–14 December 2026, Sydney time)
+
+Developer reports the normal-thrust skewer and block reactions working in local playtesting. Current local scripts take precedence over repository source until synced.
+
+- Normal thrust contact on frame 1; latest tuned reach: up 30 px, down 40 px, left/right 50 px; width 10 px. Inspector overrides may apply.
+- Unblocked contact locks both bodies and cancels the dummy's pending attack. Initial damage 10 HP, then 2 HP every 0.25 s. The previous one-second timeout was deliberately removed: embedding lasts until opposite-direction input or target death/removal.
+- Romulus pauses the existing thrust impact frame and uses procedural directional movement (3 px, rhythm 8); the dummy visually shakes by up to 2 px per axis without moving its collision body. No dedicated skewer animation required.
+- Extraction uses directional art where available, otherwise a 0.25 s fallback. Both bodies unlock after extraction.
+- Blocked normal thrust deals zero damage and no damage hitstop. Romulus recoils with a directional single-frame walk-column-six pose and 0.30 s stagger. Defender receives a small push (initial speed 80), without intentional additional stagger or guard reset.
+- Contact magnetism uses collision-aware movement forward or backward to target a 15 px collider gap, subject to obstruction and collision geometry. Developer accepted the resulting skewer feel.
+- Fixed thrust-release movement lock via completion handling and timeout fallback.
+- Pending: commit latest local scripts/scenes; record and publish successful skewer and blocked-thrust videos. Precision thrust enemy carry, penetration and final knockback remain next; stance parry remains deferred.
+
 ## New milestone: Thrust Moveset (11 December 2026)
 
-**[Full mechanics and design report — Thrust Moveset](THRUST_MOVESET_MILESTONE.md)**. Player-side hold/release input, all four directional animations, strafing with locked aim, and normal-versus-precision release were locally tested and accepted. **0.20 s** hold to enter preparation; **0.80–0.95 s** precision release window; **8 FPS** four-frame release; precision lunge defaults **300 px/s for 0.15 s** (~45 px). Normal thrust is stationary. Enemy damage/stagger, sword embedding, enemy drive/knockback, audiovisual timing cues and dedicated strafe animations are **deferred**. Two playable demonstrations are published in the [README](../README.md): **[Normal Thrust](https://github.com/user-attachments/assets/82fc1d87-d0fc-45c8-91ec-24c7f986a171)** (9.37 s) and **[Precision Thrust](https://github.com/user-attachments/assets/fad68f8a-a9b5-4c0c-9b90-805c2e3451df)** (18.20 s). These demonstrate player-side mechanics only; enemy interactions remain deferred.
+**[Full mechanics and design report — Thrust Moveset](THRUST_MOVESET_MILESTONE.md)**. Player-side hold/release input, all four directional animations, strafing with locked aim, and normal-versus-precision release were locally tested and accepted. **0.20 s** hold to enter preparation; **0.80–0.95 s** precision release window; **8 FPS** four-frame release; precision lunge defaults **300 px/s for 0.15 s** (~45 px). Normal thrust is stationary. At this historical milestone, enemy damage/stagger, sword embedding, enemy drive/knockback, audiovisual timing cues and dedicated strafe animations were deferred; see the latest milestone above for subsequent progress. Two playable demonstrations are published in the [README](../README.md): **[Normal Thrust](https://github.com/user-attachments/assets/82fc1d87-d0fc-45c8-91ec-24c7f986a171)** (9.37 s) and **[Precision Thrust](https://github.com/user-attachments/assets/fad68f8a-a9b5-4c0c-9b90-805c2e3451df)** (18.20 s). These demonstrate player-side mechanics only; enemy interactions remain deferred.
 
 ## Thrust-stance strafing polish (11 December 2026)
 
@@ -103,13 +116,13 @@ Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported r
 
 ## Next development phase
 
-**Current next phase:** Enemy Behaviour Part 2 for thrust contact, stagger, sword embedding/extraction and precision enemy displacement/knockback; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
+**Current next phase:** Precision thrust enemy displacement/knockback and penetration (normal thrust skewering completed locally); power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
 
 ## Next-session combat design — Enemy Behaviour Part 2 (planned 11 December 2026)
 
-**Status: DESIGN ONLY — not yet implemented.** Agreed after completing and recording the player-side thrust moveset and heavy strafing. Preserve existing slash, thrust release, combo, guard, and movement behaviour during development. Implement and test one behaviour at a time.
+**Historical design checkpoint:** Normal thrust was subsequently implemented and the finite duration decision superseded by unlimited embedding until extraction or enemy death. Precision and stance interactions remain planned. Agreed after completing and recording the player-side thrust moveset and heavy strafing. Preserve existing slash, thrust release, combo, guard, and movement behaviour during development. Implement and test one behaviour at a time.
 
 ### 1. Normal thrust — skewer and manual dislodging
 
