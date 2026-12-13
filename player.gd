@@ -29,6 +29,30 @@ var is_thrust_preparing: bool = false
 var is_thrust_releasing: bool = false
 var thrust_direction: String = "right"
 
+# Skewering and extraction states.
+var is_skewering: bool = false
+var is_extracting: bool = false
+var skewered_enemy: Node2D = null
+
+# Skewer damage and thrust tuning.
+
+@export var skewer_initial_damage: int = 10
+@export var skewer_tick_damage: int = 2
+@export var skewer_tick_interval: float = 0.25
+@export var thrust_block_stagger: float = 0.30
+var skewer_tick_timer: float = 0.0
+var thrust_stagger_timer: float = 0.0
+var thrust_state_timer: float = 0.0
+@export var thrust_hit_frame: int = 1
+@export var thrust_reach: float = 50.0
+@export var thrust_width: float = 10.0
+
+# Controls the small push-and-pull movement while skewering.
+var skewer_motion_time: float = 0.0
+var skewer_motion_speed: float = 8.0
+var skewer_motion_distance: float = 3.0
+@export var skewer_contact_gap: float = 15.0
+
 
 # Heavy stepping motion while preparing a thrust.
 var thrust_step_time: float = 0.0
@@ -100,6 +124,42 @@ func _physics_process(delta: float) -> void:
 			end_chain_pressure()
 			notify_enemies_guard()
 
+	# Recover from a blocked thrust without ordinary hitstop.
+	if thrust_stagger_timer > 0.0:
+		thrust_stagger_timer = maxf(thrust_stagger_timer - delta, 0.0)
+		velocity = block_recoil_velocity
+		move_and_slide()
+		return
+
+	# Keep Romulus committed until the sword is fully extracted.
+	if is_extracting:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		thrust_state_timer -= delta
+		if thrust_state_timer <= 0.0:
+			finish_extraction()
+		return
+
+	# Work the embedded sword until backward input or enemy death.
+	if is_skewering:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		var escape_input = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		if not is_instance_valid(skewered_enemy) or escape_input.dot(get_thrust_direction_vector()) < -0.5:
+			start_extraction()
+			return
+		skewer_tick_timer -= delta
+		
+		if skewer_tick_timer <= 0.0:
+			skewered_enemy.take_damage(skewer_tick_damage)
+			skewer_tick_timer += maxf(skewer_tick_interval, 0.01)
+		if not is_instance_valid(skewered_enemy) or skewered_enemy.get("health") <= 0:
+			start_extraction()
+			return
+		skewer_motion_time += delta * skewer_motion_speed
+		sprite.position = get_thrust_direction_vector() * sin(skewer_motion_time) * skewer_motion_distance
+		return
+
 	# Attack currently in progress.
 	if is_attacking:
 		velocity = block_recoil_velocity
@@ -150,6 +210,17 @@ func _physics_process(delta: float) -> void:
 			)
 
 		move_and_slide()
+		# Precision thrust contact is reserved for the next milestone.
+		if not is_precision_thrust:
+			update_attack_window()
+			if sprite.frame == thrust_hit_frame:
+				for body in sword_hitbox.get_overlapping_bodies():
+					_on_sword_hitbox_body_entered(body)
+					if not is_thrust_releasing:
+						return
+		thrust_state_timer -= delta
+		if thrust_state_timer <= 0.0:
+			finish_thrust()
 		return
 
 
@@ -208,7 +279,13 @@ func _physics_process(delta: float) -> void:
 				print("Normal thrust.")
 
 			thrust_hold_timer = 0.0
-			sprite.play("thrust_release_" + thrust_direction)
+			already_hit = false
+			sprite.position = Vector2.ZERO
+			update_thrust_hitbox()
+			var release_animation = "thrust_release_" + thrust_direction
+			sprite.sprite_frames.set_animation_loop(release_animation, false)
+			sprite.play(release_animation)
+			thrust_state_timer = animation_timeout(release_animation)
 			return
 
 
@@ -281,9 +358,11 @@ func _physics_process(delta: float) -> void:
 # Finishes an attack and manages combo continuation.
 func _on_animation_finished() -> void:
 	
-	if is_thrust_releasing and sprite.animation == "thrust_release_" + thrust_direction:
-		is_thrust_releasing = false
-		sprite.play("idle_" + facing_direction)
+	if is_extracting:
+		finish_extraction()
+		return
+	if is_thrust_releasing:
+		finish_thrust()
 		return
 
 	if not is_attacking:
@@ -340,7 +419,13 @@ func notify_enemies_guard() -> void:
 
 # Handles sword damage and blocking reactions.
 func _on_sword_hitbox_body_entered(body: Node2D) -> void:
-	if body == self:
+	if body == self or not body.has_method("take_damage"):
+		return
+	if is_thrust_releasing:
+		if not is_precision_thrust and not already_hit and sprite.frame == thrust_hit_frame:
+			handle_normal_thrust_contact(body)
+		return
+	if not is_attacking:
 		return
 
 	if already_hit:
@@ -418,6 +503,9 @@ func update_sword_hitbox() -> void:
 
 # Enables the hitbox only during the sword's impact frame.
 func update_attack_window() -> void:
+	if is_thrust_releasing:
+		sword_collision.set_deferred("disabled", is_precision_thrust or already_hit or sprite.frame != thrust_hit_frame)
+		return
 	if not is_attacking:
 		sword_collision.set_deferred("disabled", true)
 		return
@@ -530,3 +618,116 @@ func get_thrust_direction_vector() -> Vector2:
 			return Vector2.RIGHT
 
 	return Vector2.ZERO
+
+
+# Sets a narrow, forward-only collision profile for normal thrusts.
+# Sets the collision profile for each thrust direction.
+func update_thrust_hitbox() -> void:
+	var shape = sword_collision.shape as RectangleShape2D
+	var reach = thrust_reach
+
+	if thrust_direction == "up":
+		reach = 30.0
+	elif thrust_direction == "down":
+		reach = 40.0
+
+	if shape:
+		shape.size = Vector2(reach, thrust_width)
+
+	sword_collision.rotation_degrees = 90.0 if thrust_direction == "up" or thrust_direction == "down" else 0.0
+	sword_hitbox.position = get_thrust_direction_vector() * (reach * 0.5 + 10.0)
+
+
+# Calculates a fallback timeout in case an animation signal is missed.
+func animation_timeout(animation_name: String) -> float:
+	var duration = 0.0
+	for i in range(sprite.sprite_frames.get_frame_count(animation_name)):
+		duration += sprite.sprite_frames.get_frame_duration(animation_name, i)
+	return duration / maxf(sprite.sprite_frames.get_animation_speed(animation_name) * absf(sprite.speed_scale), 0.01) + 0.10
+
+
+# Restores control after a missed thrust or a completed precision lunge.
+func finish_thrust() -> void:
+	is_thrust_releasing = false
+	is_precision_thrust = false
+	precision_thrust_timer = 0.0
+	velocity = Vector2.ZERO
+	sword_collision.set_deferred("disabled", true)
+	sprite.position = Vector2.ZERO
+	sprite.play("idle_" + thrust_direction)
+
+
+# Resolves a normal thrust against an enemy without using slash damage rules.
+func handle_normal_thrust_contact(body: Node2D) -> void:
+	if not body.has_method("begin_skewer") or not body.has_method("end_skewer"):
+		return
+	already_hit = true
+	sword_collision.set_deferred("disabled", true)
+	if body.get("is_guarding") == true:
+		finish_thrust()
+		apply_block_recoil(body.global_position)
+
+		if body.has_method("apply_thrust_guard_pushback"):
+			var push_direction = body.global_position - global_position
+			body.apply_thrust_guard_pushback(push_direction)
+
+		thrust_stagger_timer = thrust_block_stagger
+		sprite.play("thrust_recoil_" + thrust_direction)
+		print("Normal thrust blocked!")
+		return
+
+
+	if not body.begin_skewer():
+		return
+	snap_to_skewered_enemy(body)
+	is_thrust_releasing = false
+	is_precision_thrust = false
+	precision_thrust_timer = 0.0
+	is_skewering = true
+	skewered_enemy = body
+
+	skewer_tick_timer = maxf(skewer_tick_interval, 0.01)
+	skewer_motion_time = 0.0
+	velocity = Vector2.ZERO
+	sprite.pause()
+	sprite.position = Vector2.ZERO
+	body.take_damage(skewer_initial_damage)
+	print("Enemy skewered!")
+
+
+# Dislodges the blade while keeping both bodies locked during extraction.
+func start_extraction() -> void:
+	is_skewering = false
+	is_extracting = true
+	sprite.position = Vector2.ZERO
+	var extraction_animation = "thrust_extract_" + thrust_direction
+	if not sprite.sprite_frames.has_animation(extraction_animation):
+		# Other directions may not have dedicated extraction art yet.
+		thrust_state_timer = 0.25
+		return
+	sprite.sprite_frames.set_animation_loop(extraction_animation, false)
+	sprite.play(extraction_animation)
+	thrust_state_timer = animation_timeout(extraction_animation)
+
+
+# Unlocks both bodies and restores the idle animation.
+func finish_extraction() -> void:
+	if is_instance_valid(skewered_enemy):
+		skewered_enemy.end_skewer()
+	skewered_enemy = null
+	is_extracting = false
+	is_skewering = false
+	finish_thrust()
+	
+# Maintains a consistent gap between Romulus and the skewered enemy.
+func snap_to_skewered_enemy(enemy: Node2D) -> void:
+	var direction = get_thrust_direction_vector()
+	var distance = global_position.distance_to(enemy.global_position)
+
+	var collision = move_and_collide(direction * distance, true)
+
+	if collision and collision.get_collider() == enemy:
+		var travel_distance = collision.get_travel().dot(direction)
+		var snap_distance = travel_distance - skewer_contact_gap
+
+		move_and_collide(direction * snap_distance)
