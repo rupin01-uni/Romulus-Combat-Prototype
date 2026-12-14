@@ -1,6 +1,6 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Normal Thrust — Skewering, accepted by developer December 14, 2026 (Sydney time). Earlier: Four-direction Thrust Moveset, December 11, 2026. Earlier: Training Dummy Behaviour, accepted December 7, 2026.  
+**Latest milestone:** Precision Thrust — Enemy Interaction, accepted by developer during the 14–15 December 2026 session (Sydney time). Previous: Normal Thrust — Skewering. Earlier: Four-direction Thrust Moveset, December 11, 2026. Earlier: Training Dummy Behaviour, accepted December 7, 2026.  
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
@@ -116,7 +116,7 @@ Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported r
 
 ## Next development phase
 
-**Current next phase:** Precision thrust enemy displacement/knockback and penetration (normal thrust skewering completed locally); power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
+**Current next phase:** Thrust preparation stance defensive interactions; precision carry and diagonal deflection now work locally. Multi-enemy spacing deferred until enemy design; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
 
@@ -155,3 +155,8 @@ For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTO
 4. Regression-test original overhead/reverse chains, guard timing, normal and precision thrust release windows, sword-direction lock, and 45 px/s cardinal-only preparation movement.
 
 **Open tuning questions:** How much skewer damage per second, **maximum skewer duration and what happens on timeout**, when the initial approximately one-second immobilization begins/ends, exact manual release rules, blocked-thrust stagger duration, precision-thrust width and additional damage, multiple-enemy hit limits, contact detection windows, precise parry/stance-exit recovery, exact lethal-counter timing and its validity conditions. Decide via prototype tests rather than silently inventing values.
+
+
+## Precision thrust enemy interaction — 14–15 December 2026
+
+See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted collision solution and tuning. Use 14 × 14 central square and 50% transverse overlap; central carry, fixed 45° diagonal deflection, preserve guard at contact, cancel attacking enemies, neutral stagger after knockback. Contact-triggered melee-only immunity; no immunity before contact. Current lunge 600 px/s × 0.25 s; temporary test release 0.30–2.00 s, restore 0.80–0.95 s for intended timing. Current shared precision stagger 0.40 s. Multi-enemy spacing and collision forgiveness deferred. Prototype freeform transitions come after primary moveset completion; full-game stance combo priming remains outside prototype scope.
