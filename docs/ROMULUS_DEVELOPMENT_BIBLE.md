@@ -165,3 +165,14 @@ See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted
 ## Documentation boundary — agreed 15 December 2026
 
 Keep the README as the player moveset showcase through completion of Romulus's moveset. After that milestone, document enemy design and level design in separate dedicated Markdown reports, with separate technical mechanics implementation reports for each. Record design intent, implementation, rejected approaches, testing and video evidence in the relevant module. The README should link to these modules rather than absorb their full development logs. Preserve existing reports and video links; the Development Bible remains the cross-module reference. Boss documentation may form its own module when that phase begins. Do not create empty reports or restructure existing files before the moveset is complete.
+
+
+## Next session — Thrust preparation defensive mechanics (agreed 15 December 2026)
+
+This design checkpoint supersedes earlier conflicting stance-contact proposals. Planned, not implemented.
+
+1. **Defensive deflection:** If an enemy attack connects while Romulus is in thrust preparation, deflect the attack, negate its damage, push the enemy backward and exit preparation. Earlier proposals for player pushback are not part of the newly confirmed requirement; decide separately if needed.
+2. **Normal contact:** Contact with a non-attacking enemy pushes that enemy backward and deals damage while Romulus retains preparation. The player remains committed to thrust release (with possible normal-thrust skewer) or a future dodge-out cancellation. Do not introduce free stance cancellation. Dodge implementation is a later task.
+3. **Precision counter:** Release Square during the enemy's attack counter window to counter and reposition behind that enemy. This is based on enemy attack timing, not solely the ordinary 0.80–0.95 s charge window. Counter should take precedence over ordinary stance deflection when its conditions are met. The latest design does not specify a lethal-only restriction; do not impose one without designer confirmation.
+
+Suggested order: defensive deflection, normal contact, precision counter. Open tuning: counter window, damage, pushback, contact cooldown/repeated contacts, safe behind-target placement and exact counter animation/recovery. Preserve accepted thrust, skewer, slash and precision reactions. Final local scripts and scenes were backed up and verified after the precision milestone; release timing restored to 0.80–0.95 s and stagger set to 0.40 s. No new stance mechanics implemented in this checkpoint.
