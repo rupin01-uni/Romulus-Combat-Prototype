@@ -2,12 +2,16 @@
 
 [ext_resource type="PackedScene" uid="uid://c861oey0jjhes" path="res://Player.tscn" id="1_fjsu6"]
 [ext_resource type="Script" uid="uid://clashh0jpgmvm" path="res://training_dummy.gd" id="2_23ion"]
+[ext_resource type="Script" uid="uid://dbea2vudrtvsh" path="res://training_floor.gd" id="3_njav8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_23ion"]
 size = Vector2(43, 28)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_uoqvh"]
 radius = 70.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uoqvh"]
+size = Vector2(14, 14)
 
 [node name="CombatRoom" type="Node2D" unique_id=705641543]
 
@@ -35,6 +39,18 @@ shape = SubResource("RectangleShape2D_23ion")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TrainingDummy/GuardDetection" unique_id=1313987006]
 position = Vector2(-3, 0)
 shape = SubResource("CircleShape2D_uoqvh")
+
+[node name="PrecisionCenter" type="Area2D" parent="TrainingDummy" unique_id=427998275]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TrainingDummy/PrecisionCenter" unique_id=2054201510]
+position = Vector2(-2, -2)
+shape = SubResource("RectangleShape2D_uoqvh")
+
+[node name="TrainingFloor" type="Sprite2D" parent="." unique_id=688174320]
+z_index = -10
+script = ExtResource("3_njav8")
 
 [connection signal="body_entered" from="TrainingDummy/GuardDetection" to="TrainingDummy" method="_on_guard_detection_body_entered"]
 [connection signal="body_exited" from="TrainingDummy/GuardDetection" to="TrainingDummy" method="_on_guard_detection_body_exited"]
