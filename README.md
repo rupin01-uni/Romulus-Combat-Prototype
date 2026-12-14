@@ -189,14 +189,21 @@ Direct physics shape queries detect contact; a dictionary keyed by enemy instanc
 
 A central impact carries the enemy along with Romulus before releasing them into forward knockback. An off-centre impact deflects the enemy diagonally at 45 degrees. Unguarded enemies take damage, and ongoing enemy attacks are interrupted.
 
-**⬇ DRAG VIDEO HERE: Romulus_Precision_Thrust_Damage_Compressed.mp4 ⬇**
+
+
+https://github.com/user-attachments/assets/f42dff84-2908-4e43-b505-54b621a76515
+
+
 
 
 ### 2. Precision Thrust — On Block
 
 A guarding enemy takes no damage and retains its guard during the lunge. The impact still displaces the enemy, who returns to neutral and briefly staggers. Romulus does not suffer block recoil.
 
-**⬇ DRAG VIDEO HERE: Romulus_Precision_Thrust_Block_Compressed.mp4 ⬇**
+
+
+https://github.com/user-attachments/assets/7fd3868e-2a18-474f-9855-5ce3cfcf9d8b
+
 
 
 See the [full technical milestone report](docs/PRECISION_THRUST_MILESTONE.md).
@@ -287,7 +294,7 @@ For a technical review, start here:
 
 - **[Thrust Moveset milestone — design, control decisions, tested moveset and planned enemy interactions](docs/THRUST_MOVESET_MILESTONE.md)**
 - **[Training Dummy milestone — mechanics, problems and solutions](docs/TRAINING_DUMMY_MILESTONE.md)**
-- **[Training Dummy AI — decision flow, combat behaviour and technical architecture](docs/TRAINING_DUMMY_AI.md)**
+- **[Training Dummy AI f— decision flow, combat behaviour and technical architecture](docs/TRAINING_DUMMY_AI.md)**
 - **[Development Bible — tested decisions and rules to reuse](docs/ROMULUS_DEVELOPMENT_BIBLE.md)**
 - **[Video evidence and recording list](docs/VIDEO_EVIDENCE_INDEX.md)**
 
