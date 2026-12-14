@@ -160,3 +160,8 @@ For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTO
 ## Precision thrust enemy interaction — 14–15 December 2026
 
 See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted collision solution and tuning. Use 14 × 14 central square and 50% transverse overlap; central carry, fixed 45° diagonal deflection, preserve guard at contact, cancel attacking enemies, neutral stagger after knockback. Contact-triggered melee-only immunity; no immunity before contact. Current lunge 600 px/s × 0.25 s; temporary test release 0.30–2.00 s, restore 0.80–0.95 s for intended timing. Current shared precision stagger 0.40 s. Multi-enemy spacing and collision forgiveness deferred. Prototype freeform transitions come after primary moveset completion; full-game stance combo priming remains outside prototype scope.
+
+
+## Documentation boundary — agreed 15 December 2026
+
+Keep the README as the player moveset showcase through completion of Romulus's moveset. After that milestone, document enemy design and level design in separate dedicated Markdown reports, with separate technical mechanics implementation reports for each. Record design intent, implementation, rejected approaches, testing and video evidence in the relevant module. The README should link to these modules rather than absorb their full development logs. Preserve existing reports and video links; the Development Bible remains the cross-module reference. Boss documentation may form its own module when that phase begins. Do not create empty reports or restructure existing files before the moveset is complete.
