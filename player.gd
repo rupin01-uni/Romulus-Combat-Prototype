@@ -1,4 +1,3 @@
-
 extends CharacterBody2D
 
 @export var speed: float = 200.0
@@ -19,10 +18,23 @@ var precision_release_start: float = 0.80
 var precision_release_end: float = 0.95
 
 # Short forward burst for a successful precision release.
-var precision_thrust_speed: float = 300.0
-var precision_thrust_duration: float = 0.15
+var precision_thrust_speed: float = 600.0
+var precision_thrust_duration: float = 0.25
 var precision_thrust_timer: float = 0.0
 var is_precision_thrust: bool = false
+var precision_contact_confirmed: bool = false
+# Precision thrust has its own hitbox dimensions and centre-overlap threshold.
+@export var precision_extra_reach: float = 25.0
+@export var precision_hitbox_width: float = 20.0
+@export var precision_center_overlap: float = 0.50
+# One damage event per unblocked precision impact.
+@export var precision_damage: int = 20
+# Stores the best classification for each enemy during this lunge.
+var precision_hits: Dictionary = {}
+# Prevents repeated diagonal knockback during the same lunge.
+var precision_deflected_enemies: Dictionary = {}
+# Tracks the enemy currently carried by Romulus.
+var precision_carried_enemy: CharacterBody2D = null
 
 var thrust_input_pending: bool = false
 var is_thrust_preparing: bool = false
@@ -58,7 +70,6 @@ var skewer_motion_distance: float = 3.0
 var thrust_step_time: float = 0.0
 var thrust_step_speed: float = 4.5
 var thrust_step_height: float = 3.0
-
 
 
 # Combo tracking
@@ -149,7 +160,7 @@ func _physics_process(delta: float) -> void:
 			start_extraction()
 			return
 		skewer_tick_timer -= delta
-		
+
 		if skewer_tick_timer <= 0.0:
 			skewered_enemy.take_damage(skewer_tick_damage)
 			skewer_tick_timer += maxf(skewer_tick_interval, 0.01)
@@ -194,32 +205,39 @@ func _physics_process(delta: float) -> void:
 				combo_broken = true
 
 		return
-	
-	
-	# Let the thrust finish without interruption.
-	
-	# Move Romulus forward during a precision thrust.
+
+
+	# Advance the lunge and sample the sword at its current physics position.
 	if is_thrust_releasing:
 		velocity = Vector2.ZERO
 
-		if is_precision_thrust and precision_thrust_timer > 0.0:
-			velocity = get_thrust_direction_vector() * precision_thrust_speed
-			precision_thrust_timer = max(
-				precision_thrust_timer - delta,
-				0.0
-			)
+		if is_precision_thrust:
+			if precision_thrust_timer > 0.0:
+				check_precision_contacts()
+				velocity = get_thrust_direction_vector() * precision_thrust_speed
 
-		move_and_slide()
-		# Precision thrust contact is reserved for the next milestone.
-		if not is_precision_thrust:
+				if is_instance_valid(precision_carried_enemy):
+					precision_carried_enemy.move_and_collide(velocity * delta)
+
+				move_and_slide()
+				check_precision_contacts()
+				precision_thrust_timer = maxf(precision_thrust_timer - delta, 0.0)
+				if precision_thrust_timer <= 0.0:
+					release_precision_enemies()
+			else:
+				move_and_slide()
+		else:
+			move_and_slide()
 			update_attack_window()
 			if sprite.frame == thrust_hit_frame:
 				for body in sword_hitbox.get_overlapping_bodies():
 					_on_sword_hitbox_body_entered(body)
 					if not is_thrust_releasing:
 						return
+
+		update_attack_window()
 		thrust_state_timer -= delta
-		if thrust_state_timer <= 0.0:
+		if thrust_state_timer <= 0.0 and precision_thrust_timer <= 0.0:
 			finish_thrust()
 		return
 
@@ -232,8 +250,7 @@ func _physics_process(delta: float) -> void:
 		"ui_down"
 	)
 
-	
-	
+
 	# A press during the combo grace window continues the slash immediately.
 	if Input.is_action_just_pressed("attack_light"):
 		if chain_grace_timer > 0.0 and not combo_broken:
@@ -248,23 +265,23 @@ func _physics_process(delta: float) -> void:
 	# Measure how long Square is held.
 	if thrust_input_pending and Input.is_action_pressed("attack_light"):
 		thrust_hold_timer += delta
-		
-		
+
+
 		if thrust_hold_timer >= thrust_hold_threshold and not is_thrust_preparing:
 			start_thrust_prepare()
 
 
-
-	# A short tap starts the normal slash.
-	
 	# Release Square to perform the thrust.
 	if Input.is_action_just_released("attack_light"):
-		
+
 		if is_thrust_preparing:
 			is_thrust_preparing = false
 			is_thrust_releasing = true
 			thrust_input_pending = false
 
+			precision_contact_confirmed = false
+			precision_hits.clear()
+			precision_deflected_enemies.clear()
 			# Check whether Square was released at the right moment.
 			is_precision_thrust = (
 				thrust_hold_timer >= precision_release_start
@@ -299,9 +316,6 @@ func _physics_process(delta: float) -> void:
 			thrust_hold_timer = 0.0
 
 
-
-
-	
 	# Normal movement or heavy thrust-stance strafing.
 	var movement_direction = direction
 	var movement_speed = speed
@@ -317,8 +331,8 @@ func _physics_process(delta: float) -> void:
 
 	velocity = movement_direction * movement_speed + block_recoil_velocity
 	move_and_slide()
-	
-	
+
+
 	# Give the thrust stance slow, heavy stepping motion.
 	if is_thrust_preparing and movement_direction.length() > 0.1:
 		thrust_step_time += delta * thrust_step_speed
@@ -330,7 +344,6 @@ func _physics_process(delta: float) -> void:
 			0.0,
 			20.0 * delta
 		)
-
 
 
 	if direction.length() > 0.2 and not is_thrust_preparing:
@@ -345,7 +358,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				facing_direction = "up"
 
-	
+
 	if is_thrust_preparing:
 		sprite.play("thrust_prepare_" + thrust_direction)
 	elif direction != Vector2.ZERO:
@@ -354,15 +367,16 @@ func _physics_process(delta: float) -> void:
 		sprite.play("idle_" + facing_direction)
 
 
-
 # Finishes an attack and manages combo continuation.
 func _on_animation_finished() -> void:
-	
+
 	if is_extracting:
 		finish_extraction()
 		return
 	if is_thrust_releasing:
-		finish_thrust()
+		# The animation must not cut a precision lunge short.
+		if not is_precision_thrust or precision_thrust_timer <= 0.0:
+			finish_thrust()
 		return
 
 	if not is_attacking:
@@ -422,6 +436,7 @@ func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 	if body == self or not body.has_method("take_damage"):
 		return
 	if is_thrust_releasing:
+		# Precision uses a direct physics query, not the delayed area signal.
 		if not is_precision_thrust and not already_hit and sprite.frame == thrust_hit_frame:
 			handle_normal_thrust_contact(body)
 		return
@@ -501,10 +516,13 @@ func update_sword_hitbox() -> void:
 			sword_collision.rotation_degrees = 90
 
 
-# Enables the hitbox only during the sword's impact frame.
+# Controls the active sword collision window.
 func update_attack_window() -> void:
 	if is_thrust_releasing:
-		sword_collision.set_deferred("disabled", is_precision_thrust or already_hit or sprite.frame != thrust_hit_frame)
+		if is_precision_thrust:
+			sword_collision.set_deferred("disabled", precision_thrust_timer <= 0.0)
+		else:
+			sword_collision.set_deferred("disabled", already_hit or sprite.frame != thrust_hit_frame)
 		return
 	if not is_attacking:
 		sword_collision.set_deferred("disabled", true)
@@ -546,14 +564,23 @@ func apply_block_recoil(enemy_position: Vector2) -> void:
 		)
 
 
-# Reduces Romulus's health when struck.
-func take_damage(amount: int) -> void:
+# Handles incoming damage and contact-based melee immunity.
+func take_damage(amount: int, damage_type: String = "melee") -> void:
+	if (
+		is_thrust_releasing
+		and is_precision_thrust
+		and precision_contact_confirmed
+		and precision_thrust_timer > 0.0
+		and damage_type == "melee"
+	):
+		print("Precision thrust — melee damage avoided!")
+		return
+
 	health = max(health - amount, 0)
 	flash_red()
 
 	print("Romulus took ", amount, " damage!")
 	print("Romulus HP: ", health, " / ", max_health)
-
 
 # Flashes Romulus red briefly when hit.
 func flash_red() -> void:
@@ -562,9 +589,7 @@ func flash_red() -> void:
 	await get_tree().create_timer(0.12).timeout
 
 	sprite.modulate = Color.WHITE
-	
 
-# Enters the right-facing thrust preparation stance.
 
 # Enters the thrust preparation stance in any direction.
 func start_thrust_prepare() -> void:
@@ -572,7 +597,6 @@ func start_thrust_prepare() -> void:
 	thrust_direction = facing_direction
 	sprite.play("thrust_prepare_" + thrust_direction)
 
-	
 
 # Starts a normal slash or continues an existing chain.
 func start_normal_slash() -> void:
@@ -619,9 +643,81 @@ func get_thrust_direction_vector() -> Vector2:
 
 	return Vector2.ZERO
 
+# Samples the expanded sword shape directly against enemy bodies.
+# This avoids depending on the timing of Area2D overlap signals.
+func check_precision_contacts() -> void:
+	if sword_collision.shape == null:
+		return
 
-# Sets a narrow, forward-only collision profile for normal thrusts.
-# Sets the collision profile for each thrust direction.
+	var query = PhysicsShapeQueryParameters2D.new()
+	query.shape = sword_collision.shape
+	query.transform = sword_collision.global_transform
+	query.collision_mask = sword_hitbox.collision_mask
+	query.exclude = [get_rid()]
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+
+	for result in get_world_2d().direct_space_state.intersect_shape(query, 64):
+		var body = result.get("collider") as Node2D
+		if not is_instance_valid(body) or not body.has_method("take_damage"):
+			continue
+
+		precision_contact_confirmed = true
+		var enemy_id = body.get_instance_id()
+		# Each enemy receives exactly one reaction and one damage event.
+		if precision_hits.has(enemy_id):
+			continue
+
+		var center_hit = is_precision_center_hit(body)
+		if center_hit and not is_instance_valid(precision_carried_enemy):
+			if body.has_method("begin_precision_carry") and body is CharacterBody2D:
+				precision_carried_enemy = body
+				precision_hits[enemy_id] = true
+				body.begin_precision_carry(precision_damage)
+		elif not center_hit and body.has_method("apply_precision_deflection"):
+			precision_hits[enemy_id] = false
+			precision_deflected_enemies[enemy_id] = body
+			body.apply_precision_deflection(get_precision_deflection_direction(body), precision_damage)
+
+
+# The centre square must overlap at least 50% of the sword's transverse width.
+# Compare world-space rectangles; our four directions are axis-aligned.
+func is_precision_center_hit(body: Node2D) -> bool:
+	var center = body.get_node_or_null("PrecisionCenter/CollisionShape2D") as CollisionShape2D
+	if center == null:
+		return false
+
+	var blade_shape = sword_collision.shape as RectangleShape2D
+	var center_shape = center.shape as RectangleShape2D
+	if blade_shape == null or center_shape == null:
+		return false
+
+	var sword_rect = sword_collision.global_transform * Rect2(-blade_shape.size * 0.5, blade_shape.size)
+	var center_rect = center.global_transform * Rect2(-center_shape.size * 0.5, center_shape.size)
+	var overlap = sword_rect.intersection(center_rect)
+	if not overlap.has_area():
+		return false
+
+	var overlap_ratio: float
+	if thrust_direction == "right" or thrust_direction == "left":
+		overlap_ratio = overlap.size.y / maxf(sword_rect.size.y, 0.001)
+	else:
+		overlap_ratio = overlap.size.x / maxf(sword_rect.size.x, 0.001)
+
+	return overlap_ratio >= precision_center_overlap
+
+
+# Reports one final classification per enemy instead of printing every frame.
+func report_precision_hits() -> void:
+	for enemy_id in precision_hits:
+		if precision_hits[enemy_id]:
+			print("Precision thrust: CENTRAL HIT")
+		else:
+			print("Precision thrust: OFF-CENTRE HIT")
+	precision_hits.clear()
+
+
+# Normal thrust is narrow; precision thrust has extra reach and width.
 func update_thrust_hitbox() -> void:
 	var shape = sword_collision.shape as RectangleShape2D
 	var reach = thrust_reach
@@ -631,11 +727,20 @@ func update_thrust_hitbox() -> void:
 	elif thrust_direction == "down":
 		reach = 40.0
 
+	var width = thrust_width
+	if is_precision_thrust:
+		reach += precision_extra_reach
+		width = precision_hitbox_width
+
 	if shape:
-		shape.size = Vector2(reach, thrust_width)
+		shape.size = Vector2(reach, width)
 
 	sword_collision.rotation_degrees = 90.0 if thrust_direction == "up" or thrust_direction == "down" else 0.0
 	sword_hitbox.position = get_thrust_direction_vector() * (reach * 0.5 + 10.0)
+
+	# Align horizontal thrust detection with the blade sprite.
+	if thrust_direction == "right" or thrust_direction == "left":
+		sword_hitbox.position.y += 10.0
 
 
 # Calculates a fallback timeout in case an animation signal is missed.
@@ -646,10 +751,28 @@ func animation_timeout(animation_name: String) -> float:
 	return duration / maxf(sprite.sprite_frames.get_animation_speed(animation_name) * absf(sprite.speed_scale), 0.01) + 0.10
 
 
-# Restores control after a missed thrust or a completed precision lunge.
+# Release all affected enemies when the movement ends, not after recovery.
+func release_precision_enemies() -> void:
+	if is_instance_valid(precision_carried_enemy):
+		precision_carried_enemy.end_precision_carry(get_thrust_direction_vector())
+	precision_carried_enemy = null
+
+	for enemy in precision_deflected_enemies.values():
+		if is_instance_valid(enemy) and enemy.has_method("end_precision_deflection"):
+			enemy.end_precision_deflection()
+	precision_deflected_enemies.clear()
+
+
+# Finishes the thrust, with a fallback release if interrupted.
 func finish_thrust() -> void:
+	release_precision_enemies()
+
+	if is_precision_thrust:
+		report_precision_hits()
+
 	is_thrust_releasing = false
 	is_precision_thrust = false
+	precision_contact_confirmed = false
 	precision_thrust_timer = 0.0
 	velocity = Vector2.ZERO
 	sword_collision.set_deferred("disabled", true)
@@ -718,7 +841,7 @@ func finish_extraction() -> void:
 	is_extracting = false
 	is_skewering = false
 	finish_thrust()
-	
+
 # Maintains a consistent gap between Romulus and the skewered enemy.
 func snap_to_skewered_enemy(enemy: Node2D) -> void:
 	var direction = get_thrust_direction_vector()
@@ -731,3 +854,14 @@ func snap_to_skewered_enemy(enemy: Node2D) -> void:
 		var snap_distance = travel_distance - skewer_contact_gap
 
 		move_and_collide(direction * snap_distance)
+
+# Calculates a fixed 45-degree deflection away from the thrust path.
+func get_precision_deflection_direction(body: Node2D) -> Vector2:
+	var forward = get_thrust_direction_vector()
+	var sideways = Vector2(-forward.y, forward.x)
+	var enemy_offset = body.global_position - sword_hitbox.global_position
+
+	if enemy_offset.dot(sideways) < 0.0:
+		sideways = -sideways
+
+	return (forward + sideways).normalized()
