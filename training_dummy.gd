@@ -60,6 +60,14 @@ var f_key_held: bool = false
 
 var normal_color: Color = Color(0.55, 0.27, 0.07)
 var is_skewered: bool = false
+var is_precision_carried: bool = false
+# Locks the contact-time guard state for carry and deflection alike.
+var precision_impact_active: bool = false
+var precision_knockback_active: bool = false
+@export var precision_knockback_speed: float = 350.0
+@export var precision_stagger_duration: float = 0.40
+var precision_stagger_timer: float = 0.0
+var guard_generation: int = 0
 var skewer_shake_distance: float = 2.0
 var original_visual_position: Vector2
 
@@ -84,14 +92,16 @@ func _physics_process(delta: float) -> void:
 				is_attacking = false
 				attack_id += 1
 
-				is_guarding = false
-				knockback_velocity = Vector2.ZERO
+				if not precision_impact_active and not precision_knockback_active:
+					is_guarding = false
+					knockback_velocity = Vector2.ZERO
 				velocity = Vector2.ZERO
 
 				jail_timer = 0.0
 				combo_guard_hold_timer = 0.0
 
-				visual.color = normal_color
+				if not precision_impact_active:
+					visual.color = normal_color
 
 			else:
 				can_guard_again = true
@@ -110,6 +120,32 @@ func _physics_process(delta: float) -> void:
 			randf_range(-skewer_shake_distance, skewer_shake_distance)
 		)
 
+		return
+
+	# Prevents independent movement and attacks during precision carry.
+	if is_precision_carried:
+		velocity = Vector2.ZERO
+		return
+	# Precision knockback is physical movement, even with training AI off.
+	# Unlike ordinary overhead knockback, it does not trigger the chain jail.
+	if precision_knockback_active:
+		velocity = knockback_velocity
+		move_and_slide()
+		knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, knockback_friction * delta)
+		if knockback_velocity == Vector2.ZERO:
+			precision_knockback_active = false
+			velocity = Vector2.ZERO
+		return
+
+	# A deflected enemy remains in its impact state until the lunge ends.
+	if precision_impact_active:
+		velocity = Vector2.ZERO
+		return
+
+	# Brief neutral stagger after precision knockback.
+	if precision_stagger_timer > 0.0:
+		precision_stagger_timer = maxf(precision_stagger_timer - delta, 0.0)
+		velocity = Vector2.ZERO
 		return
 
 	# Training mode disables enemy AI.
@@ -293,7 +329,7 @@ func flash_red() -> void:
 
 	await get_tree().create_timer(0.08).timeout
 
-	if is_guarding and enemy_ai_enabled:
+	if is_guarding and (enemy_ai_enabled or precision_impact_active):
 		visual.color = Color.YELLOW
 	else:
 		visual.color = normal_color
@@ -312,6 +348,9 @@ func apply_knockback(direction: Vector2) -> void:
 
 # Changes the dummy's guarding state.
 func set_guard(active: bool) -> void:
+	# Timers and detection signals cannot change guard during a precision reaction.
+	if precision_impact_active or precision_knockback_active or precision_stagger_timer > 0.0:
+		return
 	if not enemy_ai_enabled:
 		is_guarding = false
 		visual.color = normal_color
@@ -339,13 +378,20 @@ func guard_briefly() -> void:
 		or is_attacking
 		or not can_guard_again
 		or is_skewered
+		or precision_impact_active
+		or precision_knockback_active
+		or precision_stagger_timer > 0.0
 	):
 		return
 
 	can_guard_again = false
 	set_guard(true)
+	guard_generation += 1
+	var current_guard_generation = guard_generation
 
 	await get_tree().create_timer(guard_duration).timeout
+	if current_guard_generation != guard_generation:
+		return
 
 	# A blocked combo can extend the normal guard window.
 	if is_guarding and combo_guard_hold_timer <= 0.0:
@@ -456,10 +502,67 @@ func end_skewer() -> void:
 	visual.position = original_visual_position
 	recovery_timer = recovery_duration
 	attack_cooldown_timer = attack_cooldown
-	
+
 # Pushes the guarding enemy back after blocking a thrust.
 func apply_thrust_guard_pushback(direction: Vector2) -> void:
 	if not enemy_ai_enabled or not is_guarding:
 		return
 
 	knockback_velocity = direction.normalized() * 80.0
+# Snapshot the guard state, cancel attacks and resolve damage exactly once.
+func begin_precision_impact(damage: int) -> void:
+	var blocked = is_guarding
+	precision_impact_active = true
+	precision_knockback_active = false
+	precision_stagger_timer = 0.0
+	guard_generation += 1
+	is_attacking = false
+	attack_id += 1
+	velocity = Vector2.ZERO
+	knockback_velocity = Vector2.ZERO
+	jail_timer = 0.0
+	recovery_timer = 0.0
+
+	if blocked:
+		visual.color = Color.YELLOW
+		print("Precision thrust BLOCKED — no damage.")
+	else:
+		take_damage(damage)
+
+
+# Central contact: Romulus controls the enemy's movement.
+func begin_precision_carry(damage: int) -> void:
+	begin_precision_impact(damage)
+	is_precision_carried = true
+
+
+# Off-centre contact: start the existing fixed-angle knockback immediately.
+func apply_precision_deflection(direction: Vector2, damage: int) -> void:
+	begin_precision_impact(damage)
+	precision_knockback_active = true
+	knockback_velocity = direction.normalized() * precision_knockback_speed
+
+
+# End the guard lock and enter neutral stagger, without ordinary combo jailing.
+func finish_precision_impact() -> void:
+	precision_impact_active = false
+	is_precision_carried = false
+	is_guarding = false
+	combo_guard_hold_timer = 0.0
+	visual.color = normal_color
+	is_attacking = false
+	recovery_timer = 0.0
+	jail_timer = 0.0
+	precision_stagger_timer = precision_stagger_duration
+
+
+# Central enemies launch forward as soon as the lunge ends.
+func end_precision_carry(direction: Vector2) -> void:
+	finish_precision_impact()
+	precision_knockback_active = true
+	knockback_velocity = direction.normalized() * precision_knockback_speed
+
+
+# Deflected enemies keep their existing movement; do not launch them twice.
+func end_precision_deflection() -> void:
+	finish_precision_impact()
