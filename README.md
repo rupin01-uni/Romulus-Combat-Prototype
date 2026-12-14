@@ -167,6 +167,20 @@ Uploading Romulus_Normal_Thrust_Skewer.mp4…
 https://github.com/user-attachments/assets/efa86b38-9286-48e1-96f2-77e114457a27
 
 
+## Development Highlight — Precision Thrust Impact Classification (14 December 2026)
+
+**Problem:** A fast, expanded lunge hitbox produced inconsistent central and edge impact classification. Centre-distance tolerances, directional offsets, hitbox resizing and repeated overlap checks did not provide a sufficiently reliable distinction.
+
+**Breakthrough:** The project designer proposed a dedicated 14 × 14 pixel central collision square inside the enemy, followed by a percentage-based overlap calculation. Instead of comparing the entire elongated hitbox area, the system measures overlap across the width perpendicular to the thrust direction. After testing an initial 30% threshold, the designer refined it to a majority-overlap rule:
+
+- At least 50% of the transverse hitbox width overlaps the central square: central impact, intended to carry the enemy.
+- Less than 50% overlaps, but the enemy body is contacted: off-centre impact, intended to cause diagonal deflection.
+- No enemy contact: miss.
+
+Direct physics shape queries detect contact; a dictionary keyed by enemy instance ID records each enemy's classification independently, allowing shallow contact to become central as the lunge advances. The designer confirmed the revised threshold worked in playtesting.
+
+**Design insight:** Collision geometry can determine meaningful combat reactions rather than simply whether an attack deals damage. The current milestone validates classification; physical carrying, diagonal knockback and multi-enemy spacing are subsequent implementation work.
+
 ## Thrust Moveset
 
 **[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
