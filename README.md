@@ -183,6 +183,24 @@ Direct physics shape queries detect contact; a dictionary keyed by enemy instanc
 
 **[Read the completed Precision Thrust Enemy Interaction milestone](docs/PRECISION_THRUST_MILESTONE.md)**
 
+## Precision Thrust — Enemy Interaction Demonstrations
+
+### 1. Precision Thrust — Damage
+
+A central impact carries the enemy along with Romulus before releasing them into forward knockback. An off-centre impact deflects the enemy diagonally at 45 degrees. Unguarded enemies take damage, and ongoing enemy attacks are interrupted.
+
+**⬇ DRAG VIDEO HERE: Romulus_Precision_Thrust_Damage_Compressed.mp4 ⬇**
+
+
+### 2. Precision Thrust — On Block
+
+A guarding enemy takes no damage and retains its guard during the lunge. The impact still displaces the enemy, who returns to neutral and briefly staggers. Romulus does not suffer block recoil.
+
+**⬇ DRAG VIDEO HERE: Romulus_Precision_Thrust_Block_Compressed.mp4 ⬇**
+
+
+See the [full technical milestone report](docs/PRECISION_THRUST_MILESTONE.md).
+
 ## Thrust Moveset
 
 **[Read the complete Thrust Moveset Milestone — design, input, precision timing, four-direction implementation and testing](docs/THRUST_MOVESET_MILESTONE.md)**
