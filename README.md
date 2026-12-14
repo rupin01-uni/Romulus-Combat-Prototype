@@ -179,7 +179,9 @@ https://github.com/user-attachments/assets/efa86b38-9286-48e1-96f2-77e114457a27
 
 Direct physics shape queries detect contact; a dictionary keyed by enemy instance ID records each enemy's classification independently, allowing shallow contact to become central as the lunge advances. The designer confirmed the revised threshold worked in playtesting.
 
-**Design insight:** Collision geometry can determine meaningful combat reactions rather than simply whether an attack deals damage. The current milestone validates classification; physical carrying, diagonal knockback and multi-enemy spacing are subsequent implementation work.
+**Design insight:** Collision geometry can determine meaningful combat reactions rather than simply whether an attack deals damage. The developer subsequently confirmed central carry and fixed 45-degree diagonal knockback, including guarded reactions. Collision forgiveness and multi-enemy spacing remain future tuning.
+
+**[Read the completed Precision Thrust Enemy Interaction milestone](docs/PRECISION_THRUST_MILESTONE.md)**
 
 ## Thrust Moveset
 
