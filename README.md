@@ -391,6 +391,8 @@ This project records the *reasoning*, not just the result. A particularly useful
 
 For a technical review, start here:
 
+- **[Problem Solving & Development Decisions — cumulative engineering and design log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md)**
+
 - **[Thrust Moveset milestone — design, control decisions, tested moveset and planned enemy interactions](docs/THRUST_MOVESET_MILESTONE.md)**
 - **[Training Dummy milestone — mechanics, problems and solutions](docs/TRAINING_DUMMY_MILESTONE.md)**
 - **[Training Dummy AI f— decision flow, combat behaviour and technical architecture](docs/TRAINING_DUMMY_AI.md)**
