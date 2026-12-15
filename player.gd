@@ -12,6 +12,24 @@ var is_attacking: bool = false
 # Tracks the hold-and-release thrust attack.
 var thrust_hold_timer: float = 0.0
 var thrust_hold_threshold: float = 0.20
+# Thrust preparation contact settings.
+@export var stance_contact_damage: int = 5
+@export var stance_contact_knockback: float = 300.0
+@export var stance_contact_delay: float = 0.50
+var stance_contact_timers: Dictionary = {}
+
+# Defensive stance endurance.
+var stance_deflection_count: int = 0
+const MAX_STANCE_DEFLECTIONS: int = 3
+var is_disoriented: bool = false
+@export var stance_deflection_stagger: float = 0.40
+# Defensive stance re-entry window.
+@export var deflection_reentry_window: float = 0.80
+var deflection_reentry_timer: float = 0.0
+var deflection_square_released: bool = false
+@export var disorientation_duration: float = 1.20
+var disorientation_timer: float = 0.0
+
 
 # Precision thrust timing.
 var precision_release_start: float = 0.80
@@ -135,12 +153,46 @@ func _physics_process(delta: float) -> void:
 			end_chain_pressure()
 			notify_enemies_guard()
 
-	# Recover from a blocked thrust without ordinary hitstop.
+	# Hold the disorientation pose until the future dodge recovery.
+	if is_disoriented:
+		disorientation_timer = maxf(disorientation_timer - delta, 0.0)
+		velocity = block_recoil_velocity
+		move_and_slide()
+		return
+
+		# Defensive stance re-entry.
+	if stance_deflection_count > 0 and not is_thrust_preparing:
+
+		if not deflection_square_released:
+			if not Input.is_action_pressed("attack_light"):
+				deflection_square_released = true
+				deflection_reentry_timer = deflection_reentry_window
+
+		if deflection_square_released:
+			if deflection_reentry_timer > 0.0:
+				if Input.is_action_just_pressed("attack_light"):
+					thrust_stagger_timer = 0.0
+					deflection_reentry_timer = 0.0
+					thrust_input_pending = true
+					thrust_hold_timer = thrust_hold_threshold
+					start_thrust_prepare()
+					return
+
+				deflection_reentry_timer = maxf(
+					deflection_reentry_timer - delta, 0.0
+				)
+
+			if deflection_reentry_timer <= 0.0:
+				stance_deflection_count = 0
+				deflection_square_released = false
+
+	# Physical recovery after deflection or blocked thrust.
 	if thrust_stagger_timer > 0.0:
 		thrust_stagger_timer = maxf(thrust_stagger_timer - delta, 0.0)
 		velocity = block_recoil_velocity
 		move_and_slide()
 		return
+
 
 	# Keep Romulus committed until the sword is fully extracted.
 	if is_extracting:
@@ -331,6 +383,12 @@ func _physics_process(delta: float) -> void:
 
 	velocity = movement_direction * movement_speed + block_recoil_velocity
 	move_and_slide()
+	if is_thrust_preparing:
+		check_stance_contact(delta)
+		if not is_thrust_preparing:
+			return
+	else:
+		stance_contact_timers.clear()
 
 
 	# Give the thrust stance slow, heavy stepping motion.
@@ -575,7 +633,13 @@ func take_damage(amount: int, damage_type: String = "melee") -> void:
 	):
 		print("Precision thrust — melee damage avoided!")
 		return
-
+	if is_disoriented and amount > 0:
+		is_disoriented = false
+		disorientation_timer = 0.0
+		stance_deflection_count = 0
+		thrust_stagger_timer = 0.0
+		sprite.play("idle_" + facing_direction)
+		print("Disorientation ended — defensive endurance restored!")
 	health = max(health - amount, 0)
 	flash_red()
 
@@ -593,8 +657,10 @@ func flash_red() -> void:
 
 # Enters the thrust preparation stance in any direction.
 func start_thrust_prepare() -> void:
+	stance_contact_timers.clear()
 	is_thrust_preparing = true
 	thrust_direction = facing_direction
+	update_thrust_hitbox()
 	sprite.play("thrust_prepare_" + thrust_direction)
 
 
@@ -865,3 +931,85 @@ func get_precision_deflection_direction(body: Node2D) -> Vector2:
 		sideways = -sideways
 
 	return (forward + sideways).normalized()
+
+# Resolves sword contact during preparation without consuming the stance on a normal hit.
+func check_stance_contact(delta: float) -> void:
+	if not is_thrust_preparing or sword_collision.shape == null:
+		return
+
+	var query = PhysicsShapeQueryParameters2D.new()
+	query.shape = sword_collision.shape
+	query.transform = sword_collision.global_transform
+	query.collision_mask = sword_hitbox.collision_mask
+	query.exclude = [get_rid()]
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+
+	var current_contacts: Dictionary = {}
+	for result in get_world_2d().direct_space_state.intersect_shape(query, 64):
+		var body = result.get("collider") as Node2D
+		if not is_instance_valid(body) or not body.has_method("apply_stance_contact"):
+			continue
+		var enemy_id = body.get_instance_id()
+		if body.get("is_guarding") == true:
+			stance_contact_timers.clear()
+			deflect_stance_attack(body)
+			return
+		if body.get("is_attacking") == true:
+			continue
+
+		if body.get("is_stance_knockback") == true:
+			continue
+
+		var contact_time: float = stance_contact_timers.get(enemy_id, 0.0)
+		contact_time += delta
+		if contact_time >= stance_contact_delay:
+			body.apply_stance_contact(get_thrust_direction_vector(), stance_contact_damage, stance_contact_knockback)
+		else:
+			current_contacts[enemy_id] = contact_time
+	stance_contact_timers = current_contacts
+
+
+# Reuses blocked-thrust recoil when the preparation sword meets a guard.
+func deflect_stance_attack(attacker: Node2D) -> void:
+	is_thrust_preparing = false
+	thrust_input_pending = false
+	thrust_hold_timer = 0.0
+	thrust_step_time = 0.0
+	facing_direction = thrust_direction
+	sword_collision.set_deferred("disabled", true)
+
+	apply_block_recoil(attacker.global_position)
+	thrust_stagger_timer = thrust_block_stagger
+
+	sprite.position = Vector2.ZERO
+	sprite.play("thrust_recoil_" + thrust_direction)
+
+	print("Thrust preparation BLOCKED — Romulus recoils!")
+
+
+# Handles successive incoming attack deflections, separate from sword-on-guard recoil.
+func handle_stance_deflection(attacker: Node2D) -> void:
+	stance_deflection_count += 1
+	deflection_reentry_timer = 0.0
+	deflection_square_released = false
+	is_thrust_preparing = false
+	thrust_input_pending = false
+	thrust_hold_timer = 0.0
+	thrust_step_time = 0.0
+	stance_contact_timers.clear()
+	facing_direction = thrust_direction
+	sword_collision.set_deferred("disabled", true)
+	sprite.position = Vector2.ZERO
+	apply_block_recoil(attacker.global_position)
+	block_recoil_velocity *= 0.5
+
+	if stance_deflection_count >= MAX_STANCE_DEFLECTIONS:
+		is_disoriented = true
+		disorientation_timer = disorientation_duration
+		sprite.play("disoriented_" + thrust_direction)
+		print("Romulus is disoriented!")
+	else:
+		thrust_stagger_timer = stance_deflection_stagger
+		sprite.play("deflect_" + str(stance_deflection_count) + "_" + thrust_direction)
+		print("Deflection: ", stance_deflection_count)
