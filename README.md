@@ -281,7 +281,11 @@ Holding Square prepares the thrust and allows Romulus to strafe with his sword e
 
 Romulus remains in the preparation stance after contact, allowing a natural follow-up into a normal or precision thrust. The follow-up is not a scripted combo.
 
-The contact window was refined through playtesting to balance deliberate spacing against responsive swordplay. Guarded contact and incoming attack deflections are separate mechanics.
+**Problem — input-based timing:** The initial implementation tied the stance-contact damage and knockback delay to how long Square had been held. This made the interaction difficult to read: the player had to manage an input timer rather than judge the visible contact between the sword and enemy. Adjusting the hold delay did not resolve that disconnect.
+
+**Solution — contact-based timing:** The designer proposed measuring the duration of continuous sword-to-enemy contact instead. After testing a 0.25-second threshold, which triggered too quickly, the threshold was increased to 0.50 seconds. Each enemy has its own contact timer, which resets when contact is broken. This makes the reaction easier to anticipate through visible sword contact rather than hidden input timing.
+
+**Design insight:** Offensive stance contact should reward spacing and sustained pressure, while the hold-and-release timing for normal and precision thrusts remains a separate mechanic. This is a gameplay refinement, not a collision bug fix. Guarded contact and incoming attack deflections are also separate mechanics.
 
 **Gameplay demonstration — Normal stance contact**
 
