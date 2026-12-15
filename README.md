@@ -287,9 +287,11 @@ Romulus remains in the preparation stance after contact, allowing a natural foll
 
 **Design insight:** Offensive stance contact should reward spacing and sustained pressure, while the hold-and-release timing for normal and precision thrusts remains a separate mechanic. This is a gameplay refinement, not a collision bug fix. Guarded contact and incoming attack deflections are also separate mechanics.
 
-**Gameplay demonstration — Normal stance contact**
+#### Gameplay Demonstration — Normal Stance Contact & Skewer Timing
 
-<!-- INSERT STANCE CONTACT NORMAL VIDEO HERE -->
+This recording showcases both the final contact-based offensive stance interaction and the timing of the follow-up skewer. Sustained sword contact produces damage and knockback without ending preparation; the player can then time the thrust release to initiate a normal skewer when in range. The contact timer and the hold-and-release thrust input are independent, allowing the player to judge spacing and choose the follow-up naturally.
+
+<!-- INSERT STANCE CONTACT AND SKEWER VIDEO HERE -->
 
 ## What is implemented?
 
