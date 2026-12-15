@@ -307,7 +307,11 @@ The distinction gives the stance two readable outcomes: sustained pressure again
 
 #### Gameplay Demonstration — Blocked Stance Contact & Recoil
 
-<!-- INSERT BLOCKED STANCE CONTACT VIDEO HERE -->
+
+
+https://github.com/user-attachments/assets/121c4592-5b15-492c-b633-17ff2801568b
+
+
 
 ## What is implemented?
 
