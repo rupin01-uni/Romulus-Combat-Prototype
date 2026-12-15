@@ -291,7 +291,11 @@ Romulus remains in the preparation stance after contact, allowing a natural foll
 
 This recording showcases both the final contact-based offensive stance interaction and the timing of the follow-up skewer. Sustained sword contact produces damage and knockback without ending preparation; the player can then time the thrust release to initiate a normal skewer when in range. The contact timer and the hold-and-release thrust input are independent, allowing the player to judge spacing and choose the follow-up naturally.
 
-<!-- INSERT STANCE CONTACT AND SKEWER VIDEO HERE -->
+
+
+https://github.com/user-attachments/assets/6cb8525d-3083-4af6-bde4-32a93c9b27b0
+
+
 
 ## What is implemented?
 
