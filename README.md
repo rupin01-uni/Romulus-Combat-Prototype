@@ -297,6 +297,18 @@ https://github.com/user-attachments/assets/6cb8525d-3083-4af6-bde4-32a93c9b27b0
 
 
 
+### 2. Offensive Stance Contact — Enemy Block
+
+When Romulus's extended sword contacts a guarding enemy during thrust preparation, the guard immediately repels the sword. Romulus exits the preparation stance, recoils backward and enters a brief **0.30-second recovery**. The defender takes no damage, receives no additional knockback or stagger, and retains its existing guard behaviour.
+
+**Design refinement — immediate guard reaction:** Unlike normal offensive stance contact, which requires 0.50 seconds of continuous contact, guarded contact bypasses the contact timer entirely. Waiting before reacting to a raised guard would make the collision feel unresponsive and allow the player to press the sword against an established defence without an immediate consequence.
+
+The distinction gives the stance two readable outcomes: sustained pressure against a neutral enemy, and immediate recoil against a guarding enemy. The normal contact delay remains unchanged.
+
+#### Gameplay Demonstration — Blocked Stance Contact & Recoil
+
+<!-- INSERT BLOCKED STANCE CONTACT VIDEO HERE -->
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
