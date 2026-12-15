@@ -1,10 +1,29 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Precision Thrust — Enemy Interaction, accepted by developer during the 14–15 December 2026 session (Sydney time). Previous: Normal Thrust — Skewering. Earlier: Four-direction Thrust Moveset, December 11, 2026. Earlier: Training Dummy Behaviour, accepted December 7, 2026.  
+**Latest milestone:** Stance Interaction & Defensive System — developer playtested and recorded 15–16 December 2026 (Sydney time); source snapshot verified. Previous: Precision Thrust — Enemy Interaction (14–15 December); Normal Thrust — Skewering; Four-direction Thrust Moveset (11 December); Training Dummy Behaviour (7 December).  
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
-## Latest milestone: Normal Thrust — Skewering (13–14 December 2026, Sydney time)
+## Current authoritative stance milestone — 15–16 December 2026
+
+Read the [technical milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md), [video evidence index](VIDEO_EVIDENCE_INDEX.md) and [precision counter and dodge plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). These rules supersede all historical stance-contact and counter proposals below.
+
+- Normal stance contact: direct sword shape query, continuous eligible contact per enemy ID for 0.50 s, 5 damage and 300 px/s enemy knockback; preparation retained. Losing contact resets its timer. Skip attacking enemies and those already in stance knockback. No permanent once-per-stance contact limit.
+- Guarding enemy: immediate sword-on-guard recoil, no contact delay, no enemy damage/displacement/additional stagger; Romulus exits stance, 0.30 s recovery. Separate from incoming deflection and from blocked normal thrust release.
+- Incoming active strike: deflect immediately if preparation is active; consume stance and negate the strike, recoil at half base speed (90 px/s). Enemy does not receive added stun or knockback. No defensive trigger during mere telegraph or inter-hit gap.
+- First/second deflections: four directional poses each, 0.40 s physical recovery. Release Square and re-press within 0.80 s of release to enter fresh preparation immediately and preserve endurance. Visual neutral alone does not reset the count; expiration without re-entry does. Ordinary stance hold threshold is 0.20 s.
+- Third successive deflection: negate that strike and enter directional disorientation, vulnerable to subsequent attacks, no normal movement/attack. The 1.20 s timer does not unlock control on expiration. First positive accepted damage clears the lock and resets endurance. Dedicated recovery dodge remains future work.
+- Dummy C toggle: combo-only testing versus ordinary AI; F still toggles AI. Three orange warning/strike pairs, 0.80 s warning, 0.80 s inter-hit interval, 1.50 s cooldown; follows player to maintain range. Ordinary and combo attacks share a 0.12 s maximum active-strike window, one resolution per strike. Orange is the warning, not the hit.
+- Keep offensive contact timing, incoming strike timing, animation recovery and defensive re-entry separate. Do not return to input-hold-based offensive contact or an indefinite cumulative endurance counter. Do not key defensive progression to enemy combo identity.
+- Current source checkpoint: player.gd commit 9076db4ad9f87bc3608d351db327becf13bb5039; training_dummy.gd b87d3e15445d59c42289a7e132c439802f9486b7; Player.tscn b023c76453c2072b62f887f8e30a3c5e6823661d; Combat_room.tscn verified unchanged. Inspector overrides dummy movement 110 px/s and ordinary recovery 2.0 s. Local playtesting accepted; no independent runtime regression run.
+
+### Next design phase — approved rules, not implemented
+
+Precision counter first: release Square during incoming strike contact, independently of ordinary precision thrust charge timing; valid counter takes priority over deflection and thrust. Rapid flash step behind attacker, overhead slash, small circular lethal effect including guarding enemies, invulnerability from initiation through return to control. No lethal-only incoming attack requirement. Exact timing/arbitration, collision-safe placement, radius, animation and boss rules remain open.
+
+Dodge later: short quickstep and longer roll/dive. Only a qualifying dodge cancel following a defensive deflection preserves its sequence, so fresh preparation after Deflect 1 leads to Deflect 2 and after Deflect 2 leads to disorientation. Ordinary dodges from neutral do not advance endurance. A dedicated recovery dodge after the intended disorientation stun restores neutral and full defensive endurance. Keep existing damage-based escape unless revised. Inputs, cancellation eligibility, timing and other dodge properties require testing. See the linked plan for full requirements and test cases.
+
+## Historical milestone: Normal Thrust — Skewering (13–14 December 2026, Sydney time)
 
 Developer reports the normal-thrust skewer and block reactions working in local playtesting. Current local scripts take precedence over repository source until synced.
 
@@ -15,7 +34,7 @@ Developer reports the normal-thrust skewer and block reactions working in local 
 - Blocked normal thrust deals zero damage and no damage hitstop. Romulus recoils with a directional single-frame walk-column-six pose and 0.30 s stagger. Defender receives a small push (initial speed 80), without intentional additional stagger or guard reset.
 - Contact magnetism uses collision-aware movement forward or backward to target a 15 px collider gap, subject to obstruction and collision geometry. Developer accepted the resulting skewer feel.
 - Fixed thrust-release movement lock via completion handling and timeout fallback.
-- Pending: commit latest local scripts/scenes; record and publish successful skewer and blocked-thrust videos. Precision thrust enemy carry, penetration and final knockback remain next; stance parry remains deferred.
+- Historical pending tasks were subsequently completed: normal thrust/skewer videos are published in the README, precision enemy interactions and stance deflection were implemented, and the latest scripts/scenes were backed up. See the current milestone above.
 
 ## New milestone: Thrust Moveset (11 December 2026)
 
@@ -116,13 +135,13 @@ Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported r
 
 ## Next development phase
 
-**Current next phase:** Thrust preparation stance defensive interactions; precision carry and diagonal deflection now work locally. Multi-enemy spacing deferred until enemy design; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
+**Current next phase:** Precision counter — flash step; then quickstep and roll/dive. Stance interactions and precision carry/diagonal deflection are implemented. Multi-enemy spacing deferred until enemy design; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
 
 ## Next-session combat design — Enemy Behaviour Part 2 (planned 11 December 2026)
 
-**Historical design checkpoint:** Normal thrust was subsequently implemented and the finite duration decision superseded by unlimited embedding until extraction or enemy death. Precision and stance interactions remain planned. Agreed after completing and recording the player-side thrust moveset and heavy strafing. Preserve existing slash, thrust release, combo, guard, and movement behaviour during development. Implement and test one behaviour at a time.
+**Historical design checkpoint:** Normal thrust was subsequently implemented and the finite duration decision superseded by unlimited embedding until extraction or enemy death. Precision and stance interactions were subsequently implemented; see the current milestone. Agreed after completing and recording the player-side thrust moveset and heavy strafing. Preserve existing slash, thrust release, combo, guard, and movement behaviour during development. Implement and test one behaviour at a time.
 
 ### 1. Normal thrust — skewer and manual dislodging
 
@@ -159,7 +178,7 @@ For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTO
 
 ## Precision thrust enemy interaction — 14–15 December 2026
 
-See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted collision solution and tuning. Use 14 × 14 central square and 50% transverse overlap; central carry, fixed 45° diagonal deflection, preserve guard at contact, cancel attacking enemies, neutral stagger after knockback. Contact-triggered melee-only immunity; no immunity before contact. Current lunge 600 px/s × 0.25 s; temporary test release 0.30–2.00 s, restore 0.80–0.95 s for intended timing. Current shared precision stagger 0.40 s. Multi-enemy spacing and collision forgiveness deferred. Prototype freeform transitions come after primary moveset completion; full-game stance combo priming remains outside prototype scope.
+See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted collision solution and tuning. Use 14 × 14 central square and 50% transverse overlap; central carry, fixed 45° diagonal deflection, preserve guard at contact, cancel attacking enemies, neutral stagger after knockback. Contact-triggered melee-only immunity; no immunity before contact. Current lunge 600 px/s × 0.25 s; temporary diagnostic release 0.30–2.00 s was superseded by the restored 0.80–0.95 s release window in the backed-up source. Current shared precision stagger 0.40 s. Multi-enemy spacing and collision forgiveness deferred. Prototype freeform transitions come after primary moveset completion; full-game stance combo priming remains outside prototype scope.
 
 
 ## Documentation boundary — agreed 15 December 2026
@@ -169,10 +188,10 @@ Keep the README as the player moveset showcase through completion of Romulus's m
 
 ## Next session — Thrust preparation defensive mechanics (agreed 15 December 2026)
 
-This design checkpoint supersedes earlier conflicting stance-contact proposals. Planned, not implemented.
+Historical design checkpoint, now superseded by the 15–16 December authoritative stance milestone above. The enemy-pushback deflection proposal below was rejected: the accepted implementation recoils Romulus, not the enemy. Preserve this section only as design history.
 
 1. **Defensive deflection:** If an enemy attack connects while Romulus is in thrust preparation, deflect the attack, negate its damage, push the enemy backward and exit preparation. Earlier proposals for player pushback are not part of the newly confirmed requirement; decide separately if needed.
 2. **Normal contact:** Contact with a non-attacking enemy pushes that enemy backward and deals damage while Romulus retains preparation. The player remains committed to thrust release (with possible normal-thrust skewer) or a future dodge-out cancellation. Do not introduce free stance cancellation. Dodge implementation is a later task.
 3. **Precision counter:** Release Square during the enemy's attack counter window to counter and reposition behind that enemy. This is based on enemy attack timing, not solely the ordinary 0.80–0.95 s charge window. Counter should take precedence over ordinary stance deflection when its conditions are met. The latest design does not specify a lethal-only restriction; do not impose one without designer confirmation.
 
-Suggested order: defensive deflection, normal contact, precision counter. Open tuning: counter window, damage, pushback, contact cooldown/repeated contacts, safe behind-target placement and exact counter animation/recovery. Preserve accepted thrust, skewer, slash and precision reactions. Final local scripts and scenes were backed up and verified after the precision milestone; release timing restored to 0.80–0.95 s and stagger set to 0.40 s. No new stance mechanics implemented in this checkpoint.
+Suggested order: defensive deflection, normal contact, precision counter. Open tuning: counter window, damage, pushback, contact cooldown/repeated contacts, safe behind-target placement and exact counter animation/recovery. Preserve accepted thrust, skewer, slash and precision reactions. Final local scripts and scenes were backed up and verified after the precision milestone; release timing restored to 0.80–0.95 s and stagger set to 0.40 s. No new stance mechanics were implemented at that historical checkpoint; the following 15–16 December session implemented them.
