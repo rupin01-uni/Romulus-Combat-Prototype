@@ -14,6 +14,9 @@ var health: int = 100
 @export var knockback_friction: float = 900.0
 var knockback_velocity: Vector2 = Vector2.ZERO
 
+# Tracks knockback caused by thrust preparation contact.
+var is_stance_knockback: bool = false
+
 # Enemy movement
 @export var detection_range: float = 240.0
 @export var movement_speed: float = 65.0
@@ -26,6 +29,8 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 @export var attack_cooldown: float = 1.2
 
 var is_attacking: bool = false
+var is_striking: bool = false
+@export var strike_duration: float = 0.12
 var attack_cooldown_timer: float = 0.0
 var attack_id: int = 0
 
@@ -58,6 +63,13 @@ var consecutive_hit_timer: float = 0.0
 # Training mode
 var f_key_held: bool = false
 
+# Three-hit combo testing mode.
+var c_key_held: bool = false
+var combo_only_mode: bool = false
+@export var combo_windup: float = 0.80
+@export var combo_interval: float = 0.80
+@export var combo_cooldown: float = 1.50
+
 var normal_color: Color = Color(0.55, 0.27, 0.07)
 var is_skewered: bool = false
 var is_precision_carried: bool = false
@@ -81,7 +93,23 @@ func _ready() -> void:
 
 # Handles training mode, movement, combat and guard timers.
 func _physics_process(delta: float) -> void:
+		# Toggle three-hit combo-only mode with C.
+	if Input.is_key_pressed(KEY_C):
+		if not c_key_held:
+			c_key_held = true
+			combo_only_mode = not combo_only_mode
 
+			is_attacking = false
+			attack_id += 1
+			attack_cooldown_timer = 0.0
+
+			if combo_only_mode:
+				set_guard(false)
+
+			print("Combo-only mode: ", combo_only_mode)
+	else:
+		c_key_held = false
+		
 	# Toggle training mode with F.
 	if Input.is_key_pressed(KEY_F):
 		if not f_key_held:
@@ -92,7 +120,7 @@ func _physics_process(delta: float) -> void:
 				is_attacking = false
 				attack_id += 1
 
-				if not precision_impact_active and not precision_knockback_active:
+				if not precision_impact_active and not precision_knockback_active and not is_stance_knockback:
 					is_guarding = false
 					knockback_velocity = Vector2.ZERO
 				velocity = Vector2.ZERO
@@ -147,7 +175,24 @@ func _physics_process(delta: float) -> void:
 		precision_stagger_timer = maxf(precision_stagger_timer - delta, 0.0)
 		velocity = Vector2.ZERO
 		return
+	
+	# Stance knockback without prolonged enemy stagger.
+	if is_stance_knockback:
+		velocity = knockback_velocity
+		move_and_slide()
+		knockback_velocity = knockback_velocity.move_toward(
+			Vector2.ZERO, knockback_friction * delta
+		)
 
+		if knockback_velocity == Vector2.ZERO:
+			is_stance_knockback = false
+			velocity = Vector2.ZERO
+			recovery_timer = 0.0
+			jail_timer = 0.0
+			attack_cooldown_timer = 0.0
+
+		return
+		
 	# Training mode disables enemy AI.
 	if not enemy_ai_enabled:
 		velocity = Vector2.ZERO
@@ -214,9 +259,17 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 
-	# Remain stationary during an attack.
+		# Close the distance during a three-hit combo.
 	if is_attacking:
 		velocity = Vector2.ZERO
+
+		if combo_only_mode and is_instance_valid(player):
+			var distance_to_player = global_position.distance_to(player.global_position)
+
+			if distance_to_player > stopping_distance:
+				velocity = global_position.direction_to(player.global_position) * movement_speed
+				move_and_slide()
+
 		return
 
 	if not is_instance_valid(player):
@@ -230,7 +283,12 @@ func _physics_process(delta: float) -> void:
 	# Attack Romulus when close enough.
 	if distance <= attack_range and attack_cooldown_timer <= 0.0:
 		velocity = Vector2.ZERO
-		attack_player()
+
+		if combo_only_mode:
+			perform_enemy_combo()
+		else:
+			attack_player()
+
 		return
 
 	# Chase Romulus within detection range.
@@ -277,15 +335,10 @@ func attack_player() -> void:
 	):
 		return
 
-	if is_instance_valid(player):
-		var distance = global_position.distance_to(
-			player.global_position
-		)
+	await execute_strike(current_attack_id)
 
-		if distance <= attack_range:
-			if player.has_method("take_damage"):
-				player.take_damage(attack_damage)
-				print("Enemy hit Romulus!")
+	if attack_id != current_attack_id:
+		return
 
 	is_attacking = false
 	attack_cooldown_timer = attack_cooldown
@@ -356,7 +409,7 @@ func set_guard(active: bool) -> void:
 		visual.color = normal_color
 		return
 
-	if active and (is_attacking or is_skewered):
+	if active and (is_attacking or is_skewered or is_stance_knockback):
 		return
 
 	is_guarding = active
@@ -372,12 +425,15 @@ func set_guard(active: bool) -> void:
 
 # Raises the dummy's guard temporarily.
 func guard_briefly() -> void:
+	if combo_only_mode:
+		return
 	if (
 		not enemy_ai_enabled
 		or is_guarding
 		or is_attacking
 		or not can_guard_again
 		or is_skewered
+		or is_stance_knockback
 		or precision_impact_active
 		or precision_knockback_active
 		or precision_stagger_timer > 0.0
@@ -488,6 +544,7 @@ func begin_skewer() -> bool:
 	if is_skewered or is_guarding or health <= 0:
 		return false
 	is_skewered = true
+	is_stance_knockback = false
 	is_attacking = false
 	attack_id += 1
 	velocity = Vector2.ZERO
@@ -511,6 +568,7 @@ func apply_thrust_guard_pushback(direction: Vector2) -> void:
 	knockback_velocity = direction.normalized() * 80.0
 # Snapshot the guard state, cancel attacks and resolve damage exactly once.
 func begin_precision_impact(damage: int) -> void:
+	is_stance_knockback = false
 	var blocked = is_guarding
 	precision_impact_active = true
 	precision_knockback_active = false
@@ -566,3 +624,75 @@ func end_precision_carry(direction: Vector2) -> void:
 # Deflected enemies keep their existing movement; do not launch them twice.
 func end_precision_deflection() -> void:
 	finish_precision_impact()
+	
+# Applies damage and knockback from unguarded thrust preparation contact.
+func apply_stance_contact(direction: Vector2, damage: int, force: float) -> void:
+	if is_guarding or is_attacking or is_stance_knockback or is_skewered:
+		return
+	if precision_impact_active or precision_knockback_active or precision_stagger_timer > 0.0:
+		return
+
+	take_damage(damage)
+	is_stance_knockback = true
+	knockback_velocity = direction.normalized() * force
+	
+	# Performs three consecutive attacks with orange warning flashes.
+func perform_enemy_combo() -> void:
+	if is_attacking or not enemy_ai_enabled:
+		return
+
+	is_attacking = true
+	attack_id += 1
+	var current_attack_id = attack_id
+
+	for hit in range(1, 4):
+		if not is_attacking or attack_id != current_attack_id:
+			return
+
+		velocity = Vector2.ZERO
+		visual.color = Color.ORANGE
+		print("Combo attack: ", hit)
+
+		await get_tree().create_timer(combo_windup).timeout
+
+		if not is_attacking or attack_id != current_attack_id:
+			return
+
+		visual.color = normal_color
+
+		await execute_strike(current_attack_id)
+
+		if not is_attacking or attack_id != current_attack_id:
+			return
+
+		if hit < 3:
+			await get_tree().create_timer(combo_interval).timeout
+
+	is_attacking = false
+	visual.color = normal_color
+	attack_cooldown_timer = combo_cooldown
+	
+# Active attack contact window.
+func execute_strike(current_attack_id: int) -> void:
+	is_striking = true
+	var remaining_time: float = strike_duration
+
+	while remaining_time > 0.0:
+		if not is_attacking or attack_id != current_attack_id:
+			break
+
+		if is_instance_valid(player):
+			var distance = global_position.distance_to(player.global_position)
+
+			if distance <= attack_range:
+				if player.get("is_thrust_preparing") == true:
+					player.handle_stance_deflection(self)
+				else:
+					player.take_damage(attack_damage)
+
+				break
+
+		await get_tree().physics_frame
+		remaining_time -= get_physics_process_delta_time()
+
+	is_striking = false
