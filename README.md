@@ -354,13 +354,21 @@ The enemy receives no damage, additional stun or knockback from a defensive defl
 
 This recording demonstrates that defensive endurance is not permanently accumulated. After a deflection, allowing the re-entry window to expire restores the first-deflection state. Preparing the stance again against a later attack produces Deflection 1 rather than automatically advancing the sequence.
 
-<!-- INSERT DEFLECTION NEUTRAL RESET VIDEO HERE -->
+
+
+https://github.com/user-attachments/assets/a9fa6989-c050-45a7-ae00-b6fcab1a4e16
+
+
 
 #### Gameplay Demonstration — Three Consecutive Deflections & Disorientation Recovery
 
 This recording demonstrates three successive deflections, each requiring its own thrust preparation. The first and second attacks are deflected with recoil; the third causes disorientation. Romulus remains vulnerable and cannot independently return to neutral in the current implementation. The first damaging incoming attack ends disorientation and restores defensive endurance. A recovery dodge is planned for a later milestone.
 
-<!-- INSERT THREE DEFLECTIONS DISORIENTATION RECOVERY VIDEO HERE -->
+
+
+https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece
+
+
 
 ## What is implemented?
 
