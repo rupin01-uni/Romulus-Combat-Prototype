@@ -1,7 +1,31 @@
 # Romulus Combat Prototype — Video Evidence Index
 
-**Milestones:** Training Dummy Behaviour (7 December 2026) and player-side Thrust Moveset (11 December 2026).  
-**Evidence status:** The [README](../README.md) embeds eleven training-dummy clips, two thrust clips, and links three earlier development recordings. The two thrust clips were published on 11 December 2026.
+**Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) and Stance Interaction & Defensive System (15–16 December).  
+**Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four new stance demonstrations. Historical entries below retain their original publication context.
+
+## Stance interaction and defensive system — 16 December 2026
+
+All four recordings are embedded in the [README stance showcase](../README.md#thrust-preparation--stance-interactions-16-december-2026). See the [technical milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md). The clips demonstrate the accepted final mechanics, not before/after debugging experiments.
+
+| Original recording | Duration | Published copy (reported size) | Evidence | Publication |
+|---|---:|---:|---|---|
+| [stance_contact_normal.mp4](https://github.com/user-attachments/assets/6cb8525d-3083-4af6-bde4-32a93c9b27b0) | 9.2 s | 272 KB | Normal stance contact, sustained pressure, knockback and skewer timing | Embedded |
+| [Romulus_Stance_Blocked_Contact.mp4](https://github.com/user-attachments/assets/121c4592-5b15-492c-b633-17ff2801568b) | 10.5 s | 522 KB | Immediate guard contact and player recoil | Embedded |
+| [Romulus_Stance_Deflection_Neutral_Reset.mp4](https://github.com/user-attachments/assets/a9fa6989-c050-45a7-ae00-b6fcab1a4e16) | 10.77 s | 454 KB | Re-entry window expires; subsequent deflection starts at 1 | Embedded |
+| [Romulus_Three_Deflections_Disorientation_Recovery.mp4](https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece) | 16.90 s | 473 KB | Three separate stance preparations, disorientation and damage-based neutral reset | Embedded |
+
+The duration and compressed sizes above are session-reported metadata, not newly measured for this index. Original high-quality recordings should be retained locally. All four attachment URLs were verified as present in README source. Future dodge and precision counter have no implementation footage yet.
+
+## Earlier enemy thrust demonstrations — published before stance milestone
+
+| Recording / README heading | Evidence | Publication |
+|---|---|---|
+| [Successful Skewer](https://github.com/user-attachments/assets/3e95a91b-aae0-4edc-b49a-e2566996620f) | Normal thrust embedding, repeated damage, extraction | Embedded |
+| [Blocked Thrust](https://github.com/user-attachments/assets/efa86b38-9286-48e1-96f2-77e114457a27) | Block recoil and small defender pushback | Embedded |
+| [Precision Thrust — Damage](https://github.com/user-attachments/assets/f42dff84-2908-4e43-b505-54b621a76515) | Central carry and off-centre reaction | Embedded |
+| [Precision Thrust — On Block](https://github.com/user-attachments/assets/7fd3868e-2a18-474f-9855-5ce3cfcf9d8b) | Guarded precision reaction | Embedded |
+
+Exact original filenames and durations for these four earlier clips are not confirmed in this update; the labels and URLs follow the README. See the [precision milestone](PRECISION_THRUST_MILESTONE.md).
 
 ## Thrust moveset demonstrations — received 11 December 2026
 
@@ -85,6 +109,6 @@ The nine clips are embedded as GitHub user-attachment URLs in the [README](../RE
 ## Remaining portfolio maintenance
 
 1. Preserve original high-quality MP4 files locally; GitHub attachments are publication copies, not a versioned backup.
-2. Commit a verified snapshot of the working Godot scenes and scripts. Do not substitute scripts reconstructed from chat for the locally tested project.
+2. The stance milestone source snapshot has been committed and verified. Continue backing up actual locally tested Godot files after each milestone; do not substitute reconstructed scripts.
 3. Optionally add a 30–60 second highlights reel in a future milestone.
 
