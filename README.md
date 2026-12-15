@@ -313,6 +313,55 @@ https://github.com/user-attachments/assets/121c4592-5b15-492c-b633-17ff2801568b
 
 
 
+### 3. Defensive Stance — Successive Deflections and Disorientation
+
+Thrust preparation functions as both an offensive spacing tool and a defensive stance. When an active enemy strike reaches Romulus while he is preparing a thrust, he immediately deflects it without taking damage. Unlike offensive stance contact, defensive deflection has no 0.50-second contact delay.
+
+Each deflection consumes the current preparation stance. Romulus recoils slightly and the player must release Square and prepare another stance for each subsequent deflection. Simply holding Square does not defend against an entire enemy combination.
+
+| Defensive reaction | Behaviour |
+| --- | --- |
+| First deflection | Directional defensive pose, small recoil, brief recovery |
+| Second consecutive deflection | Alternate directional defensive pose, small recoil, brief recovery |
+| Third consecutive deflection | Directional disorientation pose; movement and attacks are locked |
+| First damaging hit during disorientation | Damage is applied, defensive endurance resets and Romulus returns to neutral |
+
+The enemy receives no damage, additional stun or knockback from a defensive deflection. The first two deflections use a 0.40-second recovery and half-strength block recoil (90 px/s). The third starts a 1.20-second disorientation timer intended to support future dodge recovery; the current prototype remains disoriented until an incoming damaging hit restores neutral.
+
+#### Development History — Problems, Experiments and Solutions
+
+**1. Separating offensive contact, guarding and defence.** The existing thrust stance had three potentially competing interactions: sustained contact damage against a neutral enemy, immediate recoil against a guarding enemy and defence against an incoming attack. We kept these as distinct rules rather than making all contacts use one timer. Incoming attacks route to the defensive deflection handler; the ordinary contact timer remains unchanged.
+
+**2. Building the reaction states and directional art.** Twelve directional poses were created for the first deflection, second deflection and disorientation. A defensive endurance counter tracks the sequence. The shared recoil implementation was reused at half strength, while an early physics-state lock prevents normal walking and idle logic from overwriting the disorientation pose. Defensive deflection is separate from the existing sword-on-guard recoil.
+
+**3. Creating a reproducible enemy combo test.** Ordinary dummy behaviour did not provide consistent successive strikes for evaluating the defensive sequence. We introduced a C-key toggle for a dedicated three-hit combo mode. The dummy suppresses ordinary guard behaviour in this test mode, flashes orange before each attack, and follows Romulus to close the gap created by defensive recoil. F remains the existing AI toggle. The initial 0.40-second warning and 0.45-second interval were increased to 0.80 seconds each to make testing easier; the combo has a 1.50-second cooldown. C restores ordinary AI when toggled off. Attack IDs are used to cancel interrupted attack sequences.
+
+**4. Distinguishing a warning from an actual strike.** We initially investigated an apparent contact delay. Removing the global offensive contact delay would have broken an already accepted mechanic. Treating the entire enemy attacking state as a defensive contact trigger was also incorrect: this state includes the windup and gaps between combo hits, so it could cause a premature or repeated deflection. The designer recognised that orange was the warning, not the attack itself. We restored the original offensive contact rules and introduced a separate active strike state and shared strike function for ordinary attacks and combo hits. Its 0.12-second contact window checks range and resolves at most one hit or deflection per strike. This preserves the distinction between telegraph, impact and recovery, and provides a foundation for future precision counters.
+
+**5. Balancing animation readability and responsiveness.** Eliminating the defensive stagger made the deflection pose appear too fast because normal movement and animation logic could overwrite it immediately. We tested 0.15 and 0.30 seconds before settling on 0.40 seconds for the first two reactions. Defensive impact remains immediate; the recovery duration controls the aftermath, not when the deflection happens. Increasing animation duration alone was not a satisfactory solution to input timing.
+
+**6. Resolving disorientation without a completed dodge system.** The third deflection originally left Romulus in a locked test state that required restarting the scene. We retained the vulnerable disorientation state but implemented a temporary damage-based escape: the next damaging attack clears disorientation and defensive endurance, allowing normal control again. A dedicated recovery dodge is deferred until the dodge moveset is implemented.
+
+**7. Deciding what counts as consecutive defence.** A cumulative counter meant that widely separated attacks could eventually disorient Romulus even after a long period of normal movement. The designer rejected tying endurance to the enemy's combo state, which would make defensive outcomes depend on predefined enemy sequences rather than player behaviour. An immediate neutral reset was also too restrictive: it made chained defence depend entirely on interrupting the recovery animation. The resulting design follows the player's successive stance inputs, independent of the enemy's combo identity.
+
+**8. Separating recovery from the re-entry window.** The first implementation allowed the player to press Square again during the defensive stagger to bypass the ordinary thrust hold threshold and immediately prepare another stance. However, timing the next press from the moment of deflection reduced the usable window while the player was still holding Square. We introduced a separate release-based timer. The first version was capped by the animation recovery, which still felt restrictive. The revised design gives the player a provisional 0.80-second re-entry window after releasing Square, even if Romulus has already visually returned to neutral. A timely re-press preserves the defensive sequence; expiration resets it to the first deflection. Increasing the input window does not require extending the animation lock.
+
+**9. Cleaning up the iterative implementation.** Replacing the recovery logic left an unreachable duplicate recovery block and a duplicate stance-knockback condition. These were identified during script review and removed. This illustrates the importance of keeping experimental state logic clean while rapidly iterating on gameplay.
+
+**Design outcome:** Defence is an extension of the thrust moveset, not a standalone parry button. The player chooses whether to maintain defensive continuity or allow endurance to recover. Repeated stance preparation preserves the sequence only through the intended re-entry rules. Future quicksteps and rolls that cancel a deflection are planned to preserve defensive continuity; ordinary dodges will not. Dodge recovery and the precision counter are not implemented in this milestone.
+
+#### Gameplay Demonstration — Deflection and Neutral Reset
+
+This recording demonstrates that defensive endurance is not permanently accumulated. After a deflection, allowing the re-entry window to expire restores the first-deflection state. Preparing the stance again against a later attack produces Deflection 1 rather than automatically advancing the sequence.
+
+<!-- INSERT DEFLECTION NEUTRAL RESET VIDEO HERE -->
+
+#### Gameplay Demonstration — Three Consecutive Deflections & Disorientation Recovery
+
+This recording demonstrates three successive deflections, each requiring its own thrust preparation. The first and second attacks are deflected with recoil; the third causes disorientation. Romulus remains vulnerable and cannot independently return to neutral in the current implementation. The first damaging incoming attack ends disorientation and restores defensive endurance. A recovery dodge is planned for a later milestone.
+
+<!-- INSERT THREE DEFLECTIONS DISORIENTATION RECOVERY VIDEO HERE -->
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
