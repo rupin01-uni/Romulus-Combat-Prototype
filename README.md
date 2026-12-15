@@ -275,6 +275,8 @@ See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESE
 
 ## Thrust Preparation — Stance Interactions (16 December 2026)
 
+**[Technical milestone — Stance Interaction & Defensive System](docs/STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md)** · [Next-phase precision counter and dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md)
+
 ### 1. Offensive Stance Contact — Normal Hit
 
 Holding Square prepares the thrust and allows Romulus to strafe with his sword extended. Sustained sword contact with a neutral enemy for **0.50 seconds** deals **5 damage** and pushes the enemy away (knockback speed: 300 px/s). Breaking contact resets the timer.
