@@ -273,6 +273,20 @@ https://github.com/user-attachments/assets/bddbe4e7-873f-4c2c-96fa-39a28e86a2fd
 
 See the [full tuning history and rejected overlay experiment](docs/THRUST_MOVESET_MILESTONE.md#11-thrust-stance-strafing-polish--11-december-2026). 
 
+## Thrust Preparation — Stance Interactions (16 December 2026)
+
+### 1. Offensive Stance Contact — Normal Hit
+
+Holding Square prepares the thrust and allows Romulus to strafe with his sword extended. Sustained sword contact with a neutral enemy for **0.50 seconds** deals **5 damage** and pushes the enemy away (knockback speed: 300 px/s). Breaking contact resets the timer.
+
+Romulus remains in the preparation stance after contact, allowing a natural follow-up into a normal or precision thrust. The follow-up is not a scripted combo.
+
+The contact window was refined through playtesting to balance deliberate spacing against responsive swordplay. Guarded contact and incoming attack deflections are separate mechanics.
+
+**Gameplay demonstration — Normal stance contact**
+
+<!-- INSERT STANCE CONTACT NORMAL VIDEO HERE -->
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
