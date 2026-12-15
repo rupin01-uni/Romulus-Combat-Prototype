@@ -4,6 +4,8 @@
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
+**Cumulative problem-solving reference:** [Problem Solving & Development Decisions](ROMULUS_PROBLEM_SOLVING_LOG.md). Append new documented problems and lessons at each milestone; preserve rejected experiments and evidence boundaries.
+
 ## Current authoritative stance milestone — 15–16 December 2026
 
 Read the [technical milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md), [video evidence index](VIDEO_EVIDENCE_INDEX.md) and [precision counter and dodge plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). These rules supersede all historical stance-contact and counter proposals below.
