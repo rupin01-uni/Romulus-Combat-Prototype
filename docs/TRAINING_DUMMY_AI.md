@@ -1,7 +1,7 @@
 # Romulus — Training Dummy AI and Behaviour
 
 **Status:** Prototype AI, locally playtested. Updated 21 December 2026 (Sydney time).  
-**Source basis:** Developer-supplied training_dummy.gd and player.gd, Training Dummy milestone, and subsequent locally confirmed normal-thrust changes. Latest local source synchronization is pending.
+**Source basis:** Developer-supplied training_dummy.gd and player.gd, Training Dummy milestone, and subsequent locally confirmed normal-thrust changes. Latest local source synchronization completed on 21 December 2026.
 
 ## Current counter training and enemy reactions — 21 December 2026
 
@@ -12,7 +12,7 @@ This update supersedes the historical AI decision-loop summary below where behav
 - Normal finish: 20 damage, 0.15 s target-only stun, zero additional ordinary recovery/jail/cooldown, no knockback or world freeze; player receives other enemy damage normally.
 - Perfect finish: 40 damage across four ticks during 1 s real-time world pause; target visual vibrates ±3 px; .60 s stagger after pause; no knockback. Enemy config controls hitstop/ticks/stagger; future large enemies may not freeze. Ordinary windup/guard/flash timers pause; active strike loop checks tree pause; hit flash generation invalidates stale colour changes. Freeze ownership cleanup on scene exit; multi-enemy and menu-pause regression needed.
 - Prior precision thrust carry/deflection and stance interactions are implemented in the earlier milestones. Current scripted AI remains a controlled single-opponent harness. Mixed AI mode combining normal, combo, blue and responsive guard is planned for the next session, not already enabled by toggling two modes.
-- Source verification: reconstructed 21 December player/dummy scripts passed targeted headless simulations; actual local source/scene upload pending. Previous GitHub stance source is preserved.
+- Source verification: reconstructed 21 December player/dummy scripts passed targeted headless simulations; actual local scripts/scenes backed up unchanged and both actual scripts passed fresh Godot 4.8 syntax checks. Previous GitHub stance source is preserved in Git history.
 
 ## 1. Purpose
 

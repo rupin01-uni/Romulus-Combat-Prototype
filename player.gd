@@ -22,11 +22,42 @@ var stance_contact_timers: Dictionary = {}
 var stance_deflection_count: int = 0
 const MAX_STANCE_DEFLECTIONS: int = 3
 var is_disoriented: bool = false
-@export var stance_deflection_stagger: float = 0.40
+# Total visible deflection pose. The player regains movement before it ends.
+@export var stance_deflection_stagger: float = 0.30
+# Short recoil/control lock at the beginning of the visual pose.
+@export var deflection_control_lock: float = 0.10
+var deflection_pose_timer: float = 0.0
 # Defensive stance re-entry window.
 @export var deflection_reentry_window: float = 0.80
 var deflection_reentry_timer: float = 0.0
 var deflection_square_released: bool = false
+# Only the perfect counter uses a strict timer. Normal eligibility follows
+# the visible deflection pose, and moving out of it cancels the opportunity.
+@export var perfect_counter_window: float = 0.08
+@export var counter_slide_duration: float = 0.08
+@export var counter_slide_damage: int = 10
+@export var counter_damage: int = 20
+# Perfect counter finishing damage; the initial slide still deals 10.
+@export var perfect_counter_damage: int = 40
+# Normal holds the ending pose briefly; perfect already holds it during hitstop.
+@export var counter_recovery_duration: float = 0.05
+@export var perfect_counter_recovery_duration: float = 0.01
+
+# Precision counter state.
+var counter_window_timer: float = 0.0
+var counter_target: CharacterBody2D = null
+var is_countering: bool = false
+# The release grade stays locked until this counter ends.
+var is_perfect_counter: bool = false
+var counter_slide_hit_done: bool = false
+@export var counter_exit_gap: float =35.0
+var counter_slide_timer: float = 0.0
+var counter_recovery_timer: float = 0.0
+var counter_start_position: Vector2 = Vector2.ZERO
+var counter_end_position: Vector2 = Vector2.ZERO
+var counter_travel_direction: Vector2 = Vector2.ZERO
+var counter_collision_exception: bool = false
+
 @export var disorientation_duration: float = 1.20
 var disorientation_timer: float = 0.0
 
@@ -138,6 +169,48 @@ func _ready() -> void:
 
 # Controls movement, attacks, combos and recovery.
 func _physics_process(delta: float) -> void:
+	# Counter owns this input before normal stance and thrust processing.
+	if is_countering:
+		update_precision_counter(delta)
+		return
+
+	# Advance the visual recovery independently of the short physical recoil.
+	# Check the animation NAME, not is_playing(): a finished one-frame
+	# AnimatedSprite2D animation still displays the deflection pose.
+	if sprite.animation.begins_with("deflect_"):
+		deflection_pose_timer = maxf(deflection_pose_timer - delta, 0.0)
+		if deflection_pose_timer <= 0.0:
+			close_deflection_pose()
+	else:
+		# Any other animation invalidates a stale counter opportunity.
+		deflection_pose_timer = 0.0
+		counter_window_timer = 0.0
+		counter_target = null
+		is_perfect_counter = false
+
+	# Square release wins if move and release arrive on the same physics frame.
+	# Once the player actually starts moving, the opportunity is consumed.
+	if is_instance_valid(counter_target) and sprite.animation.begins_with("deflect_"):
+		if not Input.is_action_pressed("attack_light"):
+			# Only the initial anticipation window grants the perfect grade.
+			is_perfect_counter = counter_window_timer > 0.0
+			counter_window_timer = 0.0
+			if start_precision_counter():
+				return
+			# Failed target/path validation consumes the release, not a thrust.
+			counter_target = null
+			is_perfect_counter = false
+		else:
+			# Expiry of the perfect timer does NOT close the normal counter.
+			counter_window_timer = maxf(counter_window_timer - delta, 0.0)
+
+	# After the initial recoil, movement takes priority over holding the pose.
+	if sprite.animation.begins_with("deflect_") and thrust_stagger_timer <= 0.0:
+		var cancel_move: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+		if cancel_move.length() > 0.2:
+			close_deflection_pose()
+			print("Deflection pose cancelled by movement.")
+
 	block_recoil_velocity = block_recoil_velocity.move_toward(
 		Vector2.ZERO,
 		block_recoil_friction * delta
@@ -302,6 +375,11 @@ func _physics_process(delta: float) -> void:
 		"ui_down"
 	)
 
+	# Ignore weak stick drift while holding a released-control deflection pose.
+	# Meaningful movement already canceled the pose above.
+	if sprite.animation.begins_with("deflect_") and direction.length() <= 0.2:
+		direction = Vector2.ZERO
+
 
 	# A press during the combo grace window continues the slash immediately.
 	if Input.is_action_just_pressed("attack_light"):
@@ -421,12 +499,19 @@ func _physics_process(delta: float) -> void:
 		sprite.play("thrust_prepare_" + thrust_direction)
 	elif direction != Vector2.ZERO:
 		sprite.play("walk_" + facing_direction)
+	elif deflection_pose_timer > 0.0 and sprite.animation.begins_with("deflect_"):
+		# Neutral controls are already available, but retain the visible
+		# deflection pose until it expires or the player chooses an action.
+		pass
 	else:
 		sprite.play("idle_" + facing_direction)
 
 
 # Finishes an attack and manages combo continuation.
 func _on_animation_finished() -> void:
+	
+	if is_countering:
+		return
 
 	if is_extracting:
 		finish_extraction()
@@ -606,7 +691,8 @@ func apply_hitstop() -> void:
 	var original_speed = sprite.speed_scale
 	sprite.speed_scale = 0.0
 
-	await get_tree().create_timer(hitstop_duration).timeout
+	# Ordinary animation timers stop during a global perfect counter freeze.
+	await get_tree().create_timer(hitstop_duration, false).timeout
 
 	sprite.speed_scale = original_speed
 	hitstop_active = false
@@ -624,6 +710,14 @@ func apply_block_recoil(enemy_position: Vector2) -> void:
 
 # Handles incoming damage and contact-based melee immunity.
 func take_damage(amount: int, damage_type: String = "melee") -> void:
+	# Only perfectly timed counters grant full invulnerability.
+	if is_countering and is_perfect_counter:
+		print("Perfect counter — damage avoided!")
+		return
+	# Normal counters can take damage without losing the reserved target or
+	# its collision exception. An unused deflection opportunity is cancelled.
+	if not is_countering:
+		close_deflection_pose()
 	if (
 		is_thrust_releasing
 		and is_precision_thrust
@@ -650,13 +744,16 @@ func take_damage(amount: int, damage_type: String = "melee") -> void:
 func flash_red() -> void:
 	sprite.modulate = Color.RED
 
-	await get_tree().create_timer(0.12).timeout
+	# The player's hit flash also follows gameplay time, not real-time hitstop.
+	await get_tree().create_timer(0.12, false).timeout
 
 	sprite.modulate = Color.WHITE
 
 
 # Enters the thrust preparation stance in any direction.
 func start_thrust_prepare() -> void:
+	# Re-entering stance is a different action; never carry a stale counter.
+	close_deflection_pose()
 	stance_contact_timers.clear()
 	is_thrust_preparing = true
 	thrust_direction = facing_direction
@@ -990,6 +1087,13 @@ func deflect_stance_attack(attacker: Node2D) -> void:
 
 # Handles successive incoming attack deflections, separate from sword-on-guard recoil.
 func handle_stance_deflection(attacker: Node2D) -> void:
+	if is_countering:
+		return
+	# Every new deflection starts with a clean visual recovery and counter grade.
+	deflection_pose_timer = 0.0
+	counter_target = null
+	counter_window_timer = 0.0
+	is_perfect_counter = false
 	stance_deflection_count += 1
 	deflection_reentry_timer = 0.0
 	deflection_square_released = false
@@ -1010,6 +1114,178 @@ func handle_stance_deflection(attacker: Node2D) -> void:
 		sprite.play("disoriented_" + thrust_direction)
 		print("Romulus is disoriented!")
 	else:
-		thrust_stagger_timer = stance_deflection_stagger
+		counter_target = attacker as CharacterBody2D
+		# The long timer is visual only; the short timer releases movement.
+		deflection_pose_timer = maxf(stance_deflection_stagger, 0.0)
+		thrust_stagger_timer = clampf(deflection_control_lock, 0.0, deflection_pose_timer)
 		sprite.play("deflect_" + str(stance_deflection_count) + "_" + thrust_direction)
+		if is_instance_valid(counter_target) and Input.is_action_pressed("attack_light"):
+			# The initial timing window only controls the perfect grade.
+			counter_window_timer = clampf(perfect_counter_window, 0.0, deflection_pose_timer)
+			print("COUNTER WINDOW OPEN!")
+		else:
+			counter_target = null
 		print("Deflection: ", stance_deflection_count)
+
+# End the visible recovery and its normal counter opportunity without
+# resetting the deflection sequence or its separate stance re-entry window.
+func close_deflection_pose() -> void:
+	deflection_pose_timer = 0.0
+	counter_window_timer = 0.0
+	counter_target = null
+	is_perfect_counter = false
+	if sprite.animation.begins_with("deflect_"):
+		sprite.play("idle_" + facing_direction)
+
+
+# Precision counter: one release, one target, two damage events and one finishing grade.
+func start_precision_counter() -> bool:
+	if (
+		is_disoriented or is_countering or is_thrust_preparing
+		or is_thrust_releasing or is_skewering or is_extracting
+		or is_attacking or not is_instance_valid(counter_target)
+	):
+		return false
+	if not counter_target.has_method("begin_counter_target"):
+		return false
+
+	var difference: Vector2 = counter_target.global_position - global_position
+	if difference.length_squared() < 0.01:
+		return false
+	counter_travel_direction = difference.normalized()
+	var direction_name: String
+	if absf(counter_travel_direction.x) > absf(counter_travel_direction.y):
+		direction_name = "right" if counter_travel_direction.x > 0.0 else "left"
+	else:
+		direction_name = "down" if counter_travel_direction.y > 0.0 else "up"
+	var animation_name: String = "precision_counter_" + direction_name
+	if not sprite.sprite_frames.has_animation(animation_name):
+		push_warning("Missing animation: " + animation_name)
+		return false
+	if sprite.sprite_frames.get_frame_count(animation_name) < 2:
+		push_warning("Counter needs two frames: " + animation_name)
+		return false
+
+	counter_start_position = global_position
+	counter_end_position = counter_target.global_position + counter_travel_direction * counter_exit_gap
+	# Ignore only this target, not walls or other enemies.
+	add_collision_exception_with(counter_target)
+	counter_target.add_collision_exception_with(self)
+	counter_collision_exception = true
+
+	if test_move(global_transform, counter_end_position - global_position):
+		restore_counter_collision()
+		print("Counter path blocked.")
+		return false
+
+	if not counter_target.begin_counter_target():
+		restore_counter_collision()
+		return false
+
+	is_countering = true
+	# The counter owns the animation now; end the deflection visual timer
+	# without discarding the reserved target or its locked counter grade.
+	deflection_pose_timer = 0.0
+	counter_slide_hit_done = false
+	counter_slide_timer = maxf(counter_slide_duration, 0.01)
+	counter_recovery_timer = 0.0
+	counter_window_timer = 0.0
+	thrust_stagger_timer = 0.0
+	block_recoil_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
+	stance_deflection_count = 0
+	deflection_reentry_timer = 0.0
+	deflection_square_released = false
+	thrust_input_pending = false
+	thrust_hold_timer = 0.0
+	chain_grace_timer = 0.0
+	end_chain_pressure()
+	sword_collision.set_deferred("disabled", true)
+	facing_direction = direction_name
+	thrust_direction = direction_name
+	sprite.position = Vector2.ZERO
+	sprite.play(animation_name)
+	sprite.pause()
+	sprite.set_frame_and_progress(0, 0.0)
+	# Print the grade separately so controller timing can be tested in Output.
+	if is_perfect_counter:
+		print("PERFECT COUNTER!")
+	else:
+		print("NORMAL COUNTER!")
+	return true
+
+
+func update_precision_counter(delta: float) -> void:
+	if counter_slide_timer > 0.0:
+		if not is_instance_valid(counter_target):
+			cancel_precision_counter()
+			return
+		var remaining: float = counter_slide_timer
+		counter_slide_timer = maxf(remaining - delta, 0.0)
+		var fraction: float = clampf(delta / remaining, 0.0, 1.0)
+		var motion: Vector2 = (counter_end_position - global_position) * fraction
+		if move_and_collide(motion):
+			cancel_precision_counter()
+			return
+		# First hit occurs once when Romulus crosses the target's centre.
+		var passed_enemy = (
+			global_position - counter_target.global_position).dot(counter_travel_direction) >= 0.0
+
+		if passed_enemy and not counter_slide_hit_done:
+			counter_slide_hit_done = true
+
+			if counter_target.has_method("apply_counter_slide_hit"):
+				counter_target.apply_counter_slide_hit(counter_slide_damage)
+		if counter_slide_timer <= 0.0:
+			finish_counter_slide()
+		return
+
+	counter_recovery_timer = maxf(counter_recovery_timer - delta, 0.0)
+	if counter_recovery_timer <= 0.0:
+		# End i-frames and clear the grade when the ending pose recovers.
+		is_countering = false
+		is_perfect_counter = false
+		sprite.play("idle_" + facing_direction)
+		print("Counter recovery complete.")
+
+
+func finish_counter_slide() -> void:
+	restore_counter_collision()
+	sprite.set_frame_and_progress(1, 0.0)
+	# The perfect impact can freeze the world itself; avoid redundant recovery.
+	var recovery: float = perfect_counter_recovery_duration if is_perfect_counter else counter_recovery_duration
+	counter_recovery_timer = maxf(recovery, 0.01)
+	if is_instance_valid(counter_target):
+		# The player determines damage; the enemy determines the impact reaction.
+		var finishing_damage: int = perfect_counter_damage if is_perfect_counter else counter_damage
+		counter_target.finish_counter_target(
+			-counter_travel_direction,
+			finishing_damage,
+			is_perfect_counter
+		)
+	counter_target = null
+	print("Counter impact!")
+
+
+func restore_counter_collision() -> void:
+	if counter_collision_exception and is_instance_valid(counter_target):
+		remove_collision_exception_with(counter_target)
+		counter_target.remove_collision_exception_with(self)
+	counter_collision_exception = false
+
+
+func cancel_precision_counter() -> void:
+	# A newly obstructed path must never leave Romulus inside the target.
+	# Return to the known start of the failed slide before restoring collision.
+	global_position = counter_start_position
+	restore_counter_collision()
+	if is_instance_valid(counter_target) and counter_target.has_method("cancel_counter_target"):
+		counter_target.cancel_counter_target()
+	counter_target = null
+	counter_slide_timer = 0.0
+	counter_recovery_timer = 0.0
+	# Failed movement clears the locked grade and i-frames.
+	is_countering = false
+	is_perfect_counter = false
+	sprite.play("idle_" + facing_direction)
+	print("Counter cancelled: path or target unavailable.")

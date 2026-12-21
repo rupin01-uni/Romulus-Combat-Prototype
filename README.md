@@ -398,6 +398,8 @@ https://github.com/user-attachments/assets/c109f605-2247-41b1-bfcf-bb8510c27fc7
 
 
 
+**Source checkpoint:** The four developer-supplied Godot files are synchronized as provided. Both scripts passed a fresh Godot 4.8 headless syntax check; the scene's four non-looping counter animations each contain two frames. Artwork remains excluded under the existing licensing policy. The full original project was not independently run from this public repository.
+
 [Technical milestone and test results](docs/COUNTER_SYSTEM_MILESTONE.md) · [Updated counter/dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
 
 Next: quickstep/backflips, committed dive-roll preparation, initial roll i-frames, jump/guard-breaking jumping attack and combined dummy AI. These are planned, not yet implemented.
@@ -412,7 +414,7 @@ Next: quickstep/backflips, committed dive-roll preparation, initial roll i-frame
 - **Guarding:** blocked attacks deal no damage; Romulus recoils. A defended overhead can hold guard through the reverse; a blocked reverse produces stronger defender knockback.
 - **Guard pressure:** enemy gains a guard opportunity after three *complete* two-hit chains; player inputs remain unrestricted.
 - **Training controls:** F toggles dummy AI; C toggles orange three-hit tests; B toggles blue single-strike counter tests.
-- **Normal and precision counters:** one-target slide, two-stage damage, normal brief stun; perfect extra damage, target vibration, hitstop and stagger. Designer-approved session implementation; latest actual Godot source and footage pending synchronization.
+- **Normal and precision counters:** one-target slide, two-stage damage, normal brief stun; perfect extra damage, target vibration, hitstop and stagger. Designer-approved session implementation; actual local player/dummy scripts and both scenes backed up on 21 December 2026. Both final demonstrations are embedded above.
 
 **Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 

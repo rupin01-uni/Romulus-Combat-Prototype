@@ -2,7 +2,7 @@
 
 **Session:** 21 December 2026 (Australia/Sydney)  
 **Engine:** Godot 4 / GDScript  
-**Status:** Designer accepted the implemented two-grade counter during iterative local playtesting; reconstructed replacement scripts passed Godot 4.8 parser checks and targeted headless simulations. Final local script/scene backup and original gameplay video upload remain pending.  
+**Status:** Designer accepted the implemented two-grade counter during iterative local playtesting; reconstructed replacement scripts passed Godot 4.8 parser checks and targeted headless simulations. Final local scripts and scenes are backed up on 21 December; both demonstration links are published in the README.  
 **Scope:** Complete the current grounded sword attack/defensive retaliation repertoire; dodge, jumping, and final mixed AI remain planned, not implemented.
 
 ## 1. Design intent and evolution
@@ -34,7 +34,7 @@ The user chose two grades because normal counters should provide useful repositi
 | Romulus ending-pose recovery | 0.05 s | 0.01 s after hitstop |
 | Deflection endurance | Reset on successful counter | Reset on successful counter |
 
-Values reflect the final reconstructed replacement scripts, not a guarantee of Inspector overrides at runtime. Enemy HP is clamped at zero (actual damage may be less than requested). Test both outcomes with fresh health. A normal counter's target-specific lock applies during the slide; the other enemies are not frozen or blocked. Perfect global pause is controlled by the training dummy's reaction and can be disabled for larger enemies by using zero hitstop; future archetypes may choose different reactions.
+Values match the developer-supplied final scripts and supplied scenes; runtime Inspector overrides outside those scenes cannot be verified. Enemy HP is clamped at zero (actual damage may be less than requested). Test both outcomes with fresh health. A normal counter's target-specific lock applies during the slide; the other enemies are not frozen or blocked. Perfect global pause is controlled by the training dummy's reaction and can be disabled for larger enemies by using zero hitstop; future archetypes may choose different reactions.
 
 ## 3. Timing, visual recovery and input arbitration
 
@@ -74,14 +74,16 @@ See the cumulative [Problem Solving & Development Decisions](ROMULUS_PROBLEM_SOL
 
 | Verification | Outcome / boundary |
 |---|---|
-| Godot 4.8 parser (`--headless --script ... --check-only`) | Both reconstructed scripts passed; local project editor is Godot 4.7.2 based on screenshot. |
+| Godot 4.8 parser (`--headless --script ... --check-only`) | Both reconstructed scripts and the actual final uploaded scripts independently passed syntax checks; local project editor was Godot 4.7.2 based on screenshot. |
 | Short synthetic Godot scene, successful perfect | 10 + 4 × 10; observed HP 100→90→80→70→60→50, player incoming 7 damage ignored, freeze then resume, position and pair collision restored. |
 | Synthetic normal | 10 + 20; HP 100→90→70; incoming 7 player damage accepted (100→93), target preserved, short stun and no global pause. |
 | Late release, movement cancel, zero-HP dummy | Each passed targeted simulations; no accidental thrust on late/movement cancellation, no health underflow. |
 | Developer local testing | Designer reported counter working, approved refined high-impact feel, and said full attack moveset achieved after the patched files. They tested timing and reported zero-HP and visual/mechanical mismatch. This is not a claim of exhaustive runtime testing of final local project. |
-| Pending | Actual local source and scene backup; final Controller timing in all directions, wall/other-enemy obstruction, simultaneous enemy attacks, third-deflection and stance re-entry regression; capture and review final video clips. |
+| Pending | Final controller timing in all directions, wall/other-enemy obstruction, simultaneous enemy attacks, third-deflection and stance re-entry regression; independent review of final published video contents. |
 
-The assistant's last delivered replacement script names were `player.gd` and `training_dummy.gd` (saved chat artifacts); the actual Godot project files and new SpriteFrames scene have not yet been uploaded to this GitHub checkpoint. Prior GitHub stance code remains the last verified local-source backup; do not conflate documentation with source synchronization.
+**Actual source checkpoint — 21 December 2026:** The developer supplied `player.gd`, `training_dummy.gd`, `Player.tscn` and `Combat_room.tscn`. All four are backed up unchanged under their original repository filenames. Both actual scripts passed fresh Godot 4.8 `--check-only` checks; static scene inspection confirmed four two-frame non-looping counter animations, and the supplied combat scene retains its dummy Inspector overrides. The previous stance checkpoint remains in Git history. `project.godot` was not supplied and is unchanged. The public repository does not include character artwork due to the existing licensing policy, so the full original scene was not run independently. Prior runtime simulations apply to the reconstructed scripts, not an exhaustive regression of the actual uploaded project.
+
+**Video publication:** [Normal counter](https://github.com/user-attachments/assets/9e4c043f-48dd-4940-aa5c-799381dcf0a6) and [precision counter](https://github.com/user-attachments/assets/c109f605-2247-41b1-bfcf-bb8510c27fc7) links verified in README source. Designer confirmed upload; video playback/content and durations have not been independently reviewed.
 
 ## 9. Recording prompts (short, portfolio-ready)
 

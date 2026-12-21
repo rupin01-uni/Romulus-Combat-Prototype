@@ -1,7 +1,7 @@
 # Romulus — Precision Counter and Dodge Implementation Plan
 
 **Updated:** 21 December 2026 (Australia/Sydney)  
-**Counter status:** Implemented and designer-accepted in today's session; targeted simulator tests passed. Final local source/scene and videos pending upload.  
+**Counter status:** Implemented and designer-accepted in today's session; targeted simulator tests passed. Final developer-supplied scripts/scenes backed up unchanged; both demonstration links published in README.  
 **Dodge/jump status:** Accepted design direction for the next session (22 December); NOT implemented.  
 **Authoritative counter reference:** [Normal & Precision Counter Milestone](COUNTER_SYSTEM_MILESTONE.md).
 

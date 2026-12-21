@@ -1,17 +1,17 @@
 # Romulus Combat Prototype — Video Evidence Index
 
 **Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), and Normal & Precision Counter (21 December).  
-**Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four new stance demonstrations. Historical entries below retain their original publication context.
+**Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations and both final counter demonstrations. Historical entries below retain their original publication context.
 
 ## Normal and precision counter — 21 December 2026
 
-The designer confirmed the counter implementation and refined feel in local testing. [Technical milestone](COUNTER_SYSTEM_MILESTONE.md). Final videos and actual local source/scene are not yet received or published in this update. The before-version filename was suggested during the session, but recording and upload have not been verified; no invented URLs, file sizes or durations.
+The designer confirmed the counter implementation and refined feel in local testing. [Technical milestone](COUNTER_SYSTEM_MILESTONE.md). Both final video links are present in the README as confirmed on 21 December, and the four actual local source/scene files are synchronized. Video contents and durations have not been independently reviewed. The before-version filename was suggested during the session, but recording and upload have not been verified; no invented URLs, file sizes or durations.
 
 | Proposed recording filename | Simple recording prompt | Status |
 |---|---|---|
 | Romulus_Precision_Counter_Initial_Implementation.mp4 | Demonstrate original rapid slide and initial counter behaviour; preserve as before footage only if actually recorded before the refinements. | Suggested, not verified |
-| Romulus_Normal_Counter_Final.mp4 | Hold Square; deflect blue strike; release after initial perfect window while pose visible. Show slide, two hits, brief stun, no global freeze. | Pending |
-| Romulus_Precision_Counter_Refined_Final.mp4 | Hold Square; release in initial .08 s of deflection; show slide, ending pose, one-second vibration, four damage ticks and stagger. | Pending |
+| [Romulus_Normal_Counter.mp4](https://github.com/user-attachments/assets/9e4c043f-48dd-4940-aa5c-799381dcf0a6) | Hold Square; deflect blue strike; release after initial perfect window while pose visible. Show slide, two hits, brief stun, no global freeze. | Embedded; link verified |
+| [Romulus_Precision_Counter.mp4](https://github.com/user-attachments/assets/c109f605-2247-41b1-bfcf-bb8510c27fc7) | Hold Square; release in initial .08 s of deflection; show slide, ending pose, one-second vibration, four damage ticks and stagger. | Embedded; link verified |
 | Romulus_Counter_Window_And_Movement_Cancel.mp4 | Hold beyond pose, release late, and move instead of countering; show return to neutral with no accidental thrust. | Pending |
 | Romulus_Complete_Moveset_And_Integrated_Dummy.mp4 | After dodge/jump/mixed AI are implemented, demonstrate all moves and continuous encounter. | Future milestone |
 
@@ -28,7 +28,7 @@ All four recordings are embedded in the [README stance showcase](../README.md#th
 | [Romulus_Stance_Deflection_Neutral_Reset.mp4](https://github.com/user-attachments/assets/a9fa6989-c050-45a7-ae00-b6fcab1a4e16) | 10.77 s | 454 KB | Re-entry window expires; subsequent deflection starts at 1 | Embedded |
 | [Romulus_Three_Deflections_Disorientation_Recovery.mp4](https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece) | 16.90 s | 473 KB | Three separate stance preparations, disorientation and damage-based neutral reset | Embedded |
 
-The duration and compressed sizes above are session-reported metadata, not newly measured for this index. Original high-quality recordings should be retained locally. All four attachment URLs were verified as present in README source. At this historical publication checkpoint, dodge and precision counter had no footage; see the 21 December pending recordings above.
+The duration and compressed sizes above are session-reported metadata, not newly measured for this index. Original high-quality recordings should be retained locally. All four attachment URLs were verified as present in README source. At this historical publication checkpoint, dodge and precision counter had no footage; see the 21 December published counter recordings above.
 
 ## Earlier enemy thrust demonstrations — published before stance milestone
 

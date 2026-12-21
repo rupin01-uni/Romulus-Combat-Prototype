@@ -66,11 +66,17 @@ var f_key_held: bool = false
 # Three-hit combo testing mode.
 var c_key_held: bool = false
 var combo_only_mode: bool = false
+# Blue counter testing mode.
+var b_key_held: bool = false
+var counter_test_mode: bool = false
+@export var counter_test_windup: float = 0.50
+@export var counter_test_cooldown: float = 1.0
 @export var combo_windup: float = 0.80
 @export var combo_interval: float = 0.80
 @export var combo_cooldown: float = 1.50
 
 var normal_color: Color = Color(0.55, 0.27, 0.07)
+var hit_flash_id: int = 0
 var is_skewered: bool = false
 var is_precision_carried: bool = false
 # Locks the contact-time guard state for carry and deflection alike.
@@ -83,6 +89,19 @@ var guard_generation: int = 0
 var skewer_shake_distance: float = 2.0
 var original_visual_position: Vector2
 
+# Counter reservation prevents the target continuing its attack during the slide.
+var is_counter_target: bool = false
+@export var counter_knockback_speed: float = 300.0
+# Normal counters briefly stun only the hit enemy; perfect counters stagger longer.
+@export var normal_counter_stagger_duration: float = 0.15
+@export var counter_stagger_duration: float = 0.60
+# Perfect counter freezes gameplay while dealing its final damage in real time.
+@export var counter_impact_hitstop: float = 1.0
+@export var counter_impact_ticks: int = 4
+@export var counter_impact_shake: float = 3.0
+# Only the dummy that owns the global freeze may release it on scene exit.
+var counter_hitstop_active: bool = false
+
 
 # Initialises the training dummy.
 func _ready() -> void:
@@ -93,11 +112,41 @@ func _ready() -> void:
 
 # Handles training mode, movement, combat and guard timers.
 func _physics_process(delta: float) -> void:
+	if is_counter_target:
+		velocity = Vector2.ZERO
+		return
+		
+	# Toggle blue counter testing mode with B.
+	if Input.is_key_pressed(KEY_B):
+		if not b_key_held:
+			b_key_held = true
+			counter_test_mode = not counter_test_mode
+			combo_only_mode = false
+
+			is_attacking = false
+			is_striking = false
+			attack_id += 1
+			attack_cooldown_timer = 0.0
+
+			if counter_test_mode:
+				enemy_ai_enabled = true
+				set_guard(false)
+
+			visual.color = normal_color
+
+			print("Blue counter test mode: ", counter_test_mode)
+	else:
+		b_key_held = false
+		
 		# Toggle three-hit combo-only mode with C.
 	if Input.is_key_pressed(KEY_C):
 		if not c_key_held:
 			c_key_held = true
 			combo_only_mode = not combo_only_mode
+			# Switching to C exits the blue single-strike training mode.
+			counter_test_mode = false
+			if not precision_impact_active and not precision_knockback_active:
+				visual.color = normal_color
 
 			is_attacking = false
 			attack_id += 1
@@ -320,9 +369,18 @@ func attack_player() -> void:
 	attack_id += 1
 	var current_attack_id = attack_id
 
-	print("Enemy begins attack!")
+	var blue_attack: bool = counter_test_mode
+	var windup: float = attack_windup
 
-	await get_tree().create_timer(attack_windup).timeout
+	if blue_attack:
+		visual.color = Color.DODGER_BLUE
+		windup = counter_test_windup
+		print("BLUE WINDUP!")
+	else:
+		print("Enemy begins attack!")
+
+	# Freeze pending windups with the rest of the world during perfect hitstop.
+	await get_tree().create_timer(windup, false).timeout
 
 	# Cancel attacks interrupted by damage or stun.
 	if (
@@ -334,14 +392,21 @@ func attack_player() -> void:
 		or recovery_timer > 0.0
 	):
 		return
-
+	if blue_attack:
+		visual.color = normal_color
+		print("BLUE STRIKE!")
+		
 	await execute_strike(current_attack_id)
 
 	if attack_id != current_attack_id:
 		return
 
 	is_attacking = false
-	attack_cooldown_timer = attack_cooldown
+
+	if blue_attack:
+		attack_cooldown_timer = counter_test_cooldown
+	else:
+		attack_cooldown_timer = attack_cooldown
 
 
 # Reduces dummy health and cancels attacks when damaged.
@@ -378,9 +443,16 @@ func take_damage(amount: int) -> void:
 
 # Briefly flashes the dummy red after a hit.
 func flash_red() -> void:
+	hit_flash_id += 1
+	var current_flash_id = hit_flash_id
+
 	visual.color = Color.RED
 
-	await get_tree().create_timer(0.08).timeout
+	# Hit flash timers use gameplay time; the perfect hitstop owns its own colour.
+	await get_tree().create_timer(0.08, false).timeout
+
+	if current_flash_id != hit_flash_id:
+		return
 
 	if is_guarding and (enemy_ai_enabled or precision_impact_active):
 		visual.color = Color.YELLOW
@@ -401,6 +473,8 @@ func apply_knockback(direction: Vector2) -> void:
 
 # Changes the dummy's guarding state.
 func set_guard(active: bool) -> void:
+	if is_counter_target:
+		return
 	# Timers and detection signals cannot change guard during a precision reaction.
 	if precision_impact_active or precision_knockback_active or precision_stagger_timer > 0.0:
 		return
@@ -425,7 +499,9 @@ func set_guard(active: bool) -> void:
 
 # Raises the dummy's guard temporarily.
 func guard_briefly() -> void:
-	if combo_only_mode:
+	if is_counter_target:
+		return
+	if combo_only_mode or counter_test_mode:
 		return
 	if (
 		not enemy_ai_enabled
@@ -445,7 +521,7 @@ func guard_briefly() -> void:
 	guard_generation += 1
 	var current_guard_generation = guard_generation
 
-	await get_tree().create_timer(guard_duration).timeout
+	await get_tree().create_timer(guard_duration, false).timeout
 	if current_guard_generation != guard_generation:
 		return
 
@@ -528,7 +604,7 @@ func force_guard_after_three_hits() -> void:
 
 	print("Three consecutive hits! Forced guard activated!")
 
-	await get_tree().create_timer(guard_duration).timeout
+	await get_tree().create_timer(guard_duration, false).timeout
 
 	if is_guarding and combo_guard_hold_timer <= 0.0:
 		set_guard(false)
@@ -653,7 +729,7 @@ func perform_enemy_combo() -> void:
 		visual.color = Color.ORANGE
 		print("Combo attack: ", hit)
 
-		await get_tree().create_timer(combo_windup).timeout
+		await get_tree().create_timer(combo_windup, false).timeout
 
 		if not is_attacking or attack_id != current_attack_id:
 			return
@@ -666,7 +742,7 @@ func perform_enemy_combo() -> void:
 			return
 
 		if hit < 3:
-			await get_tree().create_timer(combo_interval).timeout
+			await get_tree().create_timer(combo_interval, false).timeout
 
 	is_attacking = false
 	visual.color = normal_color
@@ -678,6 +754,11 @@ func execute_strike(current_attack_id: int) -> void:
 	var remaining_time: float = strike_duration
 
 	while remaining_time > 0.0:
+		# Awaiting physics_frame can resume a coroutine even while its node is
+		# paused. Do not advance the strike window or deal damage during hitstop.
+		if get_tree().paused:
+			await get_tree().physics_frame
+			continue
 		if not is_attacking or attack_id != current_attack_id:
 			break
 
@@ -696,3 +777,146 @@ func execute_strike(current_attack_id: int) -> void:
 		remaining_time -= get_physics_process_delta_time()
 
 	is_striking = false
+
+# Lock this enemy only; cancel any remaining combo hits without dealing damage yet.
+func begin_counter_target() -> bool:
+	if is_counter_target or is_skewered or precision_impact_active:
+		return false
+	is_counter_target = true
+	is_attacking = false
+	is_striking = false
+	attack_id += 1
+	guard_generation += 1
+	is_guarding = false
+	combo_guard_hold_timer = 0.0
+	velocity = Vector2.ZERO
+	knockback_velocity = Vector2.ZERO
+	is_stance_knockback = false
+	precision_knockback_active = false
+	precision_stagger_timer = 0.0
+	jail_timer = 0.0
+	visual.color = normal_color
+	return true
+	
+# The first hit is shared by both counter grades and keeps the target reserved.
+func apply_counter_slide_hit(damage: int) -> void:
+	if not is_counter_target:
+		return
+
+	var already_empty: bool = health <= 0
+	take_damage(damage)
+	# The training dummy remains usable at zero HP, including visual feedback.
+	if already_empty:
+		flash_red()
+	print("Counter slide hit!")
+
+# Resolve the second hit once; the enemy owns the impact reaction policy.
+func finish_counter_target(_direction: Vector2, damage: int, perfect: bool = false) -> void:
+	if not is_counter_target:
+		return
+	is_counter_target = false
+
+	# Neither grade displaces the dummy.
+	precision_knockback_active = false
+	is_stance_knockback = false
+	knockback_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
+
+	if perfect:
+		# Perfect damage is delivered during the world freeze, not twice.
+		precision_stagger_timer = counter_stagger_duration
+		print("PERFECT COUNTER — heavy impact!")
+		await play_counter_impact(damage)
+		# Ordinary damage recovery must not stack with the intended stagger.
+		recovery_timer = 0.0
+		jail_timer = 0.0
+		attack_cooldown_timer = attack_cooldown
+	else:
+		# Normal damage is immediate and grants only a short target-specific stun.
+		var already_empty: bool = health <= 0
+		take_damage(damage)
+		if already_empty:
+			flash_red()
+		recovery_timer = 0.0
+		jail_timer = 0.0
+		precision_stagger_timer = maxf(normal_counter_stagger_duration, 0.0)
+		attack_cooldown_timer = 0.0
+		print("NORMAL COUNTER — brief enemy stun!")
+
+
+func cancel_counter_target() -> void:
+	if not is_counter_target:
+		return
+	is_counter_target = false
+	attack_cooldown_timer = attack_cooldown
+
+# Perfect-only hitstop. Apply the finishing damage in real-time ticks while
+# the rest of gameplay is paused and the enemy's visual shakes continuously.
+func play_counter_impact(damage: int) -> void:
+	var tree: SceneTree = get_tree()
+	# Enemies without a freeze still receive the full finishing damage.
+	# Never take ownership of a pre-existing pause.
+	if counter_impact_hitstop <= 0.0 or tree.paused:
+		var already_empty: bool = health <= 0
+		take_damage(damage)
+		if already_empty:
+			flash_red()
+		return
+
+	counter_hitstop_active = true
+	hit_flash_id += 1
+	visual.color = Color.RED
+
+	# Real time continues while normal gameplay nodes and timers are frozen.
+	var start_time: int = Time.get_ticks_usec()
+	var tick_count: int = maxi(counter_impact_ticks, 1)
+	var completed_ticks: int = 0
+	var delivered_damage: int = 0
+	tree.paused = true
+
+	while tree.paused:
+		var elapsed: float = float(Time.get_ticks_usec() - start_time) / 1000000.0
+		var progress: float = clampf(elapsed / counter_impact_hitstop, 0.0, 1.0)
+		var expected_ticks: int = floori(progress * tick_count)
+
+		# Catch up on any ticks missed by a slow render frame.
+		while completed_ticks < expected_ticks:
+			completed_ticks += 1
+			# Cumulative rounding guarantees the total equals the requested damage.
+			var expected_damage: int = roundi(float(damage) * completed_ticks / tick_count)
+			var tick_damage: int = expected_damage - delivered_damage
+			if tick_damage > 0:
+				take_damage(tick_damage)
+			delivered_damage = expected_damage
+
+		# Keep the impact visible, even when the training dummy has no HP left.
+		visual.color = Color.RED
+		visual.position = original_visual_position + Vector2(
+			randf_range(-counter_impact_shake, counter_impact_shake),
+			randf_range(-counter_impact_shake, counter_impact_shake)
+		)
+		if progress >= 1.0:
+			break
+		await tree.process_frame
+
+	# If an outside system ended the pause early, do not lose unpaid damage.
+	if delivered_damage < damage:
+		take_damage(damage - delivered_damage)
+
+	# Invalidate pending red-flash timers before restoring the normal appearance.
+	hit_flash_id += 1
+	visual.position = original_visual_position
+	visual.color = normal_color
+	recovery_timer = 0.0
+	jail_timer = 0.0
+	counter_hitstop_active = false
+	tree.paused = false
+
+
+# If this dummy is removed during its own hitstop, release the pause safely.
+func _exit_tree() -> void:
+	if counter_hitstop_active:
+		var tree: SceneTree = get_tree()
+		if is_instance_valid(tree):
+			tree.paused = false
+		counter_hitstop_active = false
