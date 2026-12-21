@@ -380,14 +380,22 @@ Romulus's grounded counter follows a successful deflection. Hold Square, then re
 
 Romulus deflects an incoming attack and releases Square during the visible deflection pose. He rapidly slides through the enemy, deals two-stage damage and briefly stuns the target. The normal counter does not grant i-frames or global hitstop.
 
-<!-- NORMAL COUNTER VIDEO: Drag Romulus_Normal_Counter.mp4 onto the blank line below this comment in the GitHub README editor. -->
+
+
+https://github.com/user-attachments/assets/9e4c043f-48dd-4940-aa5c-799381dcf0a6
+
+
 
 
 #### Gameplay Demonstration — Precision Counter
 
 Romulus releases Square precisely at the onset of a successful deflection. He slides through the enemy and holds his finishing pose while the enemy vibrates and takes successive damage ticks, followed by a heavy stagger. Precision timing grants invulnerability during the counter.
 
-<!-- PRECISION COUNTER VIDEO: Drag Romulus_Precision_Counter.mp4 onto the blank line below this comment in the GitHub README editor. -->
+
+
+https://github.com/user-attachments/assets/c109f605-2247-41b1-bfcf-bb8510c27fc7
+
+
 
 
 [Technical milestone and test results](docs/COUNTER_SYSTEM_MILESTONE.md) · [Updated counter/dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
