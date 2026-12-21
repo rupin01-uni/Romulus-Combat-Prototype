@@ -1,14 +1,27 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Stance Interaction & Defensive System — developer playtested and recorded 15–16 December 2026 (Sydney time); source snapshot verified. Previous: Precision Thrust — Enemy Interaction (14–15 December); Normal Thrust — Skewering; Four-direction Thrust Moveset (11 December); Training Dummy Behaviour (7 December).  
+**Latest milestone:** Normal & Precision Counter — 21 December 2026 (Sydney time); designer accepted locally; targeted reconstructed-script runtime checks passed. Actual local source/scene and video sync pending. Previous verified source checkpoint: Stance Interaction & Defensive System (15–16 December).
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
 **Cumulative problem-solving reference:** [Problem Solving & Development Decisions](ROMULUS_PROBLEM_SOLVING_LOG.md). Append new documented problems and lessons at each milestone; preserve rejected experiments and evidence boundaries.
 
-## Current authoritative stance milestone — 15–16 December 2026
+## Current authoritative counter milestone — 21 December 2026
 
-Read the [technical milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md), [video evidence index](VIDEO_EVIDENCE_INDEX.md) and [precision counter and dodge plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). These rules supersede all historical stance-contact and counter proposals below.
+See [Normal & Precision Counter Technical Milestone](COUNTER_SYSTEM_MILESTONE.md), [updated Counter and Dodge Plan](PRECISION_COUNTER_AND_DODGE_PLAN.md), [Problem Solving Log](ROMULUS_PROBLEM_SOLVING_LOG.md) and [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md). This section supersedes the earlier proposed teleport-like flash step / overhead slash / lethal AoE and the previous 0.40 s physical deflection lock.
+
+- Counter is a one-target follow-up to successful Deflect 1/2; release held Square after deflection onset. No counter on mere warning, off-stance contact or Deflect 3. Release prior to valid deflection remains ordinary attack/thrust logic.
+- Separate 0.10 s movement lock, 0.30 s visible held deflection pose, and 0.08 s perfect timer. Normal counter eligible after perfect time expires while pose visible; movement after lock cancels it. No new movement lock for whole pose; stick drift ignored. Release overrides movement on same physics tick. Other defensive re-entry/third-deflection rules remain separate.
+- Shared grounded slide: 0.08 s, exit gap 35 px, two manually controlled directional thrust poses, one 10-damage centre-crossing hit, collision exceptions only with target, safe path check/restoration. Reset endurance on successful counter.
+- Normal: 20 finishing damage (30 total), 0.15 s target stun, no i-frames/freeze/pushback, 0.05 s ending recovery. Player hit does not discard active target/exception.
+- Perfect: 40 finishing damage in four ticks over 1 s (50 total), enemy-owned global freeze and 3 px vibration; 0.60 s post-freeze stagger, full incoming damage immunity until neutral, ending recovery 0.01 s, no pushback. Enemy-specific reaction policy; larger enemies can opt out of freeze.
+- Training: B toggles .50 s blue single-strike warning immediately followed by strike, 1 s cooldown, guard suppressed; C orange combo and F AI toggle preserved. Mixed mode still planned. Dummy continues counter testing at 0 HP.
+- Testing: latest reconstructed scripts passed Godot 4.8 syntax and targeted headless tests for both grades, exact staged damage, incoming damage vs immunity, hitstop/resumption, move cancellation, late release, zero HP. Designer accepted local mechanic and reported full attack moveset; current project scene/scripts and footage still need upload and visual verification. Prior stance actual-source checkpoint remains intact.
+- Next (planned 22 December): X tap backstep → up to two Circle-tap backflips without i-frames; hold Circle dodge stance, movement permitted but vulnerable with attacks/defence disabled, only exit via release into dive roll with initial i-frames and immediate neutral at end. Resolve tap/hold precedence and defensive continuity; jump and guard-break jump attack; polish and mixed training dummy; record, actual source backup, then enemy/level design.
+
+## Historical authoritative stance milestone — 15–16 December 2026
+
+Read the [technical milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md), [video evidence index](VIDEO_EVIDENCE_INDEX.md) and [precision counter and dodge plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). These rules describe the accepted 15–16 December checkpoint; the 21 December counter changes above supersede the conflicting timings and counter proposals.
 
 - Normal stance contact: direct sword shape query, continuous eligible contact per enemy ID for 0.50 s, 5 damage and 300 px/s enemy knockback; preparation retained. Losing contact resets its timer. Skip attacking enemies and those already in stance knockback. No permanent once-per-stance contact limit.
 - Guarding enemy: immediate sword-on-guard recoil, no contact delay, no enemy damage/displacement/additional stagger; Romulus exits stance, 0.30 s recovery. Separate from incoming deflection and from blocked normal thrust release.
@@ -19,7 +32,7 @@ Read the [technical milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md)
 - Keep offensive contact timing, incoming strike timing, animation recovery and defensive re-entry separate. Do not return to input-hold-based offensive contact or an indefinite cumulative endurance counter. Do not key defensive progression to enemy combo identity.
 - Current source checkpoint: player.gd commit 9076db4ad9f87bc3608d351db327becf13bb5039; training_dummy.gd b87d3e15445d59c42289a7e132c439802f9486b7; Player.tscn b023c76453c2072b62f887f8e30a3c5e6823661d; Combat_room.tscn verified unchanged. Inspector overrides dummy movement 110 px/s and ordinary recovery 2.0 s. Local playtesting accepted; no independent runtime regression run.
 
-### Next design phase — approved rules, not implemented
+### Historical next design phase — superseded counter proposal; dodge not implemented
 
 Precision counter first: release Square during incoming strike contact, independently of ordinary precision thrust charge timing; valid counter takes priority over deflection and thrust. Rapid flash step behind attacker, overhead slash, small circular lethal effect including guarding enemies, invulnerability from initiation through return to control. No lethal-only incoming attack requirement. Exact timing/arbitration, collision-safe placement, radius, animation and boss rules remain open.
 

@@ -1,6 +1,6 @@
 # Romulus — Problem Solving & Development Decisions
 
-**Coverage:** 17 November–16 December 2026 (Sydney time)  
+**Coverage:** 17 November–21 December 2026 (Sydney time)  
 **Project:** Godot 4 / GDScript, 2D sword-combat prototype  
 **Purpose:** A cumulative portfolio record of observed problems, design tensions, unsuccessful experiments, accepted solutions and transferable engineering lessons. This is a living log, not a replacement for the Development Bible or detailed milestone reports.
 
@@ -147,6 +147,39 @@ Source: [Stance Interaction & Defensive System Milestone](STANCE_INTERACTION_DEF
 
 Evidence: [neutral reset](https://github.com/user-attachments/assets/a9fa6989-c050-45a7-ae00-b6fcab1a4e16), [three deflections and damage recovery](https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece).
 
+## L. Counter development — 21 December 2026
+
+Source: 21 December designer-led session; [Normal & Precision Counter Technical Milestone](COUNTER_SYSTEM_MILESTONE.md). Entries identify reported bugs, design refinements and test-harness findings separately; final local source backup and footage pending.
+
+| ID | Problem / observation | Investigation and solution | Result / lesson |
+|---|---|---|---|
+| L01 | Original flashy teleport/AoE/overhead counter did not suit grounded combat. | Rejected flashy proposal; chose continuous visible short slide, static sword pose, one targeted enemy and finite damage. | Accepted design; old AoE plan historical. |
+| L02 | Timed button press would duplicate ordinary deflection; release could overlap skewer/precision thrust. | Use release of held Square only after eligible successful deflection; consume target/charge, prioritize counter in physics, disable ordinary sword collision. | Accepted; normal thrust timing remains independent. |
+| L03 | Opening window after animation_finished delayed intended anticipation timing. | Moved arming to handle_stance_deflection immediately after sprite.play. The one-frame clip is not the gameplay recovery. | Rejected first trigger placement; corrected. |
+| L04 | No dedicated slide animation; adding sprites risked modifying deflect_2. | Inspected scene, reused equipped thrust_oversize sheet (8×4; 192²); created four named non-loop two-frame animations, held frame 0 during movement and frame 1 at destination. | Accepted pose selection; latest scene file pending upload. |
+| L05 | Counter movement could be mistaken for teleport or overlap enemy/walls. | Use target direction, pair-only collision exceptions, test_move path, physics motion, restore collision on success/cancel; rollback only on obstruction. | Headless position and restoration tested; actual walls/other bodies still need regression. |
+| L06 | A counter opportunity or damage might repeat across physics/attack frames. | Consume window, reserve one target, cancel attack IDs, reset defensive endurance, clear state on completion. Two damage stages use one-shot marker. | Headless damage totals passed; no AoE. |
+| L07 | Difficult to test precision against variable dummy behaviour. | B toggle: blue .50 s warning followed immediately by one strike, 1 s cooldown, guard suppressed; C orange combo and F AI retained. | Designer tested; mixed AI remains planned. |
+| L08 | Counter initially stopped working once dummy HP reached 0. | Removed health gate in begin_counter_target; dummy is a reusable training target, keep feedback and clamp damage. | Zero-HP simulation passed; real enemy death remains per-entity future work. |
+| L09 | First slide was too long/slow and defender got pushed away. | Duration .12→.08 s; exit gap 42→35 px; removed finishing pushback, retained target position. | Accepted local feel; large enemy exit clearance remains tuning. |
+| L10 | One delayed damage event disconnected the sword movement from impact. | Split slide (10) on centre crossing using direction dot product and end pose (20 normal initially); Boolean prevents repeat. | Both stages tested; final perfect damage revised below. |
+| L11 | Overlapping hit flash timers could erase second hit feedback. | Implement hit_flash_id generation check, invalidate previous flashes during perfect hitstop and restore visuals at end. | Preserved newer feedback. |
+| L12 | Initial all-counter immunity was too generous for normal counter. | Only is_countering AND is_perfect_counter bypass incoming damage; normal hit processing does not clear in-flight target or collision exception. | Normal loses 7 HP, perfect ignores 7 in headless test. |
+| L13 | Single fast ending lacked impact; holding sprite alone did not freeze scene. | Enemy-owned perfect hitstop freezes gameplay while target visual vibrates, ordinary timers pause; real-time frame loop resumes world and releases on exit. | Accepted visual feel; synthetic freeze/resume passed. |
+| L14 | One timing grade did not distinguish anticipation from reaction. | Split into normal vs perfect; early experiments .15/.25, .10/.08, later visual-bound normal and strict perfect .08. | Design iterations, final values in milestone. |
+| L15 | Normal counter window closed mechanically while deflection sprite still visible. | Separate strict perfect countdown from visible pose timer; normal opportunity stays until pose change, no counter_target clear on perfect expiry. | Designer reported fixed; late-release simulation passed. |
+| L16 | Physical recovery blocked movement choice for full visual pose. | Split .10 s control lock from .30 s pose; stationary retains pose; meaningful movement cancels, stick drift ignored; release wins on same tick. | Movement cancel/normal-after-control simulations passed. |
+| L17 | Normal and perfect had identical impact rewards. | Normal 30 total, short target-only .15 s stun, no knockback/global freeze/i-frames. Perfect 50 total, full i-frames, one-second freeze, .60 s stagger. | Final accepted balance, future tuning per enemy. |
+| L18 | Perfect finishing hit was too fast and damage arrived all at once. | Split 40 finishing damage into four 10-HP ticks over 1 s; real-time cumulative rounding, catch-up and final remainder ensure exact total; keep player frame and dummy vibration until complete. | Headless HP 100→90→80→70→60→50, pause restored. |
+| L19 | Global pause could let existing asynchronous attack timers advance or leave world stuck. | Normal combat timers process_always=false; strike loop checks paused; hitstop uses real clock and process_frame; owner exit cleanup releases pause. | Targeted pause/timer simulation passed; multi-enemy/pause menu regression pending. |
+| L20 | Adding perfect damage produced undeclared identifier; normal damage had been overwritten to 40. | Screenshot confirmed counter_damage changed instead of new export. Restore normal 20, add perfect_counter_damage=40, pass selected value to target. | Fixed; syntax check passed. |
+| L21 | Replacing hitstop signature yielded too few arguments for play_counter_impact(). | Pass finishing damage through finish_counter_target; remove duplicate immediate perfect damage and await tick routine. | Fixed; exact damage tests passed. |
+| L22 | Player take_damage function was accidentally pasted into training_dummy.gd (15 undeclared-player-state errors). | Identified wrong script from editor screenshot, advised undo; rebuilt both complete commented scripts with correct owner-specific functions. | Reconstructed artifacts passed parser checks and targeted tests; local checkpoint pending. |
+| L23 | Patch instructions caused indentation/search confusion and unnecessary manual rework. | Designer requested exact scene/tab, search unique identifier rather than new comment, indentation per line, explanatory comments; full function or full script only when explicitly requested. | Workflow decision; preserve learning-led incremental implementation. |
+| L24 | First synthetic test harness failed because SwordHitbox/CollisionShape2D node name was missing; artificial input scheduling also leaked into normal input. | Corrected test fixture node names, isolated simulated input/frame scheduling and used held-release state for armed window; reran headless checks. | Harness issue not an observed local project bug; successful and late-release tests then passed. |
+| L25 | Normal recovery and precise damage could unintentionally inherit ordinary dummy damage recovery (scene override 2 s). | Explicitly clear recovery/jail and cooldown on normal finish; set short stagger only; perfect clears ordinary recovery after ticks, retains separate .60 s stagger. | Headless reaction state checked; future enemy-specific durations deliberately configurable. |
+| L26 | Potential multi-enemy target loss if normal counter is hit or if another enemy dies. | Preserve active counter target on normal damage; per-target reservation/exception instead of global mask; zero HP training correction separate from actual enemy death handling. | Synthetic incoming hit passed; multi-enemy/despawn stress tests still deferred. |
+
 ## I. Cross-cutting problem-solving principles
 
 1. Start with a specific observed symptom and intended player experience. Separate mechanical bugs from changes to design.
@@ -159,12 +192,12 @@ Evidence: [neutral reset](https://github.com/user-attachments/assets/a9fa6989-c0
 
 ## J. Open issues and next development
 
-Not counted as completed fixes: detailed sword geometry and enemy-specific hurtboxes; per-target ordinary slash tracking; multi-enemy spacing and wall interactions; comprehensive attack cancellation and input-boundary regression tests; charge feedback; more robust enemy AI/guard scheduling; precise precision-counter strike arbitration; quickstep and roll/dive cancellation; disorientation recovery dodge. See [Precision Counter & Dodge Plan](PRECISION_COUNTER_AND_DODGE_PLAN.md).
+Not counted as completed fixes: detailed sword geometry and enemy-specific hurtboxes; per-target ordinary slash tracking; multi-enemy spacing and wall interactions; comprehensive attack cancellation and input-boundary regression tests; charge feedback; more robust enemy AI/guard scheduling; multi-enemy and frame-boundary counter regression; quickstep and roll/dive cancellation; disorientation recovery dodge. See [Precision Counter & Dodge Plan](PRECISION_COUNTER_AND_DODGE_PLAN.md).
 
 ## K. Maintenance template
 
 For each new problem append: ID | date/session | observed symptom | intended behaviour | attempted hypotheses and rejected experiments | accepted change | validation/evidence | status (accepted, rejected, deferred, or unverified) | source checkpoint. Do not remove failed approaches solely because the final implementation works.
 
-**Evidence boundary:** Findings reflect creator-led local testing, historical reports and static review of source. No external usability study, exhaustive regression suite or independent playable-build verification is claimed. Earliest report notes that original before/after recordings were not captured for initial iterations; do not retroactively label reconstructed footage as original. The latest source checkpoint is recorded in the [stance milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md).
+**Evidence boundary:** Findings reflect creator-led local testing, historical reports, static source review and targeted Godot 4.8 headless simulations of the reconstructed counter scripts (21 December). No external usability study, exhaustive regression suite or independent playable-build verification is claimed. Earliest report notes that original before/after recordings were not captured for initial iterations; do not retroactively label reconstructed footage as original. The latest verified actual local-source checkpoint remains the [stance milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md); see [counter milestone](COUNTER_SYSTEM_MILESTONE.md) for the newer reconstructed script and evidence boundary.
 
 [Repository overview](../README.md) · [Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md) · [Video evidence index](VIDEO_EVIDENCE_INDEX.md)

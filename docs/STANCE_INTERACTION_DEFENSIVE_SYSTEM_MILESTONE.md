@@ -2,7 +2,7 @@
 
 **Session:** 15–16 December 2026 (Sydney time)  
 **Engine:** Godot 4 / GDScript  
-**Status:** Developer playtested and recorded the four demonstrations; source snapshot backed up and verified against repository contents. Dodge and precision counter remain planned.  
+**Status:** Developer playtested and recorded the four demonstrations; source snapshot backed up and verified against repository contents. Dodge and precision counter remained planned at this historical checkpoint. [21 December counter milestone](COUNTER_SYSTEM_MILESTONE.md) supersedes the counter plan and deflection recovery values.  
 **Scope:** Extend thrust preparation into offensive spacing, immediate guard reactions and successive defensive deflections, without replacing the established thrust or slash moveset.
 
 ## 1. Design objective
@@ -121,8 +121,8 @@ The designer confirmed and recorded these outcomes in local playtesting. The ass
 - [Player.tscn checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/blob/b023c76453c2072b62f887f8e30a3c5e6823661d/Player.tscn)
 - Combat_room.tscn was checked and already identical to the backed-up scene.
 
-## 10. Next phase
+## 10. Historical next phase (superseded 21 December)
 
-Implement the precision counter (release Square during incoming strike contact; flash step behind attacker, overhead slash, local circular lethal effect and invulnerability through return to control). Follow with the quickstep and longer roll/dive moveset, preserving defensive continuity only for dodges that cancel a deflection. A dedicated disorientation recovery dodge restores endurance. Exact timing, geometry and collision handling remain open. See the [future implementation plan](PRECISION_COUNTER_AND_DODGE_PLAN.md).
+The original proposal was a flash step with overhead slash and lethal AoE. It was superseded by the grounded normal/perfect counter documented in the [21 December milestone](COUNTER_SYSTEM_MILESTONE.md). Follow with the quickstep and longer roll/dive moveset, preserving defensive continuity only for dodges that cancel a deflection. A dedicated disorientation recovery dodge restores endurance. Exact timing, geometry and collision handling remain open. See the [future implementation plan](PRECISION_COUNTER_AND_DODGE_PLAN.md).
 
 [README showcase](../README.md) · [Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md) · [Video evidence index](VIDEO_EVIDENCE_INDEX.md)

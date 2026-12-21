@@ -1,7 +1,18 @@
 # Romulus — Training Dummy AI and Behaviour
 
-**Status:** Prototype AI, locally playtested. Updated 14 December 2026 (Sydney time).  
+**Status:** Prototype AI, locally playtested. Updated 21 December 2026 (Sydney time).  
 **Source basis:** Developer-supplied training_dummy.gd and player.gd, Training Dummy milestone, and subsequent locally confirmed normal-thrust changes. Latest local source synchronization is pending.
+
+## Current counter training and enemy reactions — 21 December 2026
+
+This update supersedes the historical AI decision-loop summary below where behaviour differs. See [Counter System Milestone](COUNTER_SYSTEM_MILESTONE.md).
+
+- Existing F AI toggle and C orange three-hit combo test remain. B toggles predictable blue single strike, enables AI and disables combo mode; no guard acquisition while testing. Blue warning 0.50 s, strike begins immediately after colour returns to normal, cooldown 1.0 s. Switching testing modes invalidates pending attack IDs; C exits B. The blue warning is not active strike contact.
+- `is_counter_target` reserves one enemy, cancels its ongoing attack and guard, returns before its movement/attack logic during the slide. Enemy receives initial 10 damage at centre crossing; finishing reaction chosen by player's counter grade. Dummy remains counterable at zero HP; actual death/despawn is separate.
+- Normal finish: 20 damage, 0.15 s target-only stun, zero additional ordinary recovery/jail/cooldown, no knockback or world freeze; player receives other enemy damage normally.
+- Perfect finish: 40 damage across four ticks during 1 s real-time world pause; target visual vibrates ±3 px; .60 s stagger after pause; no knockback. Enemy config controls hitstop/ticks/stagger; future large enemies may not freeze. Ordinary windup/guard/flash timers pause; active strike loop checks tree pause; hit flash generation invalidates stale colour changes. Freeze ownership cleanup on scene exit; multi-enemy and menu-pause regression needed.
+- Prior precision thrust carry/deflection and stance interactions are implemented in the earlier milestones. Current scripted AI remains a controlled single-opponent harness. Mixed AI mode combining normal, combo, blue and responsive guard is planned for the next session, not already enabled by toggling two modes.
+- Source verification: reconstructed 21 December player/dummy scripts passed targeted headless simulations; actual local source/scene upload pending. Previous GitHub stance source is preserved.
 
 ## 1. Purpose
 
@@ -129,7 +140,7 @@ These are script defaults or latest reported prototype tuning, not guaranteed In
 
 ## 9. Scope and limitations
 
-This is a single-opponent prototype, not a finished general-purpose enemy framework. There is no documented pathfinding, group tactics, enemy archetype selection or explicit death/despawn system in the inspected dummy script. Health reaching zero ends player-side skewering but does not by itself prove the enemy is removed or permanently disabled. Precision thrust carrying, penetration and final knockback, and thrust-stance parry interactions remain future work.
+This is a single-opponent prototype, not a finished general-purpose enemy framework. There is no documented pathfinding, group tactics, enemy archetype selection or explicit death/despawn system in the inspected dummy script. Health reaching zero ends player-side skewering but does not by itself prove the enemy is removed or permanently disabled. At the earlier checkpoint these interactions were future work; see the subsequent precision thrust, stance and 21 December counter milestones for the implemented behaviour.
 
 Regression tests should cover pursuit, range checks, interrupted windups, guard opportunities after three complete chains, blocked combo reactions, skewer cancellation, extraction in four directions, blocked thrust without extra defender stagger, and unchanged overhead/reverse attacks.
 

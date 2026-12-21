@@ -1,10 +1,75 @@
 # Romulus — Precision Counter and Dodge Implementation Plan
 
+**Updated:** 21 December 2026 (Australia/Sydney)  
+**Counter status:** Implemented and designer-accepted in today's session; targeted simulator tests passed. Final local source/scene and videos pending upload.  
+**Dodge/jump status:** Accepted design direction for the next session (22 December); NOT implemented.  
+**Authoritative counter reference:** [Normal & Precision Counter Milestone](COUNTER_SYSTEM_MILESTONE.md).
+
+## 1. Counter design — current (supersedes 16 December plan)
+
+- Hold Square to enter thrust preparation; a successful first/second incoming deflection arms a one-target follow-up opportunity. Release immediately (0.08 s) for perfect, later while the held deflection pose remains for normal. Moving after 0.10 s cancels the normal opportunity; visible pose lasts 0.30 s. No opportunity after Deflect 3/disorientation.
+- One grounded 0.08 s directional slide through the attacker with existing two-frame thrust poses; 35 px exit gap; no teleport, overhead slash, secondary AoE or automatic kills.
+- Normal: 10 centre-crossing damage + 20 ending damage; 0.15 s target stun, no pushback, no player invulnerability or global freeze.
+- Perfect: 10 slide + 40 finishing damage (four ticks over one second), target vibration, enemy-owned world pause, 0.60 s heavy stagger after freeze, full counter i-frames, no displacement.
+- Counter consumes Square release, resets deflection endurance and restores collisions. Outside the valid pose, do not accidentally trigger a thrust. Preserve ordinary stance/thrust/skewer rules.
+- Reaction policy belongs to enemy; bosses/larger enemies need not freeze, shake or stagger identically. Multi-enemy/edge-case regression remains open.
+
+## 2. Next session: distinct dodge and spacing moves
+
+| Move | Input / eligibility | Commitment and protection |
+|---|---|---|
+| Quick step | Tap X; backward step away from facing/nearby enemy | Rapid space creation, no i-frames, minimal recovery |
+| Backflip | Tap Circle following quick step, up to two successive backflips | Retreat/spacing, no i-frames; reset conditions and exact link window TBD |
+| Dive preparation | Hold Circle outside qualifying tap/backflip arbitration | Enter visible dodge stance; can move; vulnerable; cannot attack, block or deflect |
+| Dive roll | Release Circle from dive stance | Only normal exit from stance; committed dive, i-frames only during initial portion of the roll, immediate neutral at end |
+
+Designer proposed the quick step/backflip sequence as a mobility tool, not a defensive invulnerability button, and held Circle as the separate evasive roll. The Circle tap versus hold threshold, priority after quick step, directional inputs, maximum duration/repeat behavior, animation frames, distance, speed, collision and initial i-frame length need local testing. Do not silently invent values or cancel the dive stance with another attack. Damage/forced interruptions, wall handling and multi-enemy interactions must be explicit.
+
+### Defensive continuity — preserve the prior agreed rules
+
+| Sequence | Intended next defensive reaction |
+|---|---|
+| Neutral → ordinary quickstep/backflip/roll → stance | Deflection 1 |
+| Deflection 1 → timely direct re-entry | Deflection 2 |
+| Deflection 1 → qualifying defensive cancel dodge → timely fresh stance | Deflection 2 |
+| Deflection 2 → timely re-entry or qualifying defensive dodge cancel → stance | Third deflection/disorientation |
+| No timely continuation | Next Deflection 1 |
+| Disorientation → dedicated recovery dodge (after intended stun) | Neutral and endurance reset |
+| Disorientation → positive incoming damage | Current damage-based recovery remains until explicitly changed |
+
+A dodge preserves the sequence only when initiated as an eligible continuation/cancel of a real deflection; do not award a deflection for dodging. Counter success resets endurance. Preserve the existing 0.80 s release-based re-entry mechanic until cancellation is designed and tested. A dedicated disorientation recovery dodge is still needed; the 1.20 s timer alone does not unlock. Exact qualifying dodge eligibility, how the visual pose and movement cancel interact, and post-dodge re-entry timing remain open. Backward dodge cancel from blocked thrust and limited dodge-out of thrust preparation remain planned, not implemented.
+
+## 3. Jump and final moveset polish
+
+After the dodge subsystem, add a simple jump and heavy jump attack designed to break enemy guards. Decide input, arc, collision/hitbox, landing, damage, guard-break rules and interaction with airborne/grounded enemies during implementation. Do not mark them implemented early. Test slash → thrust/stance, skewer → reverse escape and later dodge, precision release → eligible dodge, counter → neutral follow-up. Full-game stance combo priming is outside prototype scope.
+
+## 4. Mixed training AI and portfolio closeout
+
+Keep F static/AI toggle and B/C diagnostic states. Add a distinct mixed mode that combines normal strikes, orange three-hit combos, blue-windup attacks, and reactive guarding; do not simply toggle conflicting booleans simultaneously. Decide selection logic, cooldowns, telegraphs, attacks/guard arbitration and no unfair attack through counter hitstop. Run full moveset regression, record the accepted complete moveset and encounter (dummy as first integrated combat opponent, not a finished Level 1 boss), preserve the originals, upload actual current scripts/scenes and clips to GitHub, and update the milestone/evidence indexes.
+
+## 5. Acceptance checklist
+
+- Normal and perfect counters remain distinct; early/late/re-entry/movement and zero HP regression; no accidental skewer/thrust release. Check all four directions, blocked destination, player damage during a normal counter, other enemies paused only for perfect, scene/target removal.
+- Quickstep/backflips no immunity; two backflip limit; ordinary dodge does not continue endurance.
+- Dive stance vulnerable, movement only; release commits dive, early i-frames only, neutral immediately after completion.
+- Eligible dodge following Deflect 1/2 continues correct sequence; disorientation recovery dodge resets endurance; damaging recovery still works.
+- Jump attack breaks guard as designed and preserves ordinary damage/guard rules.
+- All slash, reverse, thrust, skewer, precision thrust, counters and contact reactions continue to work.
+- Mixed training AI uses modes fairly without duplicate hits or stale attack timers.
+
+Once the primary moveset and integrated encounter are accepted, start enemy archetypes and Level 1 environment/boss development. The full game is not complete; this is foundational combat work.
+
+## Historical design archive — 16 December 2026 (superseded)
+
+The original document below is retained for design history. Its flash-step/AoE counter and undecided dodge rules are not authoritative after 21 December. Do not implement rejected counter proposals.
+
+### Original 16 December plan
+
 **Design checkpoint:** 16 December 2026 (Sydney time)  
 **Status:** Planned; neither precision counter nor dodge mechanics are implemented in the backed-up stance milestone.  
 **Baseline:** [Stance Interaction & Defensive System Milestone](STANCE_INTERACTION_DEFENSIVE_SYSTEM_MILESTONE.md).
 
-## 1. Precision counter — Flash Step
+### 1. Precision counter — Flash Step
 
 ### Agreed behaviour
 
@@ -31,7 +96,7 @@
 
 Exact release tolerance, strike arbitration, flash-step speed/duration, destination offset, AoE centre/radius, attack animation timing, wall fallback, death/cleanup path and boss applicability. Whether the counter clears or retains existing defensive endurance is undecided. Do not silently invent permanent values. Ordinary missed counter releases should follow the established thrust rules unless a different outcome is accepted in playtesting.
 
-## 2. Dodge moveset — two distinct evasions
+### 2. Dodge moveset — two distinct evasions
 
 **Quickstep:** short, rapid repositioning with minimal recovery.  
 **Roll or dive:** longer-distance evasion with greater commitment.
@@ -61,7 +126,7 @@ Disorientation starts a currently implemented 1.20 s countdown but remains locke
 - Selective freeform transitions and more detailed cancellation tuning belong to final primary moveset polish.
 - Full-game stance combo priming is a separate design, not part of this prototype milestone.
 
-## 3. Regression and acceptance checklist
+### 3. Regression and acceptance checklist
 
 | Test | Required result |
 |---|---|

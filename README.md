@@ -350,7 +350,7 @@ The enemy receives no damage, additional stun or knockback from a defensive defl
 
 **9. Cleaning up the iterative implementation.** Replacing the recovery logic left an unreachable duplicate recovery block and a duplicate stance-knockback condition. These were identified during script review and removed. This illustrates the importance of keeping experimental state logic clean while rapidly iterating on gameplay.
 
-**Design outcome:** Defence is an extension of the thrust moveset, not a standalone parry button. The player chooses whether to maintain defensive continuity or allow endurance to recover. Repeated stance preparation preserves the sequence only through the intended re-entry rules. Future quicksteps and rolls that cancel a deflection are planned to preserve defensive continuity; ordinary dodges will not. Dodge recovery and the precision counter are not implemented in this milestone.
+**Design outcome:** Defence is an extension of the thrust moveset, not a standalone parry button. The player chooses whether to maintain defensive continuity or allow endurance to recover. Repeated stance preparation preserves the sequence only through the intended re-entry rules. Future quicksteps and rolls that cancel a deflection are planned to preserve defensive continuity; ordinary dodges will not. Dodge recovery and the precision counter were not implemented in this historical 15–16 December milestone. See the 21 December counter update below.
 
 #### Gameplay Demonstration — Deflection and Neutral Reset
 
@@ -372,6 +372,18 @@ https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece
 
 
 
+## Normal and Precision Counter — 21 December 2026
+
+Romulus's grounded counter follows a successful deflection. Hold Square, then release during the visible deflection pose. A normal counter gives fast repositioning, two damage events (30 total) and brief enemy stun; an early perfect release (0.08 s) gives 50 total damage, a one-second finishing freeze with four damage ticks and target vibration, heavy stagger and protected execution. The normal counter gives no i-frames. Movement cancels the opportunity once movement control returns. Both use two existing directional sword poses and a short collision-aware slide; no teleport or lethal AoE.
+
+**Normal counter demonstration prompt:** Deflect a blue incoming attack, then react to the held deflect pose and release Square. Show two hits, quick slide behind enemy, brief stun and no freeze.
+
+**Precision counter demonstration prompt:** Release Square precisely at the start of a successful deflect. Show the slide, frozen finishing pose, vibrating enemy, slow damage ticks and stagger.
+
+Recording links will be added once the footage has been received and reviewed. [Technical milestone and test results](docs/COUNTER_SYSTEM_MILESTONE.md) · [Updated counter/dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
+
+Next: quickstep/backflips, committed dive-roll preparation, initial roll i-frames, jump/guard-breaking jumping attack and combined dummy AI. These are planned, not yet implemented.
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
@@ -381,7 +393,8 @@ https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece
 - **Enemy reactions:** normal knockback, attack interruption, recovery and jailing (temporary movement/attack lock).
 - **Guarding:** blocked attacks deal no damage; Romulus recoils. A defended overhead can hold guard through the reverse; a blocked reverse produces stronger defender knockback.
 - **Guard pressure:** enemy gains a guard opportunity after three *complete* two-hit chains; player inputs remain unrestricted.
-- **Training controls:** toggle dummy AI using **F** for testing.
+- **Training controls:** F toggles dummy AI; C toggles orange three-hit tests; B toggles blue single-strike counter tests.
+- **Normal and precision counters:** one-target slide, two-stage damage, normal brief stun; perfect extra damage, target vibration, hitstop and stagger. Designer-approved session implementation; latest actual Godot source and footage pending synchronization.
 
 **Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 
@@ -391,6 +404,8 @@ This project records the *reasoning*, not just the result. A particularly useful
 
 For a technical review, start here:
 
+- **[Normal & Precision Counter milestone — 21 December](docs/COUNTER_SYSTEM_MILESTONE.md)**
+- **[Precision Counter & Dodge Plan — updated roadmap](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md)**
 - **[Problem Solving & Development Decisions — cumulative engineering and design log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md)**
 
 - **[Thrust Moveset milestone — design, control decisions, tested moveset and planned enemy interactions](docs/THRUST_MOVESET_MILESTONE.md)**
