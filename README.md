@@ -376,11 +376,21 @@ https://github.com/user-attachments/assets/d413d082-3f5d-4ba1-ac98-4a08f0d6bece
 
 Romulus's grounded counter follows a successful deflection. Hold Square, then release during the visible deflection pose. A normal counter gives fast repositioning, two damage events (30 total) and brief enemy stun; an early perfect release (0.08 s) gives 50 total damage, a one-second finishing freeze with four damage ticks and target vibration, heavy stagger and protected execution. The normal counter gives no i-frames. Movement cancels the opportunity once movement control returns. Both use two existing directional sword poses and a short collision-aware slide; no teleport or lethal AoE.
 
-**Normal counter demonstration prompt:** Deflect a blue incoming attack, then react to the held deflect pose and release Square. Show two hits, quick slide behind enemy, brief stun and no freeze.
+#### Gameplay Demonstration — Normal Counter
 
-**Precision counter demonstration prompt:** Release Square precisely at the start of a successful deflect. Show the slide, frozen finishing pose, vibrating enemy, slow damage ticks and stagger.
+Romulus deflects an incoming attack and releases Square during the visible deflection pose. He rapidly slides through the enemy, deals two-stage damage and briefly stuns the target. The normal counter does not grant i-frames or global hitstop.
 
-Recording links will be added once the footage has been received and reviewed. [Technical milestone and test results](docs/COUNTER_SYSTEM_MILESTONE.md) · [Updated counter/dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
+<!-- NORMAL COUNTER VIDEO: Drag Romulus_Normal_Counter.mp4 onto the blank line below this comment in the GitHub README editor. -->
+
+
+#### Gameplay Demonstration — Precision Counter
+
+Romulus releases Square precisely at the onset of a successful deflection. He slides through the enemy and holds his finishing pose while the enemy vibrates and takes successive damage ticks, followed by a heavy stagger. Precision timing grants invulnerability during the counter.
+
+<!-- PRECISION COUNTER VIDEO: Drag Romulus_Precision_Counter.mp4 onto the blank line below this comment in the GitHub README editor. -->
+
+
+[Technical milestone and test results](docs/COUNTER_SYSTEM_MILESTONE.md) · [Updated counter/dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
 
 Next: quickstep/backflips, committed dive-roll preparation, initial roll i-frames, jump/guard-breaking jumping attack and combined dummy AI. These are planned, not yet implemented.
 
