@@ -1,7 +1,17 @@
 # Romulus — Training Dummy AI and Behaviour
 
-**Status:** Prototype AI, locally playtested. Updated 21 December 2026 (Sydney time).  
+**Status:** Prototype AI, locally playtested. Updated 24 December 2026 (Sydney time).  
 **Source basis:** Developer-supplied training_dummy.gd and player.gd, Training Dummy milestone, and subsequent locally confirmed normal-thrust changes. Latest local source synchronization completed on 21 December 2026.
+
+## H heavy AoE test — 24 December 2026
+
+The creator confirmed this dedicated roll i-frame test in local playtesting. Latest actual source synchronization remains 21 December; see [Dodge System Milestone](DODGE_SYSTEM_MILESTONE.md).
+
+- H toggles exclusive heavy test mode, enables AI, exits B/C modes and suppresses ordinary guard. F can disable AI and cancel pending heavy phase. B/C switch out of H.
+- Approach ordinary attack range (65 px), stand still, flash green for 0.60 s, show orange warning circle for 0.20 s; resolve one 25 HP impact inside a 320 px radius. Orange impact linger 0.18 s is visual only; cooldown 1 s. Same radius drives draw and range check at normal scene scale. The player can still escape the outer edge if already near it.
+- `HeavyPhase` and `update_heavy_attack` keep telegraph, warning, impact and recovery discrete; `resolve_heavy_impact` calls `player.take_damage(damage, "heavy")` directly, never `handle_stance_deflection`. Ordinary melee-only precision-thrust immunity is bypassed; initial roll i-frames and existing perfect-counter protection still apply.
+- Damage, attack invalidation, mode switch and reserved counter/skewer/precision states cancel pending heavy phase; no duplicate impact or persistent circle. Physics-time phases respect world pause.
+- 11 targeted headless checks passed (separate from full scene). Current B, C, F tests retained; integrated AI selection among normal/blue/orange/green attacks remains next-stage work.
 
 ## Current counter training and enemy reactions — 21 December 2026
 
