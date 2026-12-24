@@ -75,6 +75,22 @@ var counter_test_mode: bool = false
 @export var combo_interval: float = 0.80
 @export var combo_cooldown: float = 1.50
 
+# H toggles a dedicated unblockable heavy AoE for dive-roll i-frame practice.
+var h_key_held: bool = false
+var heavy_test_mode: bool = false
+@export var heavy_attack_damage: int = 25
+@export var heavy_attack_radius: float = 320.0
+@export var heavy_green_windup: float = 0.60
+@export var heavy_orange_warning: float = 0.20
+@export var heavy_impact_display: float = 0.18
+@export var heavy_attack_cooldown: float = 1.0
+
+# Heavy phases are physics-driven so global counter hitstop freezes their timing.
+enum HeavyPhase { IDLE, GREEN, WARNING, IMPACT }
+var heavy_phase: HeavyPhase = HeavyPhase.IDLE
+var heavy_phase_timer: float = 0.0
+var heavy_attack_id: int = -1
+
 var normal_color: Color = Color(0.55, 0.27, 0.07)
 var hit_flash_id: int = 0
 var is_skewered: bool = false
@@ -122,6 +138,8 @@ func _physics_process(delta: float) -> void:
 			b_key_held = true
 			counter_test_mode = not counter_test_mode
 			combo_only_mode = false
+			heavy_test_mode = false
+			cancel_heavy_attack()
 
 			is_attacking = false
 			is_striking = false
@@ -143,8 +161,10 @@ func _physics_process(delta: float) -> void:
 		if not c_key_held:
 			c_key_held = true
 			combo_only_mode = not combo_only_mode
-			# Switching to C exits the blue single-strike training mode.
+			# Switching to C exits the blue and heavy testing modes.
 			counter_test_mode = false
+			heavy_test_mode = false
+			cancel_heavy_attack()
 			if not precision_impact_active and not precision_knockback_active:
 				visual.color = normal_color
 
@@ -159,6 +179,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		c_key_held = false
 		
+	# H activates a repeatable heavy-attack test; B/C remain separate modes.
+	if Input.is_key_pressed(KEY_H):
+		if not h_key_held:
+			h_key_held = true
+			toggle_heavy_test_mode()
+	else:
+		h_key_held = false
+
 	# Toggle training mode with F.
 	if Input.is_key_pressed(KEY_F):
 		if not f_key_held:
@@ -166,6 +194,7 @@ func _physics_process(delta: float) -> void:
 			enemy_ai_enabled = not enemy_ai_enabled
 
 			if not enemy_ai_enabled:
+				cancel_heavy_attack()
 				is_attacking = false
 				attack_id += 1
 
@@ -187,6 +216,15 @@ func _physics_process(delta: float) -> void:
 					guard_briefly()
 	else:
 		f_key_held = false
+
+	# An active heavy phase is stationary and owns its attack timing.
+	# Canceled/paused/disabled attacks cannot leave a stale orange circle.
+	if heavy_phase != HeavyPhase.IDLE:
+		if not heavy_attack_is_valid():
+			cancel_heavy_attack()
+		else:
+			update_heavy_attack(delta)
+			return
 
 	# A lodged sword prevents all movement and attacks, even in training mode.
 	if is_skewered:
@@ -333,7 +371,9 @@ func _physics_process(delta: float) -> void:
 	if distance <= attack_range and attack_cooldown_timer <= 0.0:
 		velocity = Vector2.ZERO
 
-		if combo_only_mode:
+		if heavy_test_mode:
+			start_heavy_attack()
+		elif combo_only_mode:
 			perform_enemy_combo()
 		else:
 			attack_player()
@@ -419,6 +459,8 @@ func take_damage(amount: int) -> void:
 	health = max(health - amount, 0)
 
 	if actual_damage > 0:
+		# Existing damage interruption also cancels the heavy telegraph.
+		cancel_heavy_attack(false)
 		is_attacking = false
 		attack_id += 1
 		attack_cooldown_timer = attack_cooldown
@@ -483,7 +525,7 @@ func set_guard(active: bool) -> void:
 		visual.color = normal_color
 		return
 
-	if active and (is_attacking or is_skewered or is_stance_knockback):
+	if active and (is_attacking or is_skewered or is_stance_knockback or heavy_test_mode):
 		return
 
 	is_guarding = active
@@ -501,7 +543,7 @@ func set_guard(active: bool) -> void:
 func guard_briefly() -> void:
 	if is_counter_target:
 		return
-	if combo_only_mode or counter_test_mode:
+	if combo_only_mode or counter_test_mode or heavy_test_mode:
 		return
 	if (
 		not enemy_ai_enabled
@@ -619,6 +661,7 @@ func restart_recovery() -> void:
 func begin_skewer() -> bool:
 	if is_skewered or is_guarding or health <= 0:
 		return false
+	cancel_heavy_attack(false)
 	is_skewered = true
 	is_stance_knockback = false
 	is_attacking = false
@@ -644,6 +687,7 @@ func apply_thrust_guard_pushback(direction: Vector2) -> void:
 	knockback_velocity = direction.normalized() * 80.0
 # Snapshot the guard state, cancel attacks and resolve damage exactly once.
 func begin_precision_impact(damage: int) -> void:
+	cancel_heavy_attack(false)
 	is_stance_knockback = false
 	var blocked = is_guarding
 	precision_impact_active = true
@@ -782,6 +826,7 @@ func execute_strike(current_attack_id: int) -> void:
 func begin_counter_target() -> bool:
 	if is_counter_target or is_skewered or precision_impact_active:
 		return false
+	cancel_heavy_attack(false)
 	is_counter_target = true
 	is_attacking = false
 	is_striking = false
@@ -920,3 +965,155 @@ func _exit_tree() -> void:
 		if is_instance_valid(tree):
 			tree.paused = false
 		counter_hitstop_active = false
+
+# H test mode is exclusive: one heavy attack pattern, no ordinary guard/combos.
+func toggle_heavy_test_mode() -> void:
+	cancel_heavy_attack()
+	heavy_test_mode = not heavy_test_mode
+	combo_only_mode = false
+	counter_test_mode = false
+
+	# Invalidate any pending ordinary strike or guard coroutine.
+	attack_id += 1
+	guard_generation += 1
+	is_attacking = false
+	is_striking = false
+	attack_cooldown_timer = 0.0
+	if heavy_test_mode:
+		enemy_ai_enabled = true
+		if not precision_impact_active and not precision_knockback_active:
+			is_guarding = false
+			combo_guard_hold_timer = 0.0
+			visual.color = normal_color
+	print("Heavy AoE i-frame test mode (H): ", heavy_test_mode)
+
+
+# Begin the green telegraph once Romulus is within ordinary melee range.
+# The AoE is intentionally much larger than one 160 px roll from that range.
+func start_heavy_attack() -> void:
+	if (
+		not heavy_test_mode
+		or not enemy_ai_enabled
+		or is_attacking
+		or is_guarding
+		or is_skewered
+		or is_counter_target
+		or is_precision_carried
+		or precision_impact_active
+		or precision_knockback_active
+		or is_stance_knockback
+		or precision_stagger_timer > 0.0
+		or jail_timer > 0.0
+		or recovery_timer > 0.0
+		or not is_instance_valid(player)
+	):
+		return
+
+	is_attacking = true
+	is_striking = false
+	velocity = Vector2.ZERO
+	attack_id += 1
+	heavy_attack_id = attack_id
+	# An old damage flash must not overwrite this telegraph.
+	hit_flash_id += 1
+	heavy_phase = HeavyPhase.GREEN
+	heavy_phase_timer = maxf(heavy_green_windup, 0.01)
+	visual.color = Color.LIME_GREEN
+	queue_redraw()
+	print("HEAVY WINDUP — GREEN!")
+
+
+# Check the same interruption rules as ordinary attacks.
+func heavy_attack_is_valid() -> bool:
+	return (
+		heavy_test_mode
+		and enemy_ai_enabled
+		and is_attacking
+		and heavy_attack_id == attack_id
+		and not is_guarding
+		and not is_skewered
+		and not is_counter_target
+		and not is_precision_carried
+		and not precision_impact_active
+		and not precision_knockback_active
+		and not is_stance_knockback
+		and recovery_timer <= 0.0
+		and jail_timer <= 0.0
+		and precision_stagger_timer <= 0.0
+	)
+
+
+# Telegraph, orange warning ring, one impact, then a non-damaging visual linger.
+func update_heavy_attack(delta: float) -> void:
+	if not heavy_attack_is_valid():
+		cancel_heavy_attack()
+		return
+
+	velocity = Vector2.ZERO
+	heavy_phase_timer -= delta
+
+	if heavy_phase_timer > 0.0:
+		return
+
+	match heavy_phase:
+		HeavyPhase.GREEN:
+			# Green ends and the orange warning ring marks the exact hit radius.
+			visual.color = normal_color
+			heavy_phase = HeavyPhase.WARNING
+			heavy_phase_timer = maxf(heavy_orange_warning, 0.01)
+			queue_redraw()
+			print("HEAVY AOE — ORANGE WARNING!")
+		HeavyPhase.WARNING:
+			# Resolve exactly ONCE at this instant, not continuously in the circle.
+			heavy_phase = HeavyPhase.IMPACT
+			heavy_phase_timer = maxf(heavy_impact_display, 0.01)
+			is_striking = true
+			queue_redraw()
+			resolve_heavy_impact()
+		HeavyPhase.IMPACT:
+			# The lingering visual is not an additional damage window.
+			cancel_heavy_attack()
+			attack_cooldown_timer = maxf(heavy_attack_cooldown, 0.0)
+
+
+# The heavy strike cannot call handle_stance_deflection().
+# "heavy" is also distinct from ordinary melee for precision-thrust immunity.
+# Romulus's existing initial roll i-frames still work through take_damage().
+func resolve_heavy_impact() -> void:
+	print("HEAVY IMPACT!")
+	if is_instance_valid(player) and player.has_method("take_damage"):
+		if global_position.distance_to(player.global_position) <= maxf(heavy_attack_radius, 0.0):
+			player.take_damage(heavy_attack_damage, "heavy")
+		else:
+			print("Outside heavy AoE!")
+	is_striking = false
+
+
+# Clear a canceled attack's visuals and flags immediately.
+# False preserves an incoming red damage flash or another combat reaction.
+func cancel_heavy_attack(restore_color: bool = true) -> void:
+	if heavy_phase == HeavyPhase.IDLE:
+		return
+
+	heavy_phase = HeavyPhase.IDLE
+	heavy_phase_timer = 0.0
+	heavy_attack_id = -1
+	is_attacking = false
+	is_striking = false
+	if restore_color and is_instance_valid(visual):
+		visual.color = normal_color
+	queue_redraw()
+
+
+# Draw the actual radial attack footprint, with a brighter one-hit impact flash.
+# Shape is illustrative only; resolution uses the same radius in world space.
+func _draw() -> void:
+	if heavy_phase != HeavyPhase.WARNING and heavy_phase != HeavyPhase.IMPACT:
+		return
+
+	var radius: float = maxf(heavy_attack_radius, 0.0)
+	var impact: bool = heavy_phase == HeavyPhase.IMPACT
+	var fill: Color = Color(1.0, 0.43, 0.03, 0.24 if impact else 0.09)
+	var outline: Color = Color(1.0, 0.57, 0.08, 1.0 if impact else 0.80)
+	draw_circle(Vector2.ZERO, radius, fill, true, -1.0, true)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 96, outline, 4.0 if impact else 2.0, true)
