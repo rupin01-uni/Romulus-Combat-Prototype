@@ -1,5 +1,7 @@
 # Romulus — Stance Interaction & Defensive System Milestone
 
+**24 December follow-up:** Core neutral-only Circle quickstep and dive roll, including initial-only 0.10 s roll i-frames, are now implemented and creator-accepted; H heavy AoE test confirmed locally. Historical proposed X-tap/backflip and movement-enabled preparation rules below are superseded. Jump and qualifying dodge-to-deflection continuity/disorientation recovery remain future work. See [Dodge System Milestone](DODGE_SYSTEM_MILESTONE.md) and [updated plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). This historical report retains its original source checkpoint.
+
 **Session:** 15–16 December 2026 (Sydney time)  
 **Engine:** Godot 4 / GDScript  
 **Status:** Developer playtested and recorded the four demonstrations; source snapshot backed up and verified against repository contents. Dodge and precision counter remained planned at this historical checkpoint. [21 December counter milestone](COUNTER_SYSTEM_MILESTONE.md) supersedes the counter plan and deflection recovery values.  
