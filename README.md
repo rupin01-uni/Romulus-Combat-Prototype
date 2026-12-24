@@ -414,25 +414,41 @@ Romulus now has two four-direction evasions on Circle: tapping creates short-dis
 
 Tap Circle with the stick in each cardinal direction, then without input. Show the short backward-facing hop, landing pose and return to movement. Quickstep does not grant invulnerability.
 
-**UPLOAD VIDEO HERE — Romulus_Quickstep_Four_Directions.mp4**
+
+
+https://github.com/user-attachments/assets/5fd0800e-8bc3-4f44-bdf3-7d2f99ce54aa
+
+
 
 ### Dive Roll — Initial Animation (BEFORE)
 
 Original early recording: show the floating/somersault-like roll before sprite silhouette alignment, longer dive and grounded tumble were refined. Historical comparison, not the final mechanic.
 
-**UPLOAD VIDEO HERE — Romulus_Dive_Roll_Initial_Animation.mp4**
+
+
+https://github.com/user-attachments/assets/b42d67c8-e060-42f2-8958-924802afd3aa
+
+
 
 ### Dive Roll — Final Four-direction Movement (AFTER)
 
 Hold Circle until the readiness shake, remain stationary, then release in each direction. Show the horizontal dive, grounded tumble, kneeling recovery and neutral return. Up/down use the opposite-facing inverted middle pose.
 
-**UPLOAD VIDEO HERE — Romulus_Dive_Roll_Four_Directions.mp4**
+
+
+https://github.com/user-attachments/assets/ae5f5843-55c0-449c-953b-37f9f9926e37
+
+
 
 ### Dive Roll — I-frame Timing vs Heavy AoE
 
 Press H to activate the heavy test. Show the green telegraph and orange impact radius; time Circle release so Romulus remains inside the circle but avoids damage. Contrast with early/late release or preparation taking damage. Include HP/output if possible.
 
-**UPLOAD VIDEO HERE — Romulus_Dive_Roll_IFrame_Heavy_AOE.mp4**
+
+
+https://github.com/user-attachments/assets/e78270ef-7055-4af9-b31a-f9415482bc71
+
+
 
 
 **Evidence status:** The creator accepted the mechanics and verified the heavy attack i-frame test locally; these four upload slots remain pending. Source code and scenes still reflect the 21 December repository checkpoint; the latest actual project files will be synchronized separately.
