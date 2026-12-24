@@ -1,7 +1,20 @@
 # Romulus Combat Prototype — Video Evidence Index
 
-**Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), and Normal & Precision Counter (21 December).  
+**Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), Normal & Precision Counter (21 December), and Quickstep & Dive Roll (24 December).  
 **Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations and both final counter demonstrations. Historical entries below retain their original publication context.
+
+## Quickstep and dive roll — 24 December 2026
+
+[Technical milestone](DODGE_SYSTEM_MILESTONE.md). Creator accepted the mechanics and heavy i-frame test. Initial animation footage reported available; none of the four new clips is confirmed uploaded or independently reviewed. Exact names below are proposed standardized names. 
+
+| Recording filename | Recording description | Status |
+|---|---|---|
+| `Romulus_Quickstep_Four_Directions.mp4` | Tap Circle with the stick in each cardinal direction, then without input. Show the short backward-facing hop, landing pose and return to movement. Quickstep does not grant invulnerability. | Upload pending |
+| `Romulus_Dive_Roll_Initial_Animation.mp4` | Original early recording: show the floating/somersault-like roll before sprite silhouette alignment, longer dive and grounded tumble were refined. Historical comparison, not the final mechanic. | Creator reports initial clip available; upload pending |
+| `Romulus_Dive_Roll_Four_Directions.mp4` | Hold Circle until the readiness shake, remain stationary, then release in each direction. Show the horizontal dive, grounded tumble, kneeling recovery and neutral return. Up/down use the opposite-facing inverted middle pose. | Upload pending |
+| `Romulus_Dive_Roll_IFrame_Heavy_AOE.mp4` | Press H to activate the heavy test. Show the green telegraph and orange impact radius; time Circle release so Romulus remains inside the circle but avoids damage. Contrast with early/late release or preparation taking damage. Include HP/output if possible. | Upload pending |
+
+**Upload location:** [README → Dodge System — Quickstep and Dive Roll](../README.md#dodge-system--quickstep-and-dive-roll-24-december-2026). Find the exact bold `UPLOAD VIDEO HERE — filename` marker, remove that marker, drag the matching MP4 into the README editor on its own empty line, and keep GitHub's generated attachment URL. Commit only after all attachments finish. Keep original clips locally, especially the initial before clip. Update this index with the real attachment URLs/status after publication; no fabricated metadata.
 
 ## Normal and precision counter — 21 December 2026
 
