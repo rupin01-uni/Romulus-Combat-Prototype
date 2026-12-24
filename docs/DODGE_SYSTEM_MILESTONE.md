@@ -75,7 +75,7 @@ B blue counter test, C orange combo and F AI controls remain available. Switchin
 - Creator expressly accepted quickstep feel, final roll animation and all directions, then confirmed that the initial-only i-frame test worked exactly as intended.
 - Godot 4.8 targeted synthetic fixture checks on the delivered player script covered quickstep 55 px and vulnerability, four roll directions, preparation and late-roll vulnerability, early immunity, inversion/rotation, 160 px travel, kneeling/ground alignment and recovery. Synthetic fixtures are not the original art or Combat Room.
 - Heavy-test headless harness: 11/11 checks passed — exclusive test mode; green phase; warning no damage; stance receives damage without deflection; one hit; circle phase clears; early i-frames avoid impact within radius; late roll takes damage; outside radius safe; H cancel and damage-interruption checks. Creator then tested the actual project.
-- Public source checkpoint remains **21 December** until the developer supplies the actual current `player.gd`, `training_dummy.gd`, `Player.tscn`, `Combat_room.tscn` and `project.godot` (input map); this documentation update does not overwrite or claim to synchronize them. Reference values above are from the delivered scripts, not verified final Inspector settings. Original video footage not reviewed/uploaded here.
+- **Source checkpoint verified:** All five developer-uploaded files match the [24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06) byte for byte (`player.gd`, `training_dummy.gd`, `Player.tscn`, `Combat_room.tscn`, `project.godot`); the room was unchanged from the earlier checkpoint. Both actual scripts passed fresh Godot 4.8 headless syntax checks. The project maps dodge to joypad button 1 (Circle). In the saved player scene all four backsteps/preparations are single non-looping frames; right/up/down roll contain three frames, and left contains six with the intended first three left-facing frames used by code (extra three unused). All four counters retain two non-looping frames. No scene or code modifications were made to the uploaded versions. The scene retains dummy speed 110 px/s and recovery 2 s; no heavy overrides. Four video links are present in README; visual contents/durations not independently inspected. Original licensed sprite art remains excluded, so the complete actual Combat Room has not been independently executed.
 
 ## 8. Recording prompts and publication
 
@@ -84,13 +84,13 @@ B blue counter test, C orange combo and F AI controls remain available. Switchin
 - **Dive Roll — Final Four-direction Movement (AFTER) — `Romulus_Dive_Roll_Four_Directions.mp4`**: Hold Circle until the readiness shake, remain stationary, then release in each direction. Show the horizontal dive, grounded tumble, kneeling recovery and neutral return. Up/down use the opposite-facing inverted middle pose.
 - **Dive Roll — I-frame Timing vs Heavy AoE — `Romulus_Dive_Roll_IFrame_Heavy_AOE.mp4`**: Press H to activate the heavy test. Show the green telegraph and orange impact radius; time Circle release so Romulus remains inside the circle but avoids damage. Contrast with early/late release or preparation taking damage. Include HP/output if possible.
  
-See [README video slots](../README.md#dodge-system--quickstep-and-dive-roll-24-december-2026) and [video index](VIDEO_EVIDENCE_INDEX.md). Preserve the before clip separately: do not replace it with a recreation labelled original.
+See [README video demonstrations](../README.md#dodge-system--quickstep-and-dive-roll-24-december-2026) and [video index](VIDEO_EVIDENCE_INDEX.md). Preserve the before clip separately: do not replace it with a recreation labelled original.
 
 ## 9. Next development
 
 1. Implement simple jump and heavy guard-breaking jump attack on X.
 2. Polish transitions: defensive dodge continuity (special next deflect animation), disorientation recovery and selective dodge-out/blocked recoil cancels; keep neutral-only rule until scoped changes have regression tests. Separate prep facing from roll-direction selection.
 3. Implement a basic three-hit string and stance-based combo priming (prototype version); add sound/impact VFX.
-4. Build mixed dummy AI, including normal, blue, orange and green/heavy behaviours; record integrated fight, back up local source/scenes, then begin enemy and level design.
+4. Build mixed dummy AI, including normal, blue, orange and green/heavy behaviours; record integrated fight, back up the next local source/scenes, then begin enemy and level design.
 
 [Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md) · [Problem Solving Log](ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md) · [Updated counter/dodge plan](PRECISION_COUNTER_AND_DODGE_PLAN.md)
