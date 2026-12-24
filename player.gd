@@ -9,6 +9,50 @@ extends CharacterBody2D
 var facing_direction: String = "down"
 var is_attacking: bool = false
 
+# Quickstep tuning. Movement and the visual hop share the same physics timer.
+@export var quickstep_distance: float = 55.0
+@export var quickstep_duration: float = 0.22
+@export var quickstep_hop_height: float = 4.0
+@export var quickstep_recovery_duration: float = 0.08
+var quickstep_recovery_timer: float = 0.0
+var quickstep_obstructed: bool = false
+# Tap Circle for a quickstep; hold Circle for dodge preparation.
+@export var dodge_hold_threshold: float = 0.20
+var dodge_hold_timer: float = 0.0
+var dodge_input_pending: bool = false
+var dodge_requested_direction: Vector2 = Vector2.ZERO
+
+# Committed stationary dodge preparation, with a brief visual readiness signal.
+var is_dodge_preparing: bool = false
+var dodge_prepare_direction: String = "down"
+@export var dodge_prepare_shake_duration: float = 0.08
+@export var dodge_prepare_shake_strength: float = 2.0
+var dodge_prepare_shake_timer: float = 0.0
+
+# Four-direction dive roll. Initial frames grant invulnerability only while travelling.
+@export var dodge_roll_distance: float = 160.0
+@export var dodge_roll_duration: float = 0.24
+@export var dodge_roll_iframe_duration: float = 0.10
+@export var dodge_roll_hop_height: float = 4.0
+@export var dodge_roll_landing_duration: float = 0.25
+# Preserve the approved horizontal dive and grounded landing choreography.
+@export_range(0.1, 0.8, 0.01) var dodge_roll_dive_fraction: float = 0.50
+@export var dodge_roll_tumble_sink: float = 6.0
+@export var dodge_roll_landing_sink: float = 3.0
+var is_dodge_rolling: bool = false
+var dodge_roll_elapsed: float = 0.0
+var dodge_roll_direction: Vector2 = Vector2.ZERO
+# Local foot plane from the actual preparation sprite, unchanged by rotation.
+var dodge_roll_floor_y: float = 0.0
+# Cache opaque silhouette edge points once per sprite frame.
+var dodge_roll_silhouettes: Dictionary = {}
+
+# Quickstep state. The animation suffix describes travel, not facing.
+var is_quickstepping: bool = false
+var quickstep_timer: float = 0.0
+var quickstep_direction: Vector2 = Vector2.ZERO
+var quickstep_start_position: Vector2 = Vector2.ZERO
+
 # Tracks the hold-and-release thrust attack.
 var thrust_hold_timer: float = 0.0
 var thrust_hold_threshold: float = 0.20
@@ -171,8 +215,27 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	# Counter owns this input before normal stance and thrust processing.
 	if is_countering:
+		clear_dodge_input()
 		update_precision_counter(delta)
 		return
+
+	# Continue an already-started neutral quickstep, never cancel a combat action.
+	if is_quickstepping:
+		update_quickstep(delta)
+		return
+
+	# Committed roll/preparation states do not allow normal movement or attacks.
+	if is_dodge_rolling:
+		update_dodge_roll(delta)
+		return
+
+	if is_dodge_preparing:
+		update_dodge_preparation(delta)
+		return
+
+	# A tap must begin AND end in neutral; do not buffer it through attacks.
+	if not can_start_quickstep():
+		clear_dodge_input()
 
 	# Advance the visual recovery independently of the short physical recoil.
 	# Check the animation NAME, not is_playing(): a finished one-frame
@@ -381,6 +444,14 @@ func _physics_process(delta: float) -> void:
 		direction = Vector2.ZERO
 
 
+	# Circle selects either quickstep or dodge preparation from neutral.
+	if process_dodge_input(delta, direction):
+		if is_quickstepping:
+			update_quickstep(delta)
+		elif is_dodge_preparing:
+			update_dodge_preparation(delta)
+		return
+
 	# A press during the combo grace window continues the slash immediately.
 	if Input.is_action_just_pressed("attack_light"):
 		if chain_grace_timer > 0.0 and not combo_broken:
@@ -510,6 +581,10 @@ func _physics_process(delta: float) -> void:
 # Finishes an attack and manages combo continuation.
 func _on_animation_finished() -> void:
 	
+	# Dodge timing is mechanical, independent of the sprite's FPS.
+	if is_quickstepping or is_dodge_preparing or is_dodge_rolling:
+		return
+
 	if is_countering:
 		return
 
@@ -710,6 +785,16 @@ func apply_block_recoil(enemy_position: Vector2) -> void:
 
 # Handles incoming damage and contact-based melee immunity.
 func take_damage(amount: int, damage_type: String = "melee") -> void:
+	# Dive rolls avoid damage only during the initial travel window.
+	# Quicksteps, preparation and kneeling recovery remain vulnerable.
+	if (
+		is_dodge_rolling
+		and dodge_roll_elapsed < maxf(dodge_roll_iframe_duration, 0.0)
+		and dodge_roll_elapsed < maxf(dodge_roll_duration, 0.01)
+	):
+		print("Dive roll — damage avoided!")
+		return
+
 	# Only perfectly timed counters grant full invulnerability.
 	if is_countering and is_perfect_counter:
 		print("Perfect counter — damage avoided!")
@@ -1289,3 +1374,434 @@ func cancel_precision_counter() -> void:
 	is_perfect_counter = false
 	sprite.play("idle_" + facing_direction)
 	print("Counter cancelled: path or target unavailable.")
+
+# Neutral-only dodge gate. No attack, recoil, guard, deflection or counter cancels.
+func can_start_quickstep() -> bool:
+	return (
+		(sprite.animation.begins_with("idle_") or sprite.animation.begins_with("walk_"))
+		and not is_countering
+		and not is_quickstepping
+		and not is_dodge_preparing
+		and not is_dodge_rolling
+		and not is_attacking
+		and not is_thrust_preparing
+		and not thrust_input_pending
+		and not is_thrust_releasing
+		and not is_skewering
+		and not is_extracting
+		and not is_disoriented
+		and not hitstop_active
+		and recovery_timer <= 0.0
+		and chain_grace_timer <= 0.0
+		and thrust_stagger_timer <= 0.0
+		and deflection_pose_timer <= 0.0
+		and block_recoil_velocity.length() <= 0.1
+		and not Input.is_action_pressed("attack_light")
+		and not Input.is_action_just_released("attack_light")
+	)
+
+
+# Discard pending taps when neutral is lost.
+func clear_dodge_input() -> void:
+	dodge_input_pending = false
+	dodge_hold_timer = 0.0
+	dodge_requested_direction = Vector2.ZERO
+
+
+# Circle tap/hold arbitration, with no precision-release requirement.
+func process_dodge_input(delta: float, direction: Vector2) -> bool:
+	if not can_start_quickstep():
+		clear_dodge_input()
+		return false
+
+	if Input.is_action_just_pressed("dodge"):
+		dodge_input_pending = true
+		dodge_hold_timer = 0.0
+		dodge_requested_direction = Vector2.ZERO
+
+	if not dodge_input_pending:
+		return false
+
+	if direction.length() > 0.2:
+		dodge_requested_direction = direction
+
+	if Input.is_action_pressed("dodge"):
+		dodge_hold_timer += delta
+		if dodge_hold_timer >= dodge_hold_threshold:
+			clear_dodge_input()
+			return start_dodge_preparation()
+
+	if Input.is_action_just_released("dodge"):
+		var requested_direction: Vector2 = dodge_requested_direction
+		clear_dodge_input()
+		return start_quickstep(requested_direction)
+
+	return false
+
+
+# Faces opposite to the requested direction of travel.
+func start_quickstep(direction: Vector2) -> bool:
+	if not can_start_quickstep():
+		return false
+
+	# A neutral Circle tap moves directly backwards relative to current facing.
+	if direction.length() <= 0.2:
+		match facing_direction:
+			"up":
+				direction = Vector2.DOWN
+			"down":
+				direction = Vector2.UP
+			"left":
+				direction = Vector2.RIGHT
+			"right":
+				direction = Vector2.LEFT
+			_:
+				direction = Vector2.UP
+
+	var travel: Vector2
+	var new_facing: String
+	var animation_name: String
+
+	# Four cardinal directions only; no diagonal sprite or movement.
+	if absf(direction.x) > absf(direction.y):
+		if direction.x > 0.0:
+			travel = Vector2.RIGHT
+			new_facing = "left"
+			animation_name = "backstep_right"
+		else:
+			travel = Vector2.LEFT
+			new_facing = "right"
+			animation_name = "backstep_left"
+	else:
+		if direction.y > 0.0:
+			travel = Vector2.DOWN
+			new_facing = "up"
+			animation_name = "backstep_down"
+		else:
+			travel = Vector2.UP
+			new_facing = "down"
+			animation_name = "backstep_up"
+
+	# Warn about a missing sprite rather than silently entering a broken state.
+	if not sprite.sprite_frames.has_animation(animation_name):
+		push_warning("Missing quickstep animation: " + animation_name)
+		return false
+
+	if sprite.sprite_frames.get_frame_count(animation_name) <= 0:
+		push_warning("Empty quickstep animation: " + animation_name)
+		return false
+
+	quickstep_direction = travel
+	facing_direction = new_facing
+	quickstep_start_position = global_position
+	quickstep_timer = maxf(quickstep_duration, 0.01)
+	quickstep_recovery_timer = 0.0
+	quickstep_obstructed = false
+	is_quickstepping = true
+	velocity = Vector2.ZERO
+	sprite.position = Vector2.ZERO
+
+	# The single selected running frame is held during the physical hop.
+	sprite.play(animation_name)
+	sprite.set_frame_and_progress(0, 0.0)
+	sprite.pause()
+
+	print("Quickstep started: ", quickstep_direction, " from ", quickstep_start_position)
+	return true
+
+
+# Move the body with collisions; lift only the sprite to create a small hop.
+func update_quickstep(delta: float) -> void:
+	# Retain the accepted brief landing pose before restoring controls.
+	if quickstep_timer <= 0.0:
+		quickstep_recovery_timer -= delta
+		if quickstep_recovery_timer <= 0.0:
+			finish_quickstep(quickstep_obstructed)
+		return
+
+	var duration: float = maxf(quickstep_duration, 0.01)
+	var step_time: float = minf(delta, quickstep_timer)
+	var step_speed: float = maxf(quickstep_distance, 0.0) / duration
+
+	var collision = move_and_collide(
+		quickstep_direction * step_speed * step_time
+	)
+
+	quickstep_timer = maxf(quickstep_timer - step_time, 0.0)
+	var progress: float = clampf(1.0 - quickstep_timer / duration, 0.0, 1.0)
+	sprite.position.y = -sin(progress * PI) * quickstep_hop_height
+
+	# A physical obstruction ends the dodge; never phase through an enemy.
+	if collision != null or quickstep_timer <= 0.00001:
+		quickstep_timer = 0.0
+		quickstep_recovery_timer = maxf(quickstep_recovery_duration, 0.0)
+		quickstep_obstructed = collision != null
+		velocity = Vector2.ZERO
+		sprite.position = Vector2.ZERO
+
+
+# Landing keeps the facing of the backstep pose until normal movement resumes.
+func finish_quickstep(obstructed: bool) -> void:
+	is_quickstepping = false
+	quickstep_timer = 0.0
+	velocity = Vector2.ZERO
+	sprite.position = Vector2.ZERO
+	sprite.play("idle_" + facing_direction)
+	print("Quickstep distance: ", global_position.distance_to(quickstep_start_position))
+	if obstructed:
+		print("Quickstep obstructed!")
+
+# Start a stationary, vulnerable dodge preparation stance.
+func start_dodge_preparation() -> bool:
+	dodge_prepare_direction = facing_direction
+	var animation_name: String = "dodge_prepare_" + dodge_prepare_direction
+	if not has_dodge_frames(animation_name, 1):
+		return false
+
+	is_dodge_preparing = true
+	dodge_prepare_shake_timer = maxf(dodge_prepare_shake_duration, 0.0)
+	velocity = Vector2.ZERO
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
+	sprite.play(animation_name)
+	sprite.set_frame_and_progress(0, 0.0)
+	sprite.pause()
+
+	print("Dodge ready!")
+	return true
+
+
+# Keep the current accepted preparation behavior: facing can change, body cannot.
+# Separating preparation pose from release direction is deferred until refinement.
+func update_dodge_preparation(delta: float) -> void:
+	velocity = Vector2.ZERO
+	var direction: Vector2 = Input.get_vector(
+		"ui_left", "ui_right", "ui_up", "ui_down"
+	)
+
+	if direction.length() > 0.2:
+		var requested_facing: String
+		if absf(direction.x) > absf(direction.y):
+			requested_facing = "right" if direction.x > 0.0 else "left"
+		else:
+			requested_facing = "down" if direction.y > 0.0 else "up"
+
+		var animation_name: String = "dodge_prepare_" + requested_facing
+		if animation_name != sprite.animation and has_dodge_frames(animation_name, 1):
+			dodge_prepare_direction = requested_facing
+			facing_direction = requested_facing
+			sprite.play(animation_name)
+			sprite.set_frame_and_progress(0, 0.0)
+			sprite.pause()
+
+	# Readiness shake affects only the visual sprite and triggers once per hold.
+	if dodge_prepare_shake_timer > 0.0:
+		dodge_prepare_shake_timer = maxf(dodge_prepare_shake_timer - delta, 0.0)
+		sprite.position = Vector2(randf_range(-dodge_prepare_shake_strength, dodge_prepare_shake_strength), 0.0)
+	else:
+		sprite.position = Vector2.ZERO
+
+	# Release begins a roll in the currently selected preparation direction.
+	if not Input.is_action_pressed("dodge"):
+		if start_dodge_roll():
+			return
+
+		is_dodge_preparing = false
+		dodge_prepare_shake_timer = 0.0
+		sprite.position = Vector2.ZERO
+		sprite.rotation = 0.0
+		sprite.play("idle_" + facing_direction)
+
+
+# Prevent a missing or incomplete animation from trapping the player in a state.
+func has_dodge_frames(animation_name: String, count: int) -> bool:
+	if not sprite.sprite_frames.has_animation(animation_name):
+		push_warning("Missing dodge animation: " + animation_name)
+		return false
+	if sprite.sprite_frames.get_frame_count(animation_name) < count:
+		push_warning("Incomplete dodge animation: " + animation_name)
+		return false
+	return true
+
+
+# Use the real opaque pixels, not the transparent 64x64 frame border,
+# to find the lowest visible point of a rotated pose.
+func get_dodge_silhouette(animation_name: String, frame_index: int) -> PackedVector2Array:
+	var key: String = animation_name + ":" + str(frame_index)
+	if dodge_roll_silhouettes.has(key):
+		return dodge_roll_silhouettes[key]
+
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(animation_name, frame_index)
+	var points := PackedVector2Array()
+	if texture == null:
+		points.append(Vector2.ZERO)
+		return points
+
+	var image: Image = texture.get_image()
+	var size: Vector2 = texture.get_size()
+	var origin: Vector2 = -size * 0.5 if sprite.centered else Vector2.ZERO
+	origin += sprite.offset
+
+	# The left and right edges of each occupied row determine the exact
+	# support height at every rotation. Cache them to avoid repeated image reads.
+	if image != null and not image.is_empty():
+		var bounds: Rect2i = image.get_used_rect()
+		for y in range(bounds.position.y, bounds.end.y):
+			var left: int = -1
+			var right: int = -1
+			for x in range(bounds.position.x, bounds.end.x):
+				if image.get_pixel(x, y).a > 0.10:
+					if left < 0:
+						left = x
+					right = x
+			if left >= 0:
+				points.append(origin + Vector2(left, y))
+				points.append(origin + Vector2(left, y + 1))
+				points.append(origin + Vector2(right + 1, y))
+				points.append(origin + Vector2(right + 1, y + 1))
+
+	# Fallback for unloaded/opaque placeholder textures.
+	if points.is_empty():
+		points.append(origin)
+		points.append(origin + Vector2(size.x, 0.0))
+		points.append(origin + Vector2(0.0, size.y))
+		points.append(origin + size)
+
+	dodge_roll_silhouettes[key] = points
+	return points
+
+
+# Lowest visible pixel edge in player-local Y after rotation and scale.
+func dodge_pose_bottom(animation_name: String, frame_index: int, angle: float) -> float:
+	var points: PackedVector2Array = get_dodge_silhouette(animation_name, frame_index)
+	var lowest: float = -INF
+	for point in points:
+		var scaled_point: Vector2 = point * sprite.scale
+		lowest = maxf(lowest, scaled_point.rotated(angle).y)
+
+	return lowest if is_finite(lowest) else 0.0
+
+
+# Set pose/frame and align the lowest pixel to the original foot plane.
+# A positive lift is permitted in the first dive phase only.
+func set_dodge_roll_pose(frame_index: int, angle: float, lift: float) -> void:
+	sprite.set_frame_and_progress(frame_index, 0.0)
+	sprite.rotation = angle
+	var bottom: float = dodge_pose_bottom(str(sprite.animation), frame_index, angle)
+	sprite.position = Vector2(0.0, dodge_roll_floor_y - bottom - maxf(lift, 0.0))
+
+
+# Starting angle: horizontal for left/right; upright for the vertical dive.
+func dodge_roll_initial_angle() -> float:
+	if dodge_roll_direction == Vector2.RIGHT:
+		return PI * 0.5
+	if dodge_roll_direction == Vector2.LEFT:
+		return -PI * 0.5
+	return 0.0
+
+
+# Begin a roll in the selected preparation direction.
+func start_dodge_roll() -> bool:
+	if not is_dodge_preparing:
+		return false
+
+	var travel: Vector2
+	match dodge_prepare_direction:
+		"up":
+			travel = Vector2.UP
+		"down":
+			travel = Vector2.DOWN
+		"left":
+			travel = Vector2.LEFT
+		"right":
+			travel = Vector2.RIGHT
+		_:
+			return false
+
+	var animation_name: String = "dodge_roll_" + dodge_prepare_direction
+	if not has_dodge_frames(animation_name, 3):
+		return false
+
+	# Measure the preparation pose's original foot plane before it changes.
+	dodge_roll_floor_y = sprite.position.y + dodge_pose_bottom(
+		str(sprite.animation), sprite.frame, 0.0
+	)
+
+	# Cache all three silhouette outlines once before the roll.
+	for frame_index in range(3):
+		get_dodge_silhouette(animation_name, frame_index)
+
+	is_dodge_preparing = false
+	dodge_prepare_shake_timer = 0.0
+	is_dodge_rolling = true
+	dodge_roll_elapsed = 0.0
+	dodge_roll_direction = travel
+	facing_direction = dodge_prepare_direction
+	velocity = Vector2.ZERO
+	sprite.position = Vector2.ZERO
+	sprite.play(animation_name)
+	sprite.pause()
+
+	# Frame 0 is already oriented for the initial dive on release.
+	set_dodge_roll_pose(0, dodge_roll_initial_angle(), 0.0)
+	print("Dive roll started: ", facing_direction)
+	return true
+
+
+# Three visual phases: launch, grounded tumble, kneeling recovery.
+# Side rolls mirror the approved rightward choreography. Up/down use the
+# opposite-facing middle frame upside down, without a sideways somersault.
+func update_dodge_roll(delta: float) -> void:
+	var duration: float = maxf(dodge_roll_duration, 0.01)
+
+	# Frame 2: hold the kneeling pose, vulnerable and stationary, then neutral.
+	if dodge_roll_elapsed >= duration:
+		dodge_roll_elapsed += delta
+		if dodge_roll_elapsed >= duration + maxf(dodge_roll_landing_duration, 0.0):
+			finish_dodge_roll()
+		return
+
+	# Each cardinal direction covers the same distance unless blocked.
+	var step_time: float = minf(delta, duration - dodge_roll_elapsed)
+	var roll_speed: float = maxf(dodge_roll_distance, 0.0) / duration
+	var collision = move_and_collide(dodge_roll_direction * roll_speed * step_time)
+	dodge_roll_elapsed += step_time
+	var progress: float = clampf(dodge_roll_elapsed / duration, 0.0, 1.0)
+	var dive_fraction: float = clampf(dodge_roll_dive_fraction, 0.1, 0.8)
+
+	if progress < dive_fraction:
+		# Frame 0: longer directional dive with a tiny rise and fall.
+		var dive_progress: float = progress / dive_fraction
+		var lift: float = sin(dive_progress * PI) * maxf(dodge_roll_hop_height, 0.0)
+		set_dodge_roll_pose(0, dodge_roll_initial_angle(), lift)
+	else:
+		# Frame 1: touch the floor and tumble. Preserve the custom sink.
+		var tumble_progress: float = (progress - dive_fraction) / (1.0 - dive_fraction)
+		var angle: float
+		if dodge_roll_direction == Vector2.RIGHT:
+			angle = lerpf(PI * 0.5, TAU, tumble_progress)
+		elif dodge_roll_direction == Vector2.LEFT:
+			angle = lerpf(-PI * 0.5, -TAU, tumble_progress)
+		else:
+			# Vertical rolls use an opposite-facing sprite, rotated upside down.
+			angle = PI
+		set_dodge_roll_pose(1, angle, 0.0)
+		sprite.position.y += dodge_roll_tumble_sink
+
+	# Frame 2: plant the approved kneeling pose and end travel/initial i-frames.
+	if progress >= 0.9999 or collision != null:
+		dodge_roll_elapsed = duration
+		velocity = Vector2.ZERO
+		set_dodge_roll_pose(2, 0.0, 0.0)
+		sprite.position.y += dodge_roll_landing_sink
+
+
+# Restore neutral controls only after the landing recovery ends.
+func finish_dodge_roll() -> void:
+	is_dodge_rolling = false
+	dodge_roll_elapsed = 0.0
+	velocity = Vector2.ZERO
+	sprite.rotation = 0.0
+	sprite.position = Vector2.ZERO
+	sprite.play("idle_" + facing_direction)
+	print("Dive roll complete!")
