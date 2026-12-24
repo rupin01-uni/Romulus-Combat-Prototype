@@ -402,7 +402,40 @@ https://github.com/user-attachments/assets/c109f605-2247-41b1-bfcf-bb8510c27fc7
 
 [Technical milestone and test results](docs/COUNTER_SYSTEM_MILESTONE.md) · [Updated counter/dodge plan](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
 
-Next: quickstep/backflips, committed dive-roll preparation, initial roll i-frames, jump/guard-breaking jumping attack and combined dummy AI. These are planned, not yet implemented.
+The 24 December session completed quickstep, committed dive-roll preparation, and initial-only roll i-frames. See the next milestone below.
+
+## Dodge System — Quickstep and Dive Roll (24 December 2026)
+
+**[Technical milestone — Quickstep & Dive Roll](docs/DODGE_SYSTEM_MILESTONE.md)** · [Problem solving](docs/ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md)
+
+Romulus now has two four-direction evasions on Circle: tapping creates short-distance space without i-frames; holding enters a stationary vulnerable ready pose, and release commits to a longer roll with initial-only invulnerability. The roll uses existing sprite poses, a silhouette-aware grounded tumble and kneeling recovery. Both start from neutral. X is reserved for jump and heavy jump attack.
+
+### Quickstep — Four-direction positioning
+
+Tap Circle with the stick in each cardinal direction, then without input. Show the short backward-facing hop, landing pose and return to movement. Quickstep does not grant invulnerability.
+
+**UPLOAD VIDEO HERE — Romulus_Quickstep_Four_Directions.mp4**
+
+### Dive Roll — Initial Animation (BEFORE)
+
+Original early recording: show the floating/somersault-like roll before sprite silhouette alignment, longer dive and grounded tumble were refined. Historical comparison, not the final mechanic.
+
+**UPLOAD VIDEO HERE — Romulus_Dive_Roll_Initial_Animation.mp4**
+
+### Dive Roll — Final Four-direction Movement (AFTER)
+
+Hold Circle until the readiness shake, remain stationary, then release in each direction. Show the horizontal dive, grounded tumble, kneeling recovery and neutral return. Up/down use the opposite-facing inverted middle pose.
+
+**UPLOAD VIDEO HERE — Romulus_Dive_Roll_Four_Directions.mp4**
+
+### Dive Roll — I-frame Timing vs Heavy AoE
+
+Press H to activate the heavy test. Show the green telegraph and orange impact radius; time Circle release so Romulus remains inside the circle but avoids damage. Contrast with early/late release or preparation taking damage. Include HP/output if possible.
+
+**UPLOAD VIDEO HERE — Romulus_Dive_Roll_IFrame_Heavy_AOE.mp4**
+
+
+**Evidence status:** The creator accepted the mechanics and verified the heavy attack i-frame test locally; these four upload slots remain pending. Source code and scenes still reflect the 21 December repository checkpoint; the latest actual project files will be synchronized separately.
 
 ## What is implemented?
 
@@ -413,8 +446,10 @@ Next: quickstep/backflips, committed dive-roll preparation, initial roll i-frame
 - **Enemy reactions:** normal knockback, attack interruption, recovery and jailing (temporary movement/attack lock).
 - **Guarding:** blocked attacks deal no damage; Romulus recoils. A defended overhead can hold guard through the reverse; a blocked reverse produces stronger defender knockback.
 - **Guard pressure:** enemy gains a guard opportunity after three *complete* two-hit chains; player inputs remain unrestricted.
-- **Training controls:** F toggles dummy AI; C toggles orange three-hit tests; B toggles blue single-strike counter tests.
+- **Training controls:** F toggles dummy AI; C toggles orange three-hit tests; B toggles blue single-strike counter tests; H toggles green heavy AoE tests (24 December local implementation).
 - **Normal and precision counters:** one-target slide, two-stage damage, normal brief stun; perfect extra damage, target vibration, hitstop and stagger. Designer-approved session implementation; actual local player/dummy scripts and both scenes backed up on 21 December 2026. Both final demonstrations are embedded above.
+
+- **Quickstep and dive roll (24 December local milestone):** neutral-only four-direction movement, vulnerable tap quickstep and hold preparation, release roll with 0.10 s initial i-frames, vulnerable kneeling recovery. Heavy AoE test confirmed locally.
 
 **Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 
@@ -424,6 +459,7 @@ This project records the *reasoning*, not just the result. A particularly useful
 
 For a technical review, start here:
 
+- **[Quickstep & Dive Roll milestone — 24 December](docs/DODGE_SYSTEM_MILESTONE.md)**
 - **[Normal & Precision Counter milestone — 21 December](docs/COUNTER_SYSTEM_MILESTONE.md)**
 - **[Precision Counter & Dodge Plan — updated roadmap](docs/PRECISION_COUNTER_AND_DODGE_PLAN.md)**
 - **[Problem Solving & Development Decisions — cumulative engineering and design log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md)**
