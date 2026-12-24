@@ -1,5 +1,7 @@
 # Romulus — Normal & Precision Counter Technical Milestone
 
+**24 December follow-up:** Core neutral-only Circle quickstep and dive roll, including initial-only 0.10 s roll i-frames, are now implemented and creator-accepted; H heavy AoE test confirmed locally. Historical proposed X-tap/backflip and movement-enabled preparation rules below are superseded. Jump and qualifying dodge-to-deflection continuity/disorientation recovery remain future work. See [Dodge System Milestone](DODGE_SYSTEM_MILESTONE.md) and [updated plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). This historical report retains its original source checkpoint.
+
 **Session:** 21 December 2026 (Australia/Sydney)  
 **Engine:** Godot 4 / GDScript  
 **Status:** Designer accepted the implemented two-grade counter during iterative local playtesting; reconstructed replacement scripts passed Godot 4.8 parser checks and targeted headless simulations. Final local scripts and scenes are backed up on 21 December; both demonstration links are published in the README.  
