@@ -1,10 +1,22 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Normal & Precision Counter — 21 December 2026 (Sydney time); designer accepted locally; targeted reconstructed-script runtime checks passed. Actual local scripts/scenes synchronized; both counter demonstrations published in README. Latest verified source checkpoint: 21 December 2026.
+**Latest milestone:** Quickstep & Dive Roll — 24 December 2026 (Sydney time), creator accepted four directional evasions and H-heavy initial i-frame test. Targeted headless checks passed; actual local source checkpoint remains 21 December until current project files are uploaded.
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
 **Cumulative problem-solving reference:** [Problem Solving & Development Decisions](ROMULUS_PROBLEM_SOLVING_LOG.md). Append new documented problems and lessons at each milestone; preserve rejected experiments and evidence boundaries.
+
+## Current authoritative dodge milestone — 24 December 2026
+
+[Technical milestone](DODGE_SYSTEM_MILESTONE.md) · [Problem log](ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence](VIDEO_EVIDENCE_INDEX.md)
+
+- Circle tap from neutral: four-cardinal quickstep, 55 px/0.22 s, 4 px visual hop, 0.08 s recovery. Face opposite travel (no stick means backward relative to facing); do not grant i-frames or allow combat-state cancels.
+- Circle hold after 0.20 s: stationary and vulnerable readiness stance; 0.08 s ±2 px shake once; current facing may change with stick, but body stays still. Release commits to roll; no precision-release threshold. Fixed preparation facing with direction selected only on release is deferred.
+- Roll: 160 px/0.24 s in selected cardinal direction, only first 0.10 s protected, 0.25 s vulnerable kneeling recovery. Frame 0 longer dive (50% travel, 4 px lift); frame 1 tumble with opaque silhouette alignment and 6 px sink (mirrored side rotation, upside-down opposite-facing middle pose vertically); frame 2 upright kneel with 3 px sink. Restore sprite transforms and neutral after recovery. Keep physical movement and visual offsets separate.
+- Shared state gate: no attack, thrust, recoil, disorientation or counter cancels. Missing/incomplete art must not trap the player. No unconditional invulnerability during hold, quickstep, late roll or landing.
+- H heavy test: exclusive mode, green .60 s, orange warning .20 s, instant 25 HP damage in 320 px radius, .18 s visual linger, 1 s cooldown. Heavy damage bypasses stance deflect/precision thrust melee protection but respects initial roll and existing perfect-counter invulnerability. B/C/F preserved.
+- Local outcomes accepted by creator, targeted synthetic Godot 4.8 checks passed; exact actual local source/Inspector and video publication pending. Last synchronized actual four source/scene files are from 21 December. See milestone for validation boundaries.
+- Future: preserve the earlier defensive continuity rules for qualifying cancels only; no ordinary dodge advances endurance. Specialized next deflection animation and disorientation-recovery dodge remain refinement. X jump and heavy guard breaker next; then polish, basic three-hit + stance combo priming, sound/VFX, mixed AI, enemy/levels.
 
 ## Current authoritative counter milestone — 21 December 2026
 
@@ -146,11 +158,13 @@ For up/down: wide across swing and shallow forward. For left/right: rotate a nar
 
 ## Portfolio media checklist
 
+24 December: four dodge upload slots are prepared in the README; see [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md). Initial roll before footage reported available; other recordings and upload URLs pending.
+
 Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported recordings include guard, pursuit and directional knockback demonstrations. Verify filenames and curate links before publication. `Romulus_TrainingDummy_Complete.mp4` was suggested but **not yet confirmed recorded**.
 
 ## Next development phase
 
-**Current next phase:** Precision counter — flash step; then quickstep and roll/dive. Stance interactions and precision carry/diagonal deflection are implemented. Multi-enemy spacing deferred until enemy design; power accumulation/glint/sound and strafing animations remain deferred moveset polish. Following phases include backward dodge and cancel from blocked recoil. Keep the established guard-pressure and collision invariants. The larger project roadmap includes three secondary weapons, three enemy archetypes, three bosses and three prototype levels.
+**Current next phase:** X jump and heavy guard-breaking jump attack; then selective combat/dodge continuity polish, basic three-hit string and stance-based combo priming, sound/impact VFX, and mixed dummy AI. Record integrated encounter and back up actual project files before expanding enemy archetypes and levels. Core dodge and counters are locally implemented; chained backflips are not.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
 
