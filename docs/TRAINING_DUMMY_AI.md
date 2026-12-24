@@ -1,11 +1,11 @@
 # Romulus — Training Dummy AI and Behaviour
 
 **Status:** Prototype AI, locally playtested. Updated 24 December 2026 (Sydney time).  
-**Source basis:** Developer-supplied training_dummy.gd and player.gd, Training Dummy milestone, and subsequent locally confirmed normal-thrust changes. Latest local source synchronization completed on 21 December 2026.
+**Source basis:** Developer-supplied training_dummy.gd and player.gd, Training Dummy milestone, and subsequent locally confirmed normal-thrust changes. Latest local source synchronization completed on 24 December 2026 ([24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06)).
 
 ## H heavy AoE test — 24 December 2026
 
-The creator confirmed this dedicated roll i-frame test in local playtesting. Latest actual source synchronization remains 21 December; see [Dodge System Milestone](DODGE_SYSTEM_MILESTONE.md).
+The creator confirmed this dedicated roll i-frame test in local playtesting. Actual H-key implementation is included in the verified 24 December backup; see [Dodge System Milestone](DODGE_SYSTEM_MILESTONE.md).
 
 - H toggles exclusive heavy test mode, enables AI, exits B/C modes and suppresses ordinary guard. F can disable AI and cancel pending heavy phase. B/C switch out of H.
 - Approach ordinary attack range (65 px), stand still, flash green for 0.60 s, show orange warning circle for 0.20 s; resolve one 25 HP impact inside a 320 px radius. Orange impact linger 0.18 s is visual only; cooldown 1 s. Same radius drives draw and range check at normal scene scale. The player can still escape the outer edge if already near it.
