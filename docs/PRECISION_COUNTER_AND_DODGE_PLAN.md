@@ -1,8 +1,8 @@
 # Romulus — Precision Counter and Dodge Implementation Plan
 
-**Updated:** 21 December 2026 (Australia/Sydney)  
+**Updated:** 24 December 2026 (Australia/Sydney)  
 **Counter status:** Implemented and designer-accepted in today's session; targeted simulator tests passed. Final developer-supplied scripts/scenes backed up unchanged; both demonstration links published in README.  
-**Dodge/jump status:** Accepted design direction for the next session (22 December); NOT implemented.  
+**Dodge/jump status:** Core neutral-only quickstep, stationary preparation, dive roll and initial i-frames implemented and creator-accepted on 24 December; jump and selective continuity/cancels remain planned. [Dodge technical milestone](DODGE_SYSTEM_MILESTONE.md).
 **Authoritative counter reference:** [Normal & Precision Counter Milestone](COUNTER_SYSTEM_MILESTONE.md).
 
 ## 1. Counter design — current (supersedes 16 December plan)
@@ -14,22 +14,22 @@
 - Counter consumes Square release, resets deflection endurance and restores collisions. Outside the valid pose, do not accidentally trigger a thrust. Preserve ordinary stance/thrust/skewer rules.
 - Reaction policy belongs to enemy; bosses/larger enemies need not freeze, shake or stagger identically. Multi-enemy/edge-case regression remains open.
 
-## 2. Next session: distinct dodge and spacing moves
+## 2. Core dodge and spacing moves — implemented 24 December
 
 | Move | Input / eligibility | Commitment and protection |
 |---|---|---|
-| Quick step | Tap X; backward step away from facing/nearby enemy | Rapid space creation, no i-frames, minimal recovery |
-| Backflip | Tap Circle following quick step, up to two successive backflips | Retreat/spacing, no i-frames; reset conditions and exact link window TBD |
-| Dive preparation | Hold Circle outside qualifying tap/backflip arbitration | Enter visible dodge stance; can move; vulnerable; cannot attack, block or deflect |
-| Dive roll | Release Circle from dive stance | Only normal exit from stance; committed dive, i-frames only during initial portion of the roll, immediate neutral at end |
+| Quickstep | Tap Circle from neutral, stick specifies travel; no input retreats | 55 px / 0.22 s, 4 px visual hop, 0.08 s recovery, opposite facing, no i-frames |
+| Dodge preparation | Hold Circle past 0.20 s from neutral | Stationary, vulnerable, one brief shake, no attack/block/deflect; current facing selectable |
+| Dive roll | Release Circle once prepared | 160 px / 0.24 s, only initial 0.10 s i-frames, 0.25 s vulnerable kneeling recovery |
+| Jump / jump attack | X | Reserved; not implemented |
 
-Designer proposed the quick step/backflip sequence as a mobility tool, not a defensive invulnerability button, and held Circle as the separate evasive roll. The Circle tap versus hold threshold, priority after quick step, directional inputs, maximum duration/repeat behavior, animation frames, distance, speed, collision and initial i-frame length need local testing. Do not silently invent values or cancel the dive stance with another attack. Damage/forced interruptions, wall handling and multi-enemy interactions must be explicit.
+X-based quickstep and up-to-two backflips were earlier proposals, superseded by shared Circle neutral-only dodge. No further hold duration or release precision requirement once ready. Fixed prep facing with release-direction selection remains future. H heavy AoE test implemented and confirmed locally; 320 px radius, green .60 s, orange .20 s, instant 25 damage. See [milestone](DODGE_SYSTEM_MILESTONE.md) for values and evidence boundaries. 
 
 ### Defensive continuity — preserve the prior agreed rules
 
 | Sequence | Intended next defensive reaction |
 |---|---|
-| Neutral → ordinary quickstep/backflip/roll → stance | Deflection 1 |
+| Neutral → ordinary quickstep/roll → stance | Deflection 1 |
 | Deflection 1 → timely direct re-entry | Deflection 2 |
 | Deflection 1 → qualifying defensive cancel dodge → timely fresh stance | Deflection 2 |
 | Deflection 2 → timely re-entry or qualifying defensive dodge cancel → stance | Third deflection/disorientation |
@@ -41,17 +41,17 @@ A dodge preserves the sequence only when initiated as an eligible continuation/c
 
 ## 3. Jump and final moveset polish
 
-After the dodge subsystem, add a simple jump and heavy jump attack designed to break enemy guards. Decide input, arc, collision/hitbox, landing, damage, guard-break rules and interaction with airborne/grounded enemies during implementation. Do not mark them implemented early. Test slash → thrust/stance, skewer → reverse escape and later dodge, precision release → eligible dodge, counter → neutral follow-up. Full-game stance combo priming is outside prototype scope.
+After the dodge subsystem, add a simple jump and heavy jump attack designed to break enemy guards. Decide input, arc, collision/hitbox, landing, damage, guard-break rules and interaction with airborne/grounded enemies during implementation. Do not mark them implemented early. Test slash → thrust/stance, skewer → reverse escape and later dodge, precision release → eligible dodge, counter → neutral follow-up. After jump and core combat polish, implement a basic three-hit string with independently useful attacks and a small prototype version of stance-based combo priming; full-game expanded priming remains separate. Add sound and impact VFX.
 
 ## 4. Mixed training AI and portfolio closeout
 
-Keep F static/AI toggle and B/C diagnostic states. Add a distinct mixed mode that combines normal strikes, orange three-hit combos, blue-windup attacks, and reactive guarding; do not simply toggle conflicting booleans simultaneously. Decide selection logic, cooldowns, telegraphs, attacks/guard arbitration and no unfair attack through counter hitstop. Run full moveset regression, record the accepted complete moveset and encounter (dummy as first integrated combat opponent, not a finished Level 1 boss), preserve the originals, upload actual current scripts/scenes and clips to GitHub, and update the milestone/evidence indexes.
+Keep F static/AI toggle, B/C diagnostic states and new H heavy AoE test. Add a distinct mixed mode that combines normal strikes, orange three-hit combos, blue-windup attacks, green-heavy AoE and reactive guarding; do not simply toggle conflicting booleans simultaneously. Decide selection logic, cooldowns, telegraphs, attacks/guard arbitration and no unfair attack through counter hitstop. Run full moveset regression, record the accepted complete moveset and encounter (dummy as first integrated combat opponent, not a finished Level 1 boss), preserve the originals, upload actual current scripts/scenes and clips to GitHub, and update the milestone/evidence indexes.
 
 ## 5. Acceptance checklist
 
 - Normal and perfect counters remain distinct; early/late/re-entry/movement and zero HP regression; no accidental skewer/thrust release. Check all four directions, blocked destination, player damage during a normal counter, other enemies paused only for perfect, scene/target removal.
-- Quickstep/backflips no immunity; two backflip limit; ordinary dodge does not continue endurance.
-- Dive stance vulnerable, movement only; release commits dive, early i-frames only, neutral immediately after completion.
+- Core quickstep no immunity; 55 px travel and brief recovery; ordinary dodge does not continue endurance. Chained backflips superseded, not implemented.
+- Dive stance vulnerable and stationary; release commits, early i-frames only, kneeling recovery vulnerable then neutral. Creator accepted core and H test; full regression remains pending.
 - Eligible dodge following Deflect 1/2 continues correct sequence; disorientation recovery dodge resets endurance; damaging recovery still works.
 - Jump attack breaks guard as designed and preserves ordinary damage/guard rules.
 - All slash, reverse, thrust, skewer, precision thrust, counters and contact reactions continue to work.
@@ -61,7 +61,7 @@ Once the primary moveset and integrated encounter are accepted, start enemy arch
 
 ## Historical design archive — 16 December 2026 (superseded)
 
-The original document below is retained for design history. Its flash-step/AoE counter and undecided dodge rules are not authoritative after 21 December. Do not implement rejected counter proposals.
+The original document below is retained for design history. Its flash-step/AoE counter and undecided dodge rules are superseded by the 21 December counter and 24 December dodge milestones. Do not implement rejected counter proposals.
 
 ### Original 16 December plan
 
