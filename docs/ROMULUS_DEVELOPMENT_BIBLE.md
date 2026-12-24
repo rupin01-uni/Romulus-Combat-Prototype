@@ -1,6 +1,6 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Quickstep & Dive Roll — 24 December 2026 (Sydney time), creator accepted four directional evasions and H-heavy initial i-frame test. Targeted headless checks passed; actual local source checkpoint remains 21 December until current project files are uploaded.
+**Latest milestone:** Quickstep & Dive Roll — 24 December 2026 (Sydney time), creator accepted four directional evasions and H-heavy initial i-frame test. Targeted headless checks passed; all five actual local source/config/scene files synchronized unchanged on 24 December. [24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06).
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
@@ -15,7 +15,7 @@
 - Roll: 160 px/0.24 s in selected cardinal direction, only first 0.10 s protected, 0.25 s vulnerable kneeling recovery. Frame 0 longer dive (50% travel, 4 px lift); frame 1 tumble with opaque silhouette alignment and 6 px sink (mirrored side rotation, upside-down opposite-facing middle pose vertically); frame 2 upright kneel with 3 px sink. Restore sprite transforms and neutral after recovery. Keep physical movement and visual offsets separate.
 - Shared state gate: no attack, thrust, recoil, disorientation or counter cancels. Missing/incomplete art must not trap the player. No unconditional invulnerability during hold, quickstep, late roll or landing.
 - H heavy test: exclusive mode, green .60 s, orange warning .20 s, instant 25 HP damage in 320 px radius, .18 s visual linger, 1 s cooldown. Heavy damage bypasses stance deflect/precision thrust melee protection but respects initial roll and existing perfect-counter invulnerability. B/C/F preserved.
-- Local outcomes accepted by creator, targeted synthetic Godot 4.8 checks passed; exact actual local source/Inspector and video publication pending. Last synchronized actual four source/scene files are from 21 December. See milestone for validation boundaries.
+- Local outcomes accepted by creator; all five actual files synchronized unchanged, both scripts pass Godot 4.8 syntax checks, four dodge video links verified in README. See the [dodge milestone](DODGE_SYSTEM_MILESTONE.md) for exact scene details and evidence boundaries.
 - Future: preserve the earlier defensive continuity rules for qualifying cancels only; no ordinary dodge advances endurance. Specialized next deflection animation and disorientation-recovery dodge remain refinement. X jump and heavy guard breaker next; then polish, basic three-hit + stance combo priming, sound/VFX, mixed AI, enemy/levels.
 
 ## Current authoritative counter milestone — 21 December 2026
@@ -158,7 +158,7 @@ For up/down: wide across swing and shallow forward. For left/right: rotate a nar
 
 ## Portfolio media checklist
 
-24 December: four dodge upload slots are prepared in the README; see [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md). Initial roll before footage reported available; other recordings and upload URLs pending.
+24 December: all four dodge demonstration links are published in README; see [Video Evidence Index](VIDEO_EVIDENCE_INDEX.md). Actual video contents and durations remain unreviewed.
 
 Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported recordings include guard, pursuit and directional knockback demonstrations. Verify filenames and curate links before publication. `Romulus_TrainingDummy_Complete.mp4` was suggested but **not yet confirmed recorded**.
 
