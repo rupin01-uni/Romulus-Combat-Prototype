@@ -442,6 +442,8 @@ https://github.com/user-attachments/assets/ae5f5843-55c0-449c-953b-37f9f9926e37
 
 ### Dive Roll — I-frame Timing vs Heavy AoE
 
+**Heavy attack (H):** A dedicated repeating training-dummy attack, not an ordinary deflectable strike. Green windup (0.60 s) → orange 320 px AoE warning (0.20 s) → single 25 HP impact. Holding sword stance cannot deflect it; the first 0.10 s of a dive roll avoids damage even within the circle. Preparation, quickstep and late roll/landing remain vulnerable. 
+
 Press H to activate the heavy test. Show the green telegraph and orange impact radius; time Circle release so Romulus remains inside the circle but avoids damage. Contrast with early/late release or preparation taking damage. Include HP/output if possible.
 
 
@@ -451,7 +453,7 @@ https://github.com/user-attachments/assets/e78270ef-7055-4af9-b31a-f9415482bc71
 
 
 
-**Evidence status:** The creator accepted the mechanics and verified the heavy attack i-frame test locally; these four upload slots remain pending. Source code and scenes still reflect the 21 December repository checkpoint; the latest actual project files will be synchronized separately.
+**Evidence and source checkpoint:** The creator accepted the dodge mechanics and heavy attack i-frame test locally. All four new demonstration links are embedded above. All five actual project files are synchronized unchanged at the [24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06); both uploaded scripts passed fresh Godot 4.8 syntax checks, and Circle input plus directional animation frames were verified in the saved configuration. Full-scene independent testing and independent video playback review were not performed; licensed art remains excluded.
 
 ## What is implemented?
 
@@ -462,10 +464,10 @@ https://github.com/user-attachments/assets/e78270ef-7055-4af9-b31a-f9415482bc71
 - **Enemy reactions:** normal knockback, attack interruption, recovery and jailing (temporary movement/attack lock).
 - **Guarding:** blocked attacks deal no damage; Romulus recoils. A defended overhead can hold guard through the reverse; a blocked reverse produces stronger defender knockback.
 - **Guard pressure:** enemy gains a guard opportunity after three *complete* two-hit chains; player inputs remain unrestricted.
-- **Training controls:** F toggles dummy AI; C toggles orange three-hit tests; B toggles blue single-strike counter tests; H toggles green heavy AoE tests (24 December local implementation).
+- **Training controls:** F toggles dummy AI; C toggles orange three-hit tests; B toggles blue single-strike counter tests; H toggles the green heavy AoE test: 0.60 s green telegraph, 0.20 s orange warning, 320 px radius and a single 25 HP unblockable impact; initial dive-roll i-frames protect against it.
 - **Normal and precision counters:** one-target slide, two-stage damage, normal brief stun; perfect extra damage, target vibration, hitstop and stagger. Designer-approved session implementation; actual local player/dummy scripts and both scenes backed up on 21 December 2026. Both final demonstrations are embedded above.
 
-- **Quickstep and dive roll (24 December local milestone):** neutral-only four-direction movement, vulnerable tap quickstep and hold preparation, release roll with 0.10 s initial i-frames, vulnerable kneeling recovery. Heavy AoE test confirmed locally.
+- **Quickstep and dive roll (24 December milestone):** neutral-only four-direction movement, vulnerable tap quickstep and hold preparation, release roll with 0.10 s initial i-frames, vulnerable kneeling recovery. Heavy AoE test confirmed locally.
 
 **Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 
