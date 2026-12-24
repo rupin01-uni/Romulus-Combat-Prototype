@@ -1,8 +1,9 @@
 # Romulus — Precision Counter and Dodge Implementation Plan
 
 **Updated:** 24 December 2026 (Australia/Sydney)  
-**Counter status:** Implemented and designer-accepted in today's session; targeted simulator tests passed. Final developer-supplied scripts/scenes backed up unchanged; both demonstration links published in README.  
+**Counter status:** Implemented and designer-accepted on 21 December; targeted simulator tests passed. Final developer-supplied scripts/scenes backed up unchanged; both demonstration links published in README.  
 **Dodge/jump status:** Core neutral-only quickstep, stationary preparation, dive roll and initial i-frames implemented and creator-accepted on 24 December; jump and selective continuity/cancels remain planned. [Dodge technical milestone](DODGE_SYSTEM_MILESTONE.md).
+**Source:** [24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06); all five actual uploaded files synchronized unchanged and four dodge demonstration links published in README.
 **Authoritative counter reference:** [Normal & Precision Counter Milestone](COUNTER_SYSTEM_MILESTONE.md).
 
 ## 1. Counter design — current (supersedes 16 December plan)
