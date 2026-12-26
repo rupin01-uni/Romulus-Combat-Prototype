@@ -1,10 +1,50 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Quickstep & Dive Roll — 24 December 2026 (Sydney time), creator accepted four directional evasions and H-heavy initial i-frame test. Targeted headless checks passed; all five actual local source/config/scene files synchronized unchanged on 24 December. [24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06).
+**Latest milestone:** Normal Jump & Heavy Jump Attack — 26–27 December 2026 (Sydney time); creator accepted core moveset V1.0. Actual final jump sources/evidence pending backup; latest verified actual-source checkpoint remains [24 December](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06).
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
 **Cumulative problem-solving reference:** [Problem Solving & Development Decisions](ROMULUS_PROBLEM_SOLVING_LOG.md). Append new documented problems and lessons at each milestone; preserve rejected experiments and evidence boundaries.
+
+## Normal Jump — 26–27 December 2026 (Sydney time)
+
+**Status:** Creator accepted the four-direction normal jump and the completed core moveset locally. X (Cross) is the jump action; Circle remains the quickstep / dive-roll action.
+
+- From neutral, X starts a jump in the selected cardinal stick direction (or in place with no directional input). Use four separate non-looping five-frame animations: `jump_up`, `jump_down`, `jump_left`, `jump_right`; retain the directional facing on landing.
+- Normal jumping does not perform a sword attack. The player may press Square at any airborne point to commit to the heavy jump attack; no separate jump timing grade is required.
+- Track a mechanical relative height (`current_height`) independently of planar body position and sprite offset. The delivered baseline uses a sinusoidal height arc (28 px maximum), 85 px horizontal travel over 0.42 s, and collision-aware planar displacement. Restore ground height, visual offset and neutral on landing; no jump i-frames or blanket collision disabling.
+- **Traversal boundary:** Relative height is a foundation for future height-aware level geometry. Higher platforms, chasm crossing/falling and height-aware hurtboxes are not implemented or verified. Ordinary physical collisions remain active; do not represent this as full platforming physics.
+
+## Jump Attack — Heavy sword slam — 26–27 December 2026
+
+**Status:** Designer accepted the core move after local iteration. The actual final scripts/scenes, Inspector values and videos still need backup/verification. Timings below are the delivered defaults or subsequently instructed adjustments, not independently measured final gameplay.
+
+### Input, animation and commitment
+
+- Press Square while jumping; stop horizontal travel, reach maximum jump height, hold raised sword briefly, then accelerate downward in a fast but readable slam. No teleport or added immunity.
+- Reuse the existing full-thrust sword poses in four non-looping, three-frame animations (`jump_attack_up/down/left/right`): frame 0 raised sword, frame 1 descending sword, frame 2 planted sword. The delivered defaults ramp to apex over 0.07 s, anticipate for 0.05 s and slam over 0.030 s, subject to creator tuning.
+- Frame 1: direct sword contact query starts immediately and continues through the descending pose. Track direct targets per attack, not per frame. Frame 2: land and resolve ground impact exactly once, then lock movement/attacks while holding the planted-sword pose. A brief vertical sprite-only damped shake sells the impact.
+- Reference landing recovery 0.50 s; baseline shake strength 5 px, duration 0.15 s, frequency 14 Hz. Recovery is vulnerable; do not let idle animation or normal movement overwrite it early. Restore neutral when recovery ends.
+
+### Hitboxes and enemy outcomes
+
+Impact is always **ahead of Romulus**, centered 36 px forward in the delivered baseline. Direct rectangle 38 × 20 px (swap axes for up/down); full ground disk radius 48 px (increased from 32); reduced disk radius 20 px after any direct contact. These are tunable defaults. Evaluate direct sword contacts first; if any connect, disable splash damage and exclude all already-hit targets from the frame-2 query.
+
+| Situation | Damage (reference HP) | Displacement and enemy state |
+|---|---:|---|
+| Frame 1 sword hits unguarded enemy | 35 | Knockback and knockdown together; enemy cannot attack or guard but can receive further damage during 1.25 s recovery. Placeholder visual squashes rectangle, not collision shape. |
+| Frame 1 sword hits guarding enemy | 0 | Break guard, knock back with same 220 px/s initial push speed as unguarded direct hit, stun for 1.0 s; enemy cannot attack/re-guard, can receive follow-up damage. |
+| Frame 2 ground impact; no sword hit; unguarded enemy inside full disk | 8 | Push away (180 px/s initial reference); no direct-hit knockdown or guard-break stun. |
+| Frame 2 ground impact; no sword hit; guarding enemy inside full disk | 0 | Light push (90 px/s), keep guard; ordinary guard timer may expire naturally. |
+| Frame 2 reduced disk after sword contact; other nearby enemies | 0 | Push only (180 px/s unguarded, 90 px/s guarded), preserve any existing guard; no duplicate damage to direct targets. |
+| Miss / outside active shape | 0 | No forced reaction. |
+
+- The direct reaction interrupts pending enemy attacks and blocks AI attack/guard decisions until its dedicated recovery completes; damage reception remains available. Unguarded knockdown and guarded stun share displacement, not damage or visual reaction. With 0.50 s landing recovery, intended follow-up windows are approximately 0.75 s and 0.50 s respectively, before accounting for distance/animation. Recheck final local timer values and attack-boundary behaviour.
+- Avoid global damage/stun or granting splash targets the direct-hit recovery. Keep frame-1 contact and frame-2 impact independent. The dummy rectangle is temporary visual feedback; future enemies can own distinct reactions and stagger resistance.
+
+**Core moveset V1.0 accepted:** slashes, normal/precision thrust, skewer, stance/deflect, normal/perfect counter, quickstep, dive roll, normal jump and heavy jump attack. Next, **moveset refinement and free-form combat transitions are a single milestone**: selective transitions and meaningful recovery/commitment; no universal cancel or unintended i-frames. Then basic three-hit string (individually useful moves), stance-based combo priming, sound/impact VFX, mixed dummy AI, enemies and levels. [Problem-solving log](ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence](VIDEO_EVIDENCE_INDEX.md).
+
+**Evidence boundary:** Both reconstructed replacement scripts passed Godot 4.8 syntax checks and a headless synthetic fixture verified normal jump travel/height, landing lock, direct damage, full/reduced AoE and guard break before the later manual hitbox timing, pushback and recovery refinements. Creator subsequently accepted the moveset in local testing. Final actual sources and Inspector settings have not been received or revalidated; latest verified actual-source checkpoint remains [24 December](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06). No independent video playback yet.
 
 ## Current authoritative dodge milestone — 24 December 2026
 
@@ -16,7 +56,7 @@
 - Shared state gate: no attack, thrust, recoil, disorientation or counter cancels. Missing/incomplete art must not trap the player. No unconditional invulnerability during hold, quickstep, late roll or landing.
 - H heavy test: exclusive mode, green .60 s, orange warning .20 s, instant 25 HP damage in 320 px radius, .18 s visual linger, 1 s cooldown. Heavy damage bypasses stance deflect/precision thrust melee protection but respects initial roll and existing perfect-counter invulnerability. B/C/F preserved.
 - Local outcomes accepted by creator; all five actual files synchronized unchanged, both scripts pass Godot 4.8 syntax checks, four dodge video links verified in README. See the [dodge milestone](DODGE_SYSTEM_MILESTONE.md) for exact scene details and evidence boundaries.
-- Future: preserve the earlier defensive continuity rules for qualifying cancels only; no ordinary dodge advances endurance. Specialized next deflection animation and disorientation-recovery dodge remain refinement. X jump and heavy guard breaker next; then polish, basic three-hit + stance combo priming, sound/VFX, mixed AI, enemy/levels.
+- Future: preserve the earlier defensive continuity rules for qualifying cancels only; no ordinary dodge advances endurance. Specialized next deflection animation and disorientation-recovery dodge remain refinement. X jump and heavy guard breaker accepted 26–27 December; combined moveset refinement/free-form transitions next, then basic three-hit + stance combo priming, sound/VFX, mixed AI, enemy/levels.
 
 ## Current authoritative counter milestone — 21 December 2026
 
@@ -164,7 +204,7 @@ Confirmed recorded: `Romulus_SwordCollision_After.mp4`; other locally reported r
 
 ## Next development phase
 
-**Current next phase:** X jump and heavy guard-breaking jump attack; then selective combat/dodge continuity polish, basic three-hit string and stance-based combo priming, sound/impact VFX, and mixed dummy AI. Record integrated encounter and back up actual project files before expanding enemy archetypes and levels. Core dodge and counters are locally implemented; chained backflips are not.
+**Current next phase:** Combined moveset refinement and selective free-form combat transitions (including dodge continuity), then a basic three-hit string with independently useful moves, stance-based combo priming, sound/impact VFX, and mixed dummy AI. Record the integrated encounter and back up actual project files before expanding enemy archetypes and levels. Core moveset including normal jump and heavy jump attack is locally accepted; chained backflips are not.
 
 For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTONE.md` alongside this Bible.
 
@@ -207,7 +247,7 @@ For detailed design history and acceptance context, read `TRAINING_DUMMY_MILESTO
 
 ## Precision thrust enemy interaction — 14–15 December 2026
 
-See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted collision solution and tuning. Use 14 × 14 central square and 50% transverse overlap; central carry, fixed 45° diagonal deflection, preserve guard at contact, cancel attacking enemies, neutral stagger after knockback. Contact-triggered melee-only immunity; no immunity before contact. Current lunge 600 px/s × 0.25 s; temporary diagnostic release 0.30–2.00 s was superseded by the restored 0.80–0.95 s release window in the backed-up source. Current shared precision stagger 0.40 s. Multi-enemy spacing and collision forgiveness deferred. Prototype freeform transitions come after primary moveset completion; full-game stance combo priming remains outside prototype scope.
+See [Precision Thrust Milestone](PRECISION_THRUST_MILESTONE.md) for the accepted collision solution and tuning. Use 14 × 14 central square and 50% transverse overlap; central carry, fixed 45° diagonal deflection, preserve guard at contact, cancel attacking enemies, neutral stagger after knockback. Contact-triggered melee-only immunity; no immunity before contact. Current lunge 600 px/s × 0.25 s; temporary diagnostic release 0.30–2.00 s was superseded by the restored 0.80–0.95 s release window in the backed-up source. Current shared precision stagger 0.40 s. Multi-enemy spacing and collision forgiveness deferred. Prototype free-form transitions come after primary moveset completion; the 24–27 December roadmap includes a basic prototype stance combo priming implementation after refinement and the three-hit string.
 
 
 ## Documentation boundary — agreed 15 December 2026
