@@ -1,19 +1,20 @@
 # Romulus Combat Prototype — Video Evidence Index
 
 **Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), Normal & Precision Counter (21 December), Quickstep & Dive Roll (24 December), and Normal Jump & Heavy Jump Attack (26–27 December).  
-**Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations both final counter demonstrations and four dodge demonstrations. Three jump clips are pending upload. Historical entries below retain their original publication context.
+**Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations both final counter demonstrations and four dodge demonstrations. Four jump clips have been received and compressed; README upload pending. Historical entries below retain their original publication context.
 
 ## Normal jump and heavy jump attack — 26–27 December 2026
 
-Core moveset accepted by the creator. Three new demonstration clips are requested and **pending upload**. No attachment URLs, durations or independently verified video contents yet.
+Core moveset accepted by the creator. Four original recordings received and compressed for the README, with full original resolution and 30 fps retained. Durations and publication-copy sizes measured from file metadata; successful decoding checked. Visual gameplay contents not independently reviewed; attachment links pending.
 
-| Recording filename | Simple recording prompt | Status |
-|---|---|---|
-| Romulus_Jump_Four_Directions.mp4 | Press X and jump up, down, left, right. Show clean landings without using Square. | Pending |
-| Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded.mp4 | Jump then Square, miss the enemy with the sword but land close enough for ground AoE. Show an unguarded enemy taking minor damage/pushback, then a guarding enemy pushed slightly with no damage or forced guard break. | Pending |
-| Romulus_Jump_Attack_Direct_Hit_Guarded_and_Unguarded.mp4 | Jump then Square so the sword connects. Show unguarded heavy damage/knockback/knockdown, then guarded knockback/guard break/stun, followed by a punishing attack if in range. | Pending |
+| Original recording | Compressed publication filename | Duration | Compressed size | Evidence intended | Status |
+|---|---|---:|---:|---|---|
+| Romulus_Jump_Four_Directions.mp4 | Romulus_Jump_Four_Directions_Compressed.mp4 | 7.47 s | 225 KiB | Four-direction normal jump and neutral landing | Received, compressed; upload pending |
+| Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded.mp4 | Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded_Compressed.mp4 | 23.30 s | 974 KiB | Ground-only AoE: damage/push if unguarded; small push and retained guard if guarding | Received, compressed; upload pending |
+| Romulus_Jump_Attack_Direct_Hit_Knockdown.mp4 | Romulus_Jump_Attack_Direct_Hit_Knockdown_Compressed.mp4 | 12.70 s | 437 KiB | Direct sword hit on unguarded enemy: damage, push and knockdown | Received, compressed; upload pending |
+| Romulus_Jump_Attack_Direct_Hit_Guard_Break.mp4 | Romulus_Jump_Attack_Direct_Hit_Guard_Break_Compressed.mp4 | 13.80 s | 608 KiB | Direct sword hit on guarding enemy: break, push and stun | Received, compressed; upload pending |
 
-**Upload location:** [README → Normal Jump](../README.md#normal-jump--26-27-december-2026) and [README → Jump Attack](../README.md#jump-attack--heavy-sword-slam-26-27-december-2026). Match the three bold upload markers to the files. Use fresh health for comparisons; show yellow guard before contact and console/HP if possible. Keep originals locally. After upload, verify links and update this index.
+**Upload location:** [README → Normal Jump](../README.md#normal-jump--26-27-december-2026) and [README → Jump Attack](../README.md#jump-attack--heavy-sword-slam-26-27-december-2026). Match the four bold upload markers to the compressed clips. Keep originals locally. After upload, verify attachment links and update this index.
 
 ## Quickstep and dive roll — 24 December 2026
 
