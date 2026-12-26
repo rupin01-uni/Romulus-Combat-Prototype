@@ -455,6 +455,36 @@ https://github.com/user-attachments/assets/e78270ef-7055-4af9-b31a-f9415482bc71
 
 **Evidence and source checkpoint:** The creator accepted the dodge mechanics and heavy attack i-frame test locally. All four new demonstration links are embedded above. All five actual project files are synchronized unchanged at the [24 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06); both uploaded scripts passed fresh Godot 4.8 syntax checks, and Circle input plus directional animation frames were verified in the saved configuration. Full-scene independent testing and independent video playback review were not performed; licensed art remains excluded.
 
+## Normal Jump — 26–27 December 2026
+
+Press X from neutral to jump in one of four cardinal directions or in place. Five directional frames and a relative-height arc separate the visual rise and fall from collision-aware ground travel. Landing restores neutral; no jump invulnerability. Future platform-height and chasm traversal are not yet implemented.
+
+### Four-direction jump
+
+Demonstrate upward, downward, leftward and rightward jumps without initiating an attack.
+
+**UPLOAD VIDEO 1 HERE — Romulus_Jump_Four_Directions.mp4**
+
+## Jump Attack — Heavy Sword Slam (26–27 December 2026)
+
+Press Square during any normal jump to reach maximum height, stop briefly with sword raised, slam down rapidly and hold the planted-sword pose with a short vertical landing vibration. Direct sword contact occurs on the descending frame; ground AoE activates only on landing. The recovery is deliberately vulnerable.
+
+### Ground impact — guarded and unguarded enemies
+
+Miss the sword contact but land the forward ground AoE near an enemy. Unguarded enemies take minor damage and pushback. Guarding enemies take no damage and receive only a small push; their guard is not broken by ground impact.
+
+**UPLOAD VIDEO 2 HERE — Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded.mp4**
+
+### Direct sword hit — guarded and unguarded enemies
+
+Connect with the sword as it descends. Unguarded enemies take heavy damage, knockback and knockdown. Guarding enemies take equal displacement, lose guard and are briefly stunned without initial HP damage. Both direct reactions leave an opening for follow-up damage. The landing AoE is smaller and pushes nearby enemies without damage or a second hit on the direct target.
+
+**UPLOAD VIDEO 3 HERE — Romulus_Jump_Attack_Direct_Hit_Guarded_and_Unguarded.mp4**
+
+**Development status:** Creator accepted the core Romulus moveset V1.0. Latest final local jump files and these three recordings are pending backup/publication; the earlier dodge source checkpoint remains verified. Next milestone combines moveset refinement and free-form combat transitions, followed by a basic three-hit string and stance combo priming.
+
+[Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md) · [Problem-solving log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md)
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
@@ -468,6 +498,8 @@ https://github.com/user-attachments/assets/e78270ef-7055-4af9-b31a-f9415482bc71
 - **Normal and precision counters:** one-target slide, two-stage damage, normal brief stun; perfect extra damage, target vibration, hitstop and stagger. Designer-approved session implementation; actual local player/dummy scripts and both scenes backed up on 21 December 2026. Both final demonstrations are embedded above.
 
 - **Quickstep and dive roll (24 December milestone):** neutral-only four-direction movement, vulnerable tap quickstep and hold preparation, release roll with 0.10 s initial i-frames, vulnerable kneeling recovery. Heavy AoE test confirmed locally.
+
+- **Normal jump and heavy jump attack (26–27 December):** four-direction relative-height jump; airborne Square initiates a committed downward slam; distinct sword and ground-impact hitboxes, guard break, knockdown, reduced splash on direct hit and vulnerable landing recovery. Creator-accepted locally, final source synchronization and footage pending.
 
 **Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 
