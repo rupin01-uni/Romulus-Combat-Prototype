@@ -507,7 +507,7 @@ https://github.com/user-attachments/assets/c84c1cfd-11a7-4d91-bb3d-dda1bca37156
 
 
 
-**Development status:** Creator accepted the core Romulus moveset V1.0. Four recordings have been received and compressed; README attachments and final local jump source backup are pending; the earlier dodge source checkpoint remains verified. Next milestone combines moveset refinement and free-form combat transitions, followed by a basic three-hit string and stance combo priming.
+**Development status:** Creator accepted the core Romulus moveset V1.0. All four compressed recordings are embedded above; the five actual creator-tested project files are synchronized unchanged and verified at the [Core Moveset V1.0 checkpoint — 27 December](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b). Both actual scripts passed syntax and targeted fixture checks; actual artwork/full-scene regression and video playback have not been independently tested. Next milestone combines moveset refinement and free-form combat transitions, followed by a basic three-hit string and stance combo priming.
 
 [Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md) · [Problem-solving log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md)
 
@@ -525,7 +525,7 @@ https://github.com/user-attachments/assets/c84c1cfd-11a7-4d91-bb3d-dda1bca37156
 
 - **Quickstep and dive roll (24 December milestone):** neutral-only four-direction movement, vulnerable tap quickstep and hold preparation, release roll with 0.10 s initial i-frames, vulnerable kneeling recovery. Heavy AoE test confirmed locally.
 
-- **Normal jump and heavy jump attack (26–27 December):** four-direction relative-height jump; airborne Square initiates a committed downward slam; distinct sword and ground-impact hitboxes, guard break, knockdown, reduced splash on direct hit and vulnerable landing recovery. Creator-accepted locally, final source synchronization and footage pending.
+- **Normal jump and heavy jump attack (26–27 December):** four-direction relative-height jump; airborne Square initiates a committed downward slam; distinct sword and ground-impact hitboxes, guard break, knockdown, reduced splash on direct hit and vulnerable landing recovery. Creator-accepted locally; actual source checkpoint verified and four attachment URLs published.
 
 **Prototype collision profiles:** up/down 80 × 45, left/right 25 × 100 rotated 90°. 
 
