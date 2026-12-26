@@ -9,6 +9,42 @@ extends CharacterBody2D
 var facing_direction: String = "down"
 var is_attacking: bool = false
 
+# Normal jump: collision-aware ground travel and simulated vertical height.
+@export var jump_distance: float = 85.0
+@export var jump_height: float = 28.0
+@export var jump_duration: float = 0.42
+var is_jumping: bool = false
+var jump_elapsed: float = 0.0
+var current_height: float = 0.0
+var jump_direction: Vector2 = Vector2.ZERO
+
+# Heavy jump attack: fast ascent, anticipation, snap descent and commitment.
+@export var jump_attack_rise_duration: float = 0.07
+@export var jump_attack_anticipation_duration: float = 0.05
+@export var jump_attack_slam_duration: float = 0.030
+@export var jump_attack_landing_duration: float = 0.50
+@export var jump_attack_shake_strength: float = 5.0
+@export var jump_attack_shake_duration: float = 0.15
+@export var jump_attack_shake_frequency: float = 14.0
+enum JumpAttackPhase { RISE, ANTICIPATION, SLAM, LANDING }
+var is_jump_attacking: bool = false
+var jump_attack_phase: JumpAttackPhase = JumpAttackPhase.RISE
+var jump_attack_elapsed: float = 0.0
+var jump_attack_start_height: float = 0.0
+# Tracks enemies struck during the downward sword animation.
+# Prevents repeated damage and excludes them from the ground AoE.
+var jump_attack_direct_targets: Array[Node2D] = []
+
+# Forward impact: direct contact concentrates damage; otherwise splash damages.
+@export var jump_attack_direct_damage: int = 35
+@export var jump_attack_aoe_damage: int = 8
+@export var jump_attack_impact_offset: float = 36.0
+@export var jump_attack_direct_length: float = 38.0
+@export var jump_attack_direct_width: float = 20.0
+@export var jump_attack_aoe_radius: float = 48.0
+@export var jump_attack_reduced_aoe_radius: float = 20.0
+
+
 # Quickstep tuning. Movement and the visual hop share the same physics timer.
 @export var quickstep_distance: float = 55.0
 @export var quickstep_duration: float = 0.22
@@ -213,6 +249,18 @@ func _ready() -> void:
 
 # Controls movement, attacks, combos and recovery.
 func _physics_process(delta: float) -> void:
+	# Jump and slam own animation and input until landing.
+	if is_jump_attacking:
+		update_jump_attack(delta)
+		return
+
+	if is_jumping:
+		if Input.is_action_just_pressed("attack_light"):
+			if start_jump_attack():
+				return
+		update_jump(delta)
+		return
+
 	# Counter owns this input before normal stance and thrust processing.
 	if is_countering:
 		clear_dodge_input()
@@ -444,6 +492,11 @@ func _physics_process(delta: float) -> void:
 		direction = Vector2.ZERO
 
 
+	# X starts a normal jump from neutral only.
+	if Input.is_action_just_pressed("jump"):
+		if start_jump(direction):
+			return
+
 	# Circle selects either quickstep or dodge preparation from neutral.
 	if process_dodge_input(delta, direction):
 		if is_quickstepping:
@@ -581,7 +634,9 @@ func _physics_process(delta: float) -> void:
 # Finishes an attack and manages combo continuation.
 func _on_animation_finished() -> void:
 	
-	# Dodge timing is mechanical, independent of the sprite's FPS.
+	# Jump and dodge timing is mechanical, independent of the sprite's FPS.
+	if is_jumping or is_jump_attacking:
+		return
 	if is_quickstepping or is_dodge_preparing or is_dodge_rolling:
 		return
 
@@ -1381,6 +1436,8 @@ func can_start_quickstep() -> bool:
 		(sprite.animation.begins_with("idle_") or sprite.animation.begins_with("walk_"))
 		and not is_countering
 		and not is_quickstepping
+		and not is_jumping
+		and not is_jump_attacking
 		and not is_dodge_preparing
 		and not is_dodge_rolling
 		and not is_attacking
@@ -1805,3 +1862,261 @@ func finish_dodge_roll() -> void:
 	sprite.position = Vector2.ZERO
 	sprite.play("idle_" + facing_direction)
 	print("Dive roll complete!")
+
+
+# Initiates a cardinal jump from neutral; no movement input means jump in place.
+func start_jump(direction: Vector2) -> bool:
+	if not can_start_quickstep():
+		return false
+
+	var travel: Vector2 = Vector2.ZERO
+	var jump_facing: String = facing_direction
+	if direction.length() > 0.2:
+		if absf(direction.x) > absf(direction.y):
+			travel = Vector2.RIGHT if direction.x > 0.0 else Vector2.LEFT
+			jump_facing = "right" if direction.x > 0.0 else "left"
+		else:
+			travel = Vector2.DOWN if direction.y > 0.0 else Vector2.UP
+			jump_facing = "down" if direction.y > 0.0 else "up"
+	var animation_name: String = "jump_" + jump_facing
+	if not has_dodge_frames(animation_name, 5):
+		return false
+
+	clear_dodge_input()
+	# Ordinary jumping is not a defensive deflection continuation.
+	stance_deflection_count = 0
+	deflection_reentry_timer = 0.0
+	deflection_square_released = false
+	facing_direction = jump_facing
+	jump_direction = travel
+	is_jumping = true
+	jump_elapsed = 0.0
+	current_height = 0.0
+	velocity = Vector2.ZERO
+	sprite.position = Vector2.ZERO
+	sprite.play(animation_name)
+	sprite.set_frame_and_progress(0, 0.0)
+	sprite.pause()
+	print("Jump started!")
+	return true
+
+
+# The existing visual arc becomes a mechanical relative height. Ground collision
+# stays active; height-aware level geometry and aerial hurtboxes are future work.
+func update_jump(delta: float) -> void:
+	var duration: float = maxf(jump_duration, 0.01)
+	var step_time: float = minf(delta, duration - jump_elapsed)
+	jump_elapsed += step_time
+	var progress: float = clampf(jump_elapsed / duration, 0.0, 1.0)
+	current_height = maxf(sin(progress * PI) * jump_height, 0.0)
+	sprite.position.y = -current_height
+	var collision = move_and_collide(
+		jump_direction * (jump_distance / duration) * step_time
+	)
+	if collision != null:
+		jump_direction = Vector2.ZERO
+	sprite.set_frame_and_progress(mini(int(progress * 5.0), 4), 0.0)
+	if progress >= 1.0:
+		finish_jump()
+
+
+# Grounded neutral controls return after the jump.
+func finish_jump() -> void:
+	is_jumping = false
+	jump_elapsed = 0.0
+	jump_direction = Vector2.ZERO
+	current_height = 0.0
+	velocity = Vector2.ZERO
+	sprite.position = Vector2.ZERO
+	sprite.play("idle_" + facing_direction)
+	print("Jump complete!")
+
+
+# Square at any point in the jump locks travel and commits to the attack.
+func start_jump_attack() -> bool:
+	if not is_jumping:
+		return false
+	var animation_name: String = "jump_attack_" + facing_direction
+	if not has_dodge_frames(animation_name, 3):
+		return false
+
+	is_jumping = false
+	is_jump_attacking = true
+
+	# Clear previous sword contacts before starting a new jump attack.
+	jump_attack_direct_targets.clear()
+	jump_attack_start_height = current_height
+	jump_attack_elapsed = 0.0
+	jump_attack_phase = JumpAttackPhase.RISE
+	jump_direction = Vector2.ZERO
+	velocity = Vector2.ZERO
+	print("Jump attack initiated!")
+	return true
+
+
+# Three poses, four mechanical phases. Impact is resolved exactly once.
+func update_jump_attack(delta: float) -> void:
+	velocity = Vector2.ZERO
+	jump_attack_elapsed += delta
+	match jump_attack_phase:
+		JumpAttackPhase.RISE:
+			var progress: float = clampf(
+				jump_attack_elapsed / maxf(jump_attack_rise_duration, 0.01), 0.0, 1.0
+			)
+			current_height = lerpf(jump_attack_start_height, jump_height, progress)
+			sprite.position.y = -current_height
+			if progress >= 1.0:
+				jump_attack_phase = JumpAttackPhase.ANTICIPATION
+				jump_attack_elapsed = 0.0
+				sprite.play("jump_attack_" + facing_direction)
+				sprite.set_frame_and_progress(0, 0.0)
+				sprite.pause()
+
+		JumpAttackPhase.ANTICIPATION:
+			# Frame 0: momentary suspended raised-sword pose.
+			current_height = jump_height
+			sprite.position.y = -current_height
+			if jump_attack_elapsed >= jump_attack_anticipation_duration:
+				jump_attack_phase = JumpAttackPhase.SLAM
+				jump_attack_elapsed = 0.0
+				sprite.set_frame_and_progress(1, 0.0)
+				# Check sword contact immediately when the downward attack begins.
+				resolve_jump_attack_sword_hit()
+
+		JumpAttackPhase.SLAM:
+			# Keep checking sword contact throughout the descending frame.
+			# Previously struck enemies are excluded automatically.
+			resolve_jump_attack_sword_hit()
+			# Frame 1: accelerate rapidly down; physical ground position is locked.
+			var progress: float = clampf(
+				jump_attack_elapsed / maxf(jump_attack_slam_duration, 0.01), 0.0, 1.0
+			)
+			current_height = lerpf(jump_height, 0.0, progress * progress)
+			sprite.position.y = -current_height
+			if progress >= 1.0:
+				# Frame 2: grounded impact; change phase BEFORE resolving damage.
+				current_height = 0.0
+				sprite.position = Vector2.ZERO
+				sprite.set_frame_and_progress(2, 0.0)
+				jump_attack_phase = JumpAttackPhase.LANDING
+				jump_attack_elapsed = 0.0
+				resolve_jump_attack_impact()
+				print("HEAVY SLAM!")
+
+		JumpAttackPhase.LANDING:
+			# Visual-only vibration fades; the body remains grounded and vulnerable.
+			current_height = 0.0
+			var shake_progress: float = clampf(
+				jump_attack_elapsed / maxf(jump_attack_shake_duration, 0.01), 0.0, 1.0
+			)
+			sprite.position.y = sin(
+				jump_attack_elapsed * TAU * jump_attack_shake_frequency
+			) * jump_attack_shake_strength * (1.0 - shake_progress)
+			if jump_attack_elapsed >= jump_attack_landing_duration:
+				finish_jump_attack()
+
+
+# Reset the slam's lock and all jump visuals after the planted-sword recovery.
+func finish_jump_attack() -> void:
+	is_jump_attacking = false
+	jump_attack_phase = JumpAttackPhase.RISE
+	jump_attack_elapsed = 0.0
+	current_height = 0.0
+	finish_jump()
+	print("Jump attack complete!")
+
+
+# Forward impact direction (matches the directional jump attack sprite).
+func get_jump_attack_direction() -> Vector2:
+	match facing_direction:
+		"up":
+			return Vector2.UP
+		"down":
+			return Vector2.DOWN
+		"left":
+			return Vector2.LEFT
+		"right":
+			return Vector2.RIGHT
+	return Vector2.DOWN
+
+
+# Instant body-only shape query. Exclude Romulus and deduplicate enemy bodies.
+func query_jump_attack_targets(shape: Shape2D, impact_position: Vector2) -> Array[Node2D]:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, impact_position)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	var targets: Array[Node2D] = []
+	var results = get_world_2d().direct_space_state.intersect_shape(query, 64)
+	for result in results:
+		var enemy = result["collider"] as Node2D
+		if is_instance_valid(enemy) and enemy.has_method("receive_jump_slam"):
+			if not targets.has(enemy):
+				targets.append(enemy)
+	return targets
+
+
+# Check direct sword contact first, then snapshot the appropriate impact area.
+# No direct target receives additional splash damage or splash pushback.
+# Resolves direct sword contact during frame 1.
+func resolve_jump_attack_sword_hit() -> void:
+	var direction: Vector2 = get_jump_attack_direction()
+	var impact_position: Vector2 = global_position + direction * jump_attack_impact_offset
+
+	var sword_shape := RectangleShape2D.new()
+
+	if absf(direction.x) > 0.5:
+		sword_shape.size = Vector2(jump_attack_direct_length, jump_attack_direct_width)
+	else:
+		sword_shape.size = Vector2(jump_attack_direct_width, jump_attack_direct_length)
+
+	var targets: Array[Node2D] = query_jump_attack_targets(sword_shape, impact_position)
+
+	for enemy in targets:
+		# Prevent the same enemy from receiving repeated sword damage.
+		if not is_instance_valid(enemy) or jump_attack_direct_targets.has(enemy):
+			continue
+
+		jump_attack_direct_targets.append(enemy)
+
+		var push_direction: Vector2 = global_position.direction_to(enemy.global_position)
+
+		if push_direction == Vector2.ZERO:
+			push_direction = direction
+
+		enemy.call("receive_jump_slam", true, jump_attack_direct_damage, push_direction)
+
+		print("Heavy slam — direct sword hit!")
+
+
+# Resolves ground impact only when frame 2 activates.
+func resolve_jump_attack_impact() -> void:
+	var direction: Vector2 = get_jump_attack_direction()
+	var impact_position: Vector2 = global_position + direction * jump_attack_impact_offset
+
+	# Successful sword contact reduces the AoE and removes splash damage.
+	var has_direct_hit: bool = not jump_attack_direct_targets.is_empty()
+
+	var aoe_shape := CircleShape2D.new()
+	aoe_shape.radius = jump_attack_reduced_aoe_radius if has_direct_hit else jump_attack_aoe_radius
+
+	var targets: Array[Node2D] = query_jump_attack_targets(aoe_shape, impact_position)
+
+	for enemy in targets:
+		# Direct sword targets must not receive another hit.
+		if not is_instance_valid(enemy) or jump_attack_direct_targets.has(enemy):
+			continue
+
+		var push_direction: Vector2 = global_position.direction_to(enemy.global_position)
+
+		if push_direction == Vector2.ZERO:
+			push_direction = direction
+
+		var splash_damage: int = 0 if has_direct_hit else jump_attack_aoe_damage
+
+		enemy.call("receive_jump_slam", false, splash_damage, push_direction)
+
+	print("Heavy slam — ground impact!")
