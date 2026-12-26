@@ -463,7 +463,7 @@ Press X from neutral to jump in one of four cardinal directions or in place. Fiv
 
 Demonstrate upward, downward, leftward and rightward jumps without initiating an attack.
 
-**UPLOAD VIDEO 1 HERE — Romulus_Jump_Four_Directions.mp4**
+**UPLOAD VIDEO 1 HERE — Romulus_Jump_Four_Directions_Compressed.mp4**
 
 ## Jump Attack — Heavy Sword Slam (26–27 December 2026)
 
@@ -473,15 +473,25 @@ Press Square during any normal jump to reach maximum height, stop briefly with s
 
 Miss the sword contact but land the forward ground AoE near an enemy. Unguarded enemies take minor damage and pushback. Guarding enemies take no damage and receive only a small push; their guard is not broken by ground impact.
 
-**UPLOAD VIDEO 2 HERE — Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded.mp4**
+**UPLOAD VIDEO 2 HERE — Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded_Compressed.mp4**
 
 ### Direct sword hit — guarded and unguarded enemies
 
-Connect with the sword as it descends. Unguarded enemies take heavy damage, knockback and knockdown. Guarding enemies take equal displacement, lose guard and are briefly stunned without initial HP damage. Both direct reactions leave an opening for follow-up damage. The landing AoE is smaller and pushes nearby enemies without damage or a second hit on the direct target.
+Connect with the sword as it descends. Both direct reactions leave an opening for follow-up damage. The landing AoE is smaller and pushes nearby enemies without damage or a second hit on the direct target.
 
-**UPLOAD VIDEO 3 HERE — Romulus_Jump_Attack_Direct_Hit_Guarded_and_Unguarded.mp4**
+#### Direct hit — Unguarded enemy (knockdown)
 
-**Development status:** Creator accepted the core Romulus moveset V1.0. Latest final local jump files and these three recordings are pending backup/publication; the earlier dodge source checkpoint remains verified. Next milestone combines moveset refinement and free-form combat transitions, followed by a basic three-hit string and stance combo priming.
+Heavy damage, knockback and simultaneous knockdown leave the enemy vulnerable to follow-up attacks.
+
+**UPLOAD VIDEO 3 HERE — Romulus_Jump_Attack_Direct_Hit_Knockdown_Compressed.mp4**
+
+#### Direct hit — Guarding enemy (guard break)
+
+The sword breaks the guard, pushes the enemy back and briefly stuns it without initial HP damage.
+
+**UPLOAD VIDEO 4 HERE — Romulus_Jump_Attack_Direct_Hit_Guard_Break_Compressed.mp4**
+
+**Development status:** Creator accepted the core Romulus moveset V1.0. Four recordings have been received and compressed; README attachments and final local jump source backup are pending; the earlier dodge source checkpoint remains verified. Next milestone combines moveset refinement and free-form combat transitions, followed by a basic three-hit string and stance combo priming.
 
 [Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md) · [Problem-solving log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md)
 
