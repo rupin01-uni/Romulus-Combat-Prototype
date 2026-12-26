@@ -9,6 +9,24 @@ extends CharacterBody2D
 @export var max_health: int = 100
 var health: int = 100
 
+# Enemy-owned heavy slam reaction: direct knockdown, guard break or splash push.
+# Pushback strength for surrounding enemies.
+@export var jump_slam_aoe_push_speed: float = 180.0
+
+# Stronger pushback for a direct heavy slam.
+@export var jump_slam_direct_push_speed: float = 340.0
+@export var jump_slam_guard_push_speed: float = 220.0
+# Enemy cannot attack or guard during knockdown.
+@export var jump_slam_knockdown_duration: float = 1.25
+
+# Enemy remains vulnerable after its guard is broken.
+@export var jump_slam_guard_stun_duration: float = 1.0
+var is_jump_slam_reacting: bool = false
+var is_jump_slam_knocked_down: bool = false
+var jump_slam_recovery_timer: float = 0.0
+var jump_slam_push_velocity: Vector2 = Vector2.ZERO
+var jump_slam_original_scale: Vector2 = Vector2.ONE
+
 # Enemy knockback
 @export var knockback_speed: float = 100.0
 @export var knockback_friction: float = 900.0
@@ -216,6 +234,11 @@ func _physics_process(delta: float) -> void:
 					guard_briefly()
 	else:
 		f_key_held = false
+
+	# Slam reactions advance even with AI disabled in the training room.
+	if is_jump_slam_reacting:
+		update_jump_slam_reaction(delta)
+		return
 
 	# An active heavy phase is stationary and owns its attack timing.
 	# Canceled/paused/disabled attacks cannot leave a stale orange circle.
@@ -515,6 +538,9 @@ func apply_knockback(direction: Vector2) -> void:
 
 # Changes the dummy's guarding state.
 func set_guard(active: bool) -> void:
+	# An existing guard can expire, but a stunned target cannot re-guard.
+	if active and is_jump_slam_reacting:
+		return
 	if is_counter_target:
 		return
 	# Timers and detection signals cannot change guard during a precision reaction.
@@ -541,6 +567,8 @@ func set_guard(active: bool) -> void:
 
 # Raises the dummy's guard temporarily.
 func guard_briefly() -> void:
+	if is_jump_slam_reacting:
+		return
 	if is_counter_target:
 		return
 	if combo_only_mode or counter_test_mode or heavy_test_mode:
@@ -661,6 +689,9 @@ func restart_recovery() -> void:
 func begin_skewer() -> bool:
 	if is_skewered or is_guarding or health <= 0:
 		return false
+	# Hand visual/movement ownership to the new accepted combat reaction.
+	if is_jump_slam_reacting:
+		finish_jump_slam_reaction()
 	cancel_heavy_attack(false)
 	is_skewered = true
 	is_stance_knockback = false
@@ -687,6 +718,9 @@ func apply_thrust_guard_pushback(direction: Vector2) -> void:
 	knockback_velocity = direction.normalized() * 80.0
 # Snapshot the guard state, cancel attacks and resolve damage exactly once.
 func begin_precision_impact(damage: int) -> void:
+	# Hand visual/movement ownership to the new accepted combat reaction.
+	if is_jump_slam_reacting:
+		finish_jump_slam_reaction()
 	cancel_heavy_attack(false)
 	is_stance_knockback = false
 	var blocked = is_guarding
@@ -826,6 +860,9 @@ func execute_strike(current_attack_id: int) -> void:
 func begin_counter_target() -> bool:
 	if is_counter_target or is_skewered or precision_impact_active:
 		return false
+	# Hand visual/movement ownership to the new accepted combat reaction.
+	if is_jump_slam_reacting:
+		finish_jump_slam_reaction()
 	cancel_heavy_attack(false)
 	is_counter_target = true
 	is_attacking = false
@@ -1117,3 +1154,103 @@ func _draw() -> void:
 	var outline: Color = Color(1.0, 0.57, 0.08, 1.0 if impact else 0.80)
 	draw_circle(Vector2.ZERO, radius, fill, true, -1.0, true)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 96, outline, 4.0 if impact else 2.0, true)
+
+ 
+# Resolve direct damage, guard break, or surrounding ground impact.
+func receive_jump_slam(direct_hit: bool, damage: int, direction: Vector2) -> void:
+	# Do not steal enemies reserved by a skewer, counter or precision carry.
+	if is_skewered or is_counter_target or precision_impact_active or is_precision_carried:
+		return
+
+	if not is_jump_slam_reacting:
+		jump_slam_original_scale = visual.scale
+	visual.scale = jump_slam_original_scale
+	var was_guarding: bool = is_guarding
+
+	# Cancel ordinary/blue/orange/green strikes and clear stale telegraphs.
+	cancel_heavy_attack()
+	attack_id += 1
+	hit_flash_id += 1
+	is_attacking = false
+	is_striking = false
+	is_stance_knockback = false
+	precision_knockback_active = false
+	precision_stagger_timer = 0.0
+	velocity = Vector2.ZERO
+	knockback_velocity = Vector2.ZERO
+	recovery_timer = 0.0
+	jail_timer = 0.0
+
+	is_jump_slam_reacting = true
+	is_jump_slam_knocked_down = false
+	jump_slam_recovery_timer = 0.0
+	jump_slam_push_velocity = Vector2.ZERO
+	visual.color = Color.YELLOW if was_guarding else normal_color
+
+	if direct_hit:
+		# A direct strike breaks guard or knocks down an unguarded target.
+		guard_generation += 1
+		is_guarding = false
+		combo_guard_hold_timer = 0.0
+		visual.color = normal_color
+		if was_guarding:
+			# Provisional rule: direct guard break does not deal HP damage.
+			jump_slam_push_velocity = direction.normalized() * jump_slam_guard_push_speed
+			jump_slam_recovery_timer = jump_slam_guard_stun_duration
+			print("HEAVY SLAM — GUARD BROKEN!")
+		else:
+			var already_empty: bool = health <= 0
+			take_damage(damage)
+			if already_empty and enemy_ai_enabled:
+				flash_red()
+			# Unguarded enemies are knocked back while falling down.
+			# Use the same pushback strength as a direct guard break.
+			jump_slam_push_velocity = direction.normalized() * jump_slam_guard_push_speed
+			is_jump_slam_knocked_down = true
+			jump_slam_recovery_timer = jump_slam_knockdown_duration
+			# Placeholder rectangle squash represents knockdown, not changed collision.
+			visual.scale = jump_slam_original_scale * Vector2(1.20, 0.45)
+			print("HEAVY SLAM — KNOCKDOWN!")
+	else:
+		# Splash pushes in both modes, but only bare ground impact deals damage.
+		# Existing guards block splash damage without being broken by splash.
+				# Guarding enemies resist ground-impact knockback without losing guard.
+		var push_speed: float = 90.0 if was_guarding else jump_slam_aoe_push_speed
+		jump_slam_push_velocity = direction.normalized() * push_speed
+		if not was_guarding and damage > 0:
+			var already_empty: bool = health <= 0
+			take_damage(damage)
+			if already_empty and enemy_ai_enabled:
+				flash_red()
+		print("HEAVY SLAM — AOE PUSHBACK!")
+
+	# Do not stack the dummy's ordinary Inspector damage recovery onto the slam.
+	recovery_timer = 0.0
+	jail_timer = 0.0
+	attack_cooldown_timer = 0.0
+
+
+# Separate reaction timer and collision-aware displacement, even in static mode.
+func update_jump_slam_reaction(delta: float) -> void:
+	jump_slam_recovery_timer = maxf(jump_slam_recovery_timer - delta, 0.0)
+	velocity = jump_slam_push_velocity
+	if velocity.length() > 0.0:
+		var collision = move_and_collide(velocity * delta)
+		jump_slam_push_velocity = jump_slam_push_velocity.move_toward(
+			Vector2.ZERO, knockback_friction * delta
+		)
+		if collision != null:
+			jump_slam_push_velocity = Vector2.ZERO
+	if jump_slam_recovery_timer <= 0.0 and jump_slam_push_velocity.length() <= 0.0:
+		finish_jump_slam_reaction()
+
+
+# Restore the original dummy presentation and control ownership.
+func finish_jump_slam_reaction() -> void:
+	is_jump_slam_reacting = false
+	is_jump_slam_knocked_down = false
+	jump_slam_recovery_timer = 0.0
+	jump_slam_push_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
+	visual.scale = jump_slam_original_scale
+	print("Enemy recovered from heavy slam.")
