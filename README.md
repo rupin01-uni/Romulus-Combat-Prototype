@@ -463,7 +463,11 @@ Press X from neutral to jump in one of four cardinal directions or in place. Fiv
 
 Demonstrate upward, downward, leftward and rightward jumps without initiating an attack.
 
-**UPLOAD VIDEO 1 HERE — Romulus_Jump_Four_Directions_Compressed.mp4**
+
+
+https://github.com/user-attachments/assets/4f0542eb-49e7-4f59-880c-aa3a2a68c295
+
+
 
 ## Jump Attack — Heavy Sword Slam (26–27 December 2026)
 
@@ -473,7 +477,11 @@ Press Square during any normal jump to reach maximum height, stop briefly with s
 
 Miss the sword contact but land the forward ground AoE near an enemy. Unguarded enemies take minor damage and pushback. Guarding enemies take no damage and receive only a small push; their guard is not broken by ground impact.
 
-**UPLOAD VIDEO 2 HERE — Romulus_Jump_Attack_Ground_Impact_Guarded_and_Unguarded_Compressed.mp4**
+
+
+https://github.com/user-attachments/assets/189aede0-6519-407c-b81e-2c0a59dda0a6
+
+
 
 ### Direct sword hit — guarded and unguarded enemies
 
@@ -483,13 +491,21 @@ Connect with the sword as it descends. Both direct reactions leave an opening fo
 
 Heavy damage, knockback and simultaneous knockdown leave the enemy vulnerable to follow-up attacks.
 
-**UPLOAD VIDEO 3 HERE — Romulus_Jump_Attack_Direct_Hit_Knockdown_Compressed.mp4**
+
+
+https://github.com/user-attachments/assets/b4d05338-9275-4aad-8bbf-3d11b334257a
+
+
 
 #### Direct hit — Guarding enemy (guard break)
 
 The sword breaks the guard, pushes the enemy back and briefly stuns it without initial HP damage.
 
-**UPLOAD VIDEO 4 HERE — Romulus_Jump_Attack_Direct_Hit_Guard_Break_Compressed.mp4**
+
+
+https://github.com/user-attachments/assets/c84c1cfd-11a7-4d91-bb3d-dda1bca37156
+
+
 
 **Development status:** Creator accepted the core Romulus moveset V1.0. Four recordings have been received and compressed; README attachments and final local jump source backup are pending; the earlier dodge source checkpoint remains verified. Next milestone combines moveset refinement and free-form combat transitions, followed by a basic three-hit string and stance combo priming.
 
