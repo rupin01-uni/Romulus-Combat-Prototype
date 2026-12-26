@@ -1,6 +1,6 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Normal Jump & Heavy Jump Attack — 26–27 December 2026 (Sydney time); creator accepted core moveset V1.0. Actual final jump sources/evidence pending backup; latest verified actual-source checkpoint remains [24 December](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06).
+**Latest milestone:** Core Moveset V1.0 — Normal Jump & Heavy Jump Attack, 26–27 December 2026 (Sydney time); creator accepted the moveset. [27 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b); all five actual local files synchronized and verified, four video links in README.
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
@@ -17,7 +17,7 @@
 
 ## Jump Attack — Heavy sword slam — 26–27 December 2026
 
-**Status:** Designer accepted the core move after local iteration. The actual final scripts/scenes, Inspector values and videos still need backup/verification. Timings below are the delivered defaults or subsequently instructed adjustments, not independently measured final gameplay.
+**Status:** Designer accepted the core move after local iteration; final scripts/scenes/config synchronized and verified. Timings below are the saved script defaults (not measured in the full actual scene).
 
 ### Input, animation and commitment
 
@@ -28,7 +28,7 @@
 
 ### Hitboxes and enemy outcomes
 
-Impact is always **ahead of Romulus**, centered 36 px forward in the delivered baseline. Direct rectangle 38 × 20 px (swap axes for up/down); full ground disk radius 48 px (increased from 32); reduced disk radius 20 px after any direct contact. These are tunable defaults. Evaluate direct sword contacts first; if any connect, disable splash damage and exclude all already-hit targets from the frame-2 query.
+Impact is always **ahead of Romulus**, centered 36 px forward in the delivered baseline. Direct rectangle 38 × 20 px (swap axes for up/down); full ground disk radius 48 px (increased from 32); reduced disk radius 20 px after any direct contact. These are verified saved, tunable defaults. Evaluate direct sword contacts first; if any connect, disable splash damage and exclude all already-hit targets from the frame-2 query.
 
 | Situation | Damage (reference HP) | Displacement and enemy state |
 |---|---:|---|
@@ -39,12 +39,12 @@ Impact is always **ahead of Romulus**, centered 36 px forward in the delivered b
 | Frame 2 reduced disk after sword contact; other nearby enemies | 0 | Push only (180 px/s unguarded, 90 px/s guarded), preserve any existing guard; no duplicate damage to direct targets. |
 | Miss / outside active shape | 0 | No forced reaction. |
 
-- The direct reaction interrupts pending enemy attacks and blocks AI attack/guard decisions until its dedicated recovery completes; damage reception remains available. Unguarded knockdown and guarded stun share displacement, not damage or visual reaction. With 0.50 s landing recovery, intended follow-up windows are approximately 0.75 s and 0.50 s respectively, before accounting for distance/animation. Recheck final local timer values and attack-boundary behaviour.
+- The direct reaction interrupts pending enemy attacks and blocks AI attack/guard decisions until its dedicated recovery completes; damage reception remains available. Unguarded knockdown and guarded stun share displacement, not damage or visual reaction. With 0.50 s landing recovery, intended follow-up windows are approximately 0.75 s and 0.50 s respectively, before accounting for distance/animation. Saved timer defaults verified; comprehensive attack-boundary behaviour remains a future regression task.
 - Avoid global damage/stun or granting splash targets the direct-hit recovery. Keep frame-1 contact and frame-2 impact independent. The dummy rectangle is temporary visual feedback; future enemies can own distinct reactions and stagger resistance.
 
 **Core moveset V1.0 accepted:** slashes, normal/precision thrust, skewer, stance/deflect, normal/perfect counter, quickstep, dive roll, normal jump and heavy jump attack. Next, **moveset refinement and free-form combat transitions are a single milestone**: selective transitions and meaningful recovery/commitment; no universal cancel or unintended i-frames. Then basic three-hit string (individually useful moves), stance-based combo priming, sound/impact VFX, mixed dummy AI, enemies and levels. [Problem-solving log](ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence](VIDEO_EVIDENCE_INDEX.md).
 
-**Evidence boundary:** Both reconstructed replacement scripts passed Godot 4.8 syntax checks and a headless synthetic fixture verified normal jump travel/height, landing lock, direct damage, full/reduced AoE and guard break before the later manual hitbox timing, pushback and recovery refinements. Creator subsequently accepted the moveset in local testing. Final actual sources and Inspector settings have not been received or revalidated; latest verified actual-source checkpoint remains [24 December](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/4b212f870c4fd434bf06bad531d9b4dbb8648f06). No independent video playback yet.
+**Verified source checkpoint:** [Core Moveset V1.0 — 27 December 2026](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b). All five creator-uploaded Godot files match the committed repository byte for byte; four changed, and the combat room was unchanged. Both actual scripts passed Godot 4.8 syntax checks. A synthetic fixture using the actual scripts confirmed 85 px jump travel/relative height, frame-1 sword damage before frame-2 splash, one hit per direct target, landing lock, full and reduced AoE, equal 220 px/s direct push, guard break and follow-up damage during the reaction. Scene inspection confirmed four five-frame non-looping normal jumps (12 FPS) and four three-frame non-looping jump attacks (5 FPS; actual phase timing is script-driven), X joypad button 0 and Circle button 1. No jump-related Inspector overrides are saved; existing room movement speed 110 and recovery 2.0 remain. The unused exported `jump_slam_direct_push_speed = 340` is retained as supplied; both direct reactions actually use `jump_slam_guard_push_speed = 220`. Full scene/art, exhaustive regression and video playback were not independently tested. Four README attachment URLs verified present.
 
 ## Current authoritative dodge milestone — 24 December 2026
 
