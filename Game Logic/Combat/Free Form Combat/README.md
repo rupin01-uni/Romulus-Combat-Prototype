@@ -20,7 +20,10 @@ Land a single slash, hold Square during the eligible window, then release outsid
 
 Suggested recording: `Romulus_FreeForm_SingleSlash_Thrust_Skewer.mp4` (compressed publication copy: `Romulus_FreeForm_SingleSlash_Thrust_Skewer_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Single slash → thrust preparation & skewer**
+
+
+https://github.com/user-attachments/assets/68a19e89-1578-4ea1-8a42-e106cb45adf4
+
 
 
 ### Single slash → precision release
@@ -29,7 +32,11 @@ Land a single slash, hold Square to prepare, then release in the contextual prec
 
 Suggested recording: `Romulus_FreeForm_SingleSlash_Precision_Release.mp4` (compressed publication copy: `Romulus_FreeForm_SingleSlash_Precision_Release_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Single slash → precision release**
+
+
+https://github.com/user-attachments/assets/98a89a3a-3a94-42a4-930b-1adaebb8a15a
+
+
 
 
 ### Single slash → quickstep & dive roll
@@ -38,7 +45,11 @@ Show a late Circle tap for quickstep and a buffered hold/release for dive roll, 
 
 Suggested recording: `Romulus_FreeForm_SingleSlash_Dodge_Transitions.mp4` (compressed publication copy: `Romulus_FreeForm_SingleSlash_Dodge_Transitions_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Single slash → quickstep & dive roll**
+
+
+https://github.com/user-attachments/assets/5b97d89f-7357-41de-b7c2-a69dc4a0c269
+
+
 
 
 ### Reverse slash → thrust preparation & skewer
@@ -47,7 +58,10 @@ Tap Square, then hold the second Square input to branch from the reverse into th
 
 Suggested recording: `Romulus_FreeForm_ReverseSlash_Thrust_Skewer.mp4` (compressed publication copy: `Romulus_FreeForm_ReverseSlash_Thrust_Skewer_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Reverse slash → thrust preparation & skewer**
+
+
+https://github.com/user-attachments/assets/99de1d2b-2f7d-42cb-9263-84bf735d0977
+
 
 
 ### Reverse slash → precision release
@@ -56,7 +70,11 @@ Tap then hold Square to branch from the confirmed reverse hit; release in the co
 
 Suggested recording: `Romulus_FreeForm_ReverseSlash_Precision_Release.mp4` (compressed publication copy: `Romulus_FreeForm_ReverseSlash_Precision_Release_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Reverse slash → precision release**
+
+
+https://github.com/user-attachments/assets/286c3ad1-e081-4c36-8c4a-a54768599b56
+
+
 
 
 ### Reverse slash → quickstep & dive roll
@@ -65,7 +83,11 @@ Show late quickstep and earlier dive-roll buffering after a confirmed reverse hi
 
 Suggested recording: `Romulus_FreeForm_ReverseSlash_Dodge_Transitions.mp4` (compressed publication copy: `Romulus_FreeForm_ReverseSlash_Dodge_Transitions_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Reverse slash → quickstep & dive roll**
+
+
+https://github.com/user-attachments/assets/0f5657b5-bb37-46e1-9040-bedb2a762353
+
+
 
 
 ### Blocked single slash → defensive dodge
@@ -74,7 +96,11 @@ Strike a guarding dummy, show recoil and the locked recovery pose, buffer Circle
 
 Suggested recording: `Romulus_FreeForm_BlockedSlash_Dodge_Recovery.mp4` (compressed publication copy: `Romulus_FreeForm_BlockedSlash_Dodge_Recovery_Compressed.mp4`).
 
-**UPLOAD VIDEO HERE — Blocked single slash → defensive dodge**
+
+
+https://github.com/user-attachments/assets/f5395f1a-ed07-4567-8fb1-d69bdc31f6d9
+
+
 
 ## Next session
 
