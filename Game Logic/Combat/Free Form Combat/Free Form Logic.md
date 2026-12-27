@@ -1,7 +1,7 @@
 # Free Form Logic — Session 1
 
 **Date:** 27 December 2026 (Sydney time)  
-**Status:** Creator accepted in local playtesting; final source snapshot and videos pending.  
+**Status:** Creator accepted in local playtesting; final actual source synchronized; videos pending.  
 **Baseline:** [Core Moveset V1.0](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b).
 
 ## Design goals
@@ -32,7 +32,7 @@ Do not treat the blocked standalone slash rule as a universal stagger rule or ex
 | Both accepted slash transitions (final tuning) | 0.75 s | 1.05 s | 0.30 s |
 | Earlier slash experiment (superseded) | 0.55 s | 1.20 s | 0.65 s |
 
-The contextual charge window applies once, only to preparation reached from a successful slash. The context is consumed when evaluating release so a later neutral thrust cannot inherit the wider timing. Source values are from session instructions and creator acceptance, pending verification against latest files and Inspector values.
+The contextual charge window applies once, only to preparation reached from a successful slash. The context is consumed when evaluating release so a later neutral thrust cannot inherit the wider timing. These settings were verified in the latest uploaded scripts; the component is instantiated in code.
 
 ## Architecture and data cleaning
 
@@ -51,7 +51,8 @@ The original player script had reached 2,404 lines. Extracting shared input buff
 
 - Creator confirmed regular chain loop, first slash transitions, blocked-slash defensive buffer, reverse hold transition and tightened precision timing during local iterative testing.
 - Intermediate component/script versions were checked with Godot 4.8 synthetic fixtures; these tests do not validate the final manually edited scripts, real sprite assets or every in-game interaction.
-- Final source checkpoint is pending the latest `combat_logic.gd`, `player.gd`, and `Player.tscn`. Prior third-input version is superseded and must not be labelled final.
+- [27 December free-form Session 1 actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/d0db3e273675c8105790f224b218d2ca6a2ab6e3). All three newly uploaded files match their committed Git blob hashes; existing project settings and training-dummy source also match the previously supplied files. Godot 4.8 headless syntax checks passed for the player, combat component and dummy; 33/33 targeted component checks passed for confirmed-hit transitions, reverse initiating hold and tap, chain preservation, precision timing and context consumption, separate instances, and blocked-slash dodge buffering. The four new blocked-slash animation poses are single-frame, non-looping at 5 FPS. The creator tested the actual game locally; the licensed sprite art and full playable scene were not independently run. Videos remain pending.
+- Prior third-input version is superseded. The actual current player contains 2,348 lines and the component contains 371 (combined 2,719); compared with the initial 2,404-line player, responsibilities are redistributed, not an aggregate reduction. Historical comments about third-input buffering and movement during recovery remain in the exact backup; the actual control flow follows the current rules.
 - [Video evidence and upload slots](README.md#gameplay-videos--session-1). No footage published yet.
 
 ## Next scope
