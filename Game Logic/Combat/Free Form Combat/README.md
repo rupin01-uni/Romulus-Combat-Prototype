@@ -4,6 +4,8 @@
 
 Creator accepted the first chaining sequence in local Godot playtesting. Existing core moveset remains the baseline; this session adds intentional transitions without universal cancels.
 
+**Source backup:** [27 December free-form Session 1 actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/d0db3e273675c8105790f224b218d2ca6a2ab6e3) — exact scripts and player scene verified; footage pending.
+
 - [Free Form Logic — design, input rules and data cleaning](Free%20Form%20Logic.md)
 - [Code — source checkpoint and upload instructions](Code/README.md)
 - [Development Bible](../../../docs/ROMULUS_DEVELOPMENT_BIBLE.md)
