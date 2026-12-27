@@ -1,5 +1,10 @@
 extends CharacterBody2D
 
+# Shared transition state belongs to one combat component per character.
+# Created in _ready so no scene or project settings changes are needed.
+const CombatRules = preload("res://Scripts/Combat/combat_logic.gd")
+var combat_logic: CombatRules = CombatRules.new()
+
 @export var speed: float = 200.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -237,6 +242,8 @@ var health: int = 100
 
 # Initialises Romulus and calculates attack recovery.
 func _ready() -> void:
+	combat_logic.name = "CombatLogic"
+	add_child(combat_logic)
 	sprite.animation_finished.connect(_on_animation_finished)
 	health = max_health
 
@@ -249,6 +256,10 @@ func _ready() -> void:
 
 # Controls movement, attacks, combos and recovery.
 func _physics_process(delta: float) -> void:
+	# Blocked-slash recovery permits only movement and authorised dodges.
+	if combat_logic.blocked_slash_active:
+		update_blocked_slash_recovery(delta)
+		return
 	# Jump and slam own animation and input until landing.
 	if is_jump_attacking:
 		update_jump_attack(delta)
@@ -281,7 +292,7 @@ func _physics_process(delta: float) -> void:
 		update_dodge_preparation(delta)
 		return
 
-	# A tap must begin AND end in neutral; do not buffer it through attacks.
+	# Ordinary dodge input is neutral-only. CombatLogic owns attack buffering.
 	if not can_start_quickstep():
 		clear_dodge_input()
 
@@ -344,7 +355,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-		# Defensive stance re-entry.
+	# Defensive stance re-entry.
 	if stance_deflection_count > 0 and not is_thrust_preparing:
 
 		if not deflection_square_released:
@@ -417,10 +428,15 @@ func _physics_process(delta: float) -> void:
 			sprite.animation
 		) - 1
 
+		# Preserve the existing guard opportunity before any reverse-slash exit.
 		if sprite.animation.begins_with("reverse_"):
 			if completed_chains >= MAX_PRESSURE_CHAINS:
 				if sprite.frame == last_frame:
 					trigger_pressure_guard()
+
+		# The shared component decides whether the attack can transition.
+		if handle_slash_transition(delta):
+			return
 
 		if Input.is_action_just_pressed("attack_light"):
 			if sprite.frame == last_frame and not combo_broken:
@@ -428,15 +444,17 @@ func _physics_process(delta: float) -> void:
 				successful_chain = true
 				combo_pressure_active = true
 				already_hit = false
+				combat_logic.reset_attack()
 
 				update_sword_hitbox()
 
 				if combo_step % 2 == 1:
 					completed_chains += 1
 					guard_triggered_this_reverse = false
+
+					# Track the initiating Square hold during reverse slash.
+					combat_logic.begin_reverse_hold()
 					sprite.play("reverse_" + facing_direction)
-				else:
-					sprite.play("halfslash_" + facing_direction)
 			else:
 				combo_broken = true
 
@@ -536,10 +554,11 @@ func _physics_process(delta: float) -> void:
 			precision_contact_confirmed = false
 			precision_hits.clear()
 			precision_deflected_enemies.clear()
-			# Check whether Square was released at the right moment.
-			is_precision_thrust = (
-				thrust_hold_timer >= precision_release_start
-				and thrust_hold_timer <= precision_release_end
+			# Use the precision timing window appropriate to the preparation source.
+			is_precision_thrust = combat_logic.consume_precision_release(
+				thrust_hold_timer,
+				precision_release_start,
+				precision_release_end
 			)
 
 			if is_precision_thrust:
@@ -633,7 +652,7 @@ func _physics_process(delta: float) -> void:
 
 # Finishes an attack and manages combo continuation.
 func _on_animation_finished() -> void:
-	
+
 	# Jump and dodge timing is mechanical, independent of the sprite's FPS.
 	if is_jumping or is_jump_attacking:
 		return
@@ -655,8 +674,13 @@ func _on_animation_finished() -> void:
 	if not is_attacking:
 		return
 
+	# Give a held dodge its final opportunity before ordinary slash recovery.
+	if handle_slash_transition(0.0, true):
+		return
+
 	var finished_reverse = sprite.animation.begins_with("reverse_")
 
+	combat_logic.reset_attack()
 	is_attacking = false
 	sword_collision.set_deferred("disabled", true)
 
@@ -730,6 +754,10 @@ func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 
 		if body.get("is_guarding") == true:
 			print("Romulus's attack was BLOCKED!")
+			# Only a blocked standalone slash triggers defensive recovery.
+			if combo_step == 0 and not successful_chain and sprite.animation.begins_with("halfslash_"):
+				start_blocked_slash_recovery(body.global_position)
+				return
 
 			# First blocked slash keeps the enemy guarding.
 			if combo_step % 2 == 0:
@@ -748,6 +776,8 @@ func _on_sword_hitbox_body_entered(body: Node2D) -> void:
 			return
 
 		body.take_damage(damage)
+		# A blocked or missed slash cannot unlock a free-form follow-up.
+		combat_logic.confirm_hit()
 		apply_hitstop()
 
 		if damage == 18 and body.has_method("restart_recovery"):
@@ -891,7 +921,10 @@ func flash_red() -> void:
 
 
 # Enters the thrust preparation stance in any direction.
-func start_thrust_prepare() -> void:
+func start_thrust_prepare(from_slash: bool = false) -> void:
+	# Register whether preparation originated from a successful slash.
+	combat_logic.thrust_prepared_from_slash = from_slash
+
 	# Re-entering stance is a different action; never carry a stale counter.
 	close_deflection_pose()
 	stance_contact_timers.clear()
@@ -911,6 +944,7 @@ func start_normal_slash() -> void:
 	chain_grace_timer = 0.0
 	already_hit = false
 	combo_broken = false
+	combat_logic.reset_attack()
 
 	if continuing_chain:
 		combo_step += 1
@@ -926,6 +960,8 @@ func start_normal_slash() -> void:
 	update_sword_hitbox()
 
 	if combo_step % 2 == 1:
+		# Track the initiating Square hold during reverse slash.
+		combat_logic.begin_reverse_hold()
 		sprite.play("reverse_" + facing_direction)
 	else:
 		sprite.play("halfslash_" + facing_direction)
@@ -1497,8 +1533,9 @@ func process_dodge_input(delta: float, direction: Vector2) -> bool:
 
 
 # Faces opposite to the requested direction of travel.
-func start_quickstep(direction: Vector2) -> bool:
-	if not can_start_quickstep():
+func start_quickstep(direction: Vector2, recovery_escape: bool = false) -> bool:
+	# Allow a defensive escape when authorised by Combat Logic.
+	if not recovery_escape and not can_start_quickstep():
 		return false
 
 	# A neutral Circle tap moves directly backwards relative to current facing.
@@ -2120,3 +2157,192 @@ func resolve_jump_attack_impact() -> void:
 		enemy.call("receive_jump_slam", false, splash_damage, push_direction)
 
 	print("Heavy slam — ground impact!")
+
+
+# ------------------------------------------------------------
+# COMBAT COMPONENT INTERFACE (input and move execution only)
+# ------------------------------------------------------------
+# Translate controller input and animation state into combat intent.
+# The timing, buffer and transition permissions belong to CombatLogic.
+func handle_slash_transition(delta: float, animation_ended: bool = false) -> bool:
+	var decision: CombatRules.Transition = combat_logic.evaluate_slash(
+		delta,
+		# Authorise standalone overhead slashes and chained reverse slashes.
+		is_attacking and (
+			(
+				sprite.animation.begins_with("halfslash_")
+				and combo_step == 0
+				and not successful_chain
+			)
+			or (
+				sprite.animation.begins_with("reverse_")
+				and successful_chain
+				and combo_step % 2 == 1
+			)
+		),
+		sprite.frame,
+		sprite.sprite_frames.get_frame_count(sprite.animation) - 1,
+		combo_broken,
+		hitstop_active,
+		Input.is_action_just_pressed("attack_light"),
+		Input.is_action_pressed("attack_light"),
+		Input.is_action_just_pressed("dodge"),
+		Input.is_action_pressed("dodge"),
+		dodge_hold_threshold,
+		animation_ended,
+		# Reverse slashes have an earlier third-input thrust buffer.
+		sprite.animation.begins_with("reverse_")
+	)
+
+	match decision:
+		CombatRules.Transition.NONE:
+			return false
+		CombatRules.Transition.BREAK_CHAIN:
+			combo_broken = true
+			return false
+		CombatRules.Transition.WAIT:
+			return true
+
+	# Consume a permitted transition once and close the previous hitbox.
+	var held_time: float = combat_logic.hold_time
+	combat_logic.reset_attack()
+	is_attacking = false
+	sword_collision.set_deferred("disabled", true)
+	recovery_timer = 0.0
+	chain_grace_timer = 0.0
+	end_chain_pressure()
+	notify_enemies_guard()
+	velocity = Vector2.ZERO
+	sprite.play("idle_" + facing_direction)
+
+	if decision == CombatRules.Transition.THRUST_PREPARE:
+		thrust_input_pending = true
+		thrust_hold_timer = thrust_hold_threshold
+
+		# Enable the wider precision window after a successful slash.
+		start_thrust_prepare(true)
+
+		print("Free-form transition: Slash to thrust preparation!")
+		return true
+
+	# All other authorised transitions reuse the existing dodge moveset.
+	var direction: Vector2 = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	clear_dodge_input()
+	match decision:
+		CombatRules.Transition.DIVE_ROLL:
+			if start_direct_dive_roll(direction):
+				print("Free-form transition: Direct dive roll!")
+		CombatRules.Transition.DODGE_PREPARE:
+			start_dodge_preparation()
+		CombatRules.Transition.QUICKSTEP:
+			start_quickstep(direction)
+		CombatRules.Transition.DODGE_PENDING:
+			dodge_input_pending = true
+			dodge_hold_timer = held_time
+			dodge_requested_direction = direction
+	return true
+
+
+# Enter the existing physical dive roll without displaying preparation.
+# The component has already authorised this move; no timing checks here.
+func start_direct_dive_roll(direction: Vector2) -> bool:
+	if direction.length() > 0.2:
+		if absf(direction.x) > absf(direction.y):
+			facing_direction = "right" if direction.x > 0.0 else "left"
+		else:
+			facing_direction = "down" if direction.y > 0.0 else "up"
+
+	if not start_dodge_preparation():
+		return false
+	if start_dodge_roll():
+		return true
+
+	# Missing animations must never trap the character in preparation.
+	is_dodge_preparing = false
+	dodge_prepare_shake_timer = 0.0
+	sprite.position = Vector2.ZERO
+	sprite.rotation = 0.0
+	sprite.play("idle_" + facing_direction)
+	return false
+
+
+# Performs the physical reaction to a blocked standalone slash.
+func start_blocked_slash_recovery(enemy_position: Vector2) -> void:
+	# Terminate the blocked attack and disable its hitbox.
+	is_attacking = false
+	combo_broken = true
+	sword_collision.set_deferred("disabled", true)
+
+	# Clear offensive inputs and existing combo continuation.
+	thrust_input_pending = false
+	thrust_hold_timer = 0.0
+	chain_grace_timer = 0.0
+	recovery_timer = 0.0
+	end_chain_pressure()
+	clear_dodge_input()
+
+	# Let Combat Logic control the defensive recovery windows.
+	combat_logic.begin_blocked_slash()
+
+	# Reuse the existing physical pushback.
+	apply_block_recoil(enemy_position)
+
+	# Hold the blocked-slash pose until the complete recovery expires.
+	sprite.play("slash_blocked_" + facing_direction)
+	sprite.set_frame_and_progress(0, 0.0)
+	sprite.pause()
+
+
+# Updates blocked-slash recovery without allowing normal movement.
+func update_blocked_slash_recovery(delta: float) -> void:
+	# Only defensive button inputs are processed during stagger.
+	var decision: CombatRules.Transition = combat_logic.update_blocked_slash(
+		delta,
+		Input.is_action_just_pressed("dodge"),
+		Input.is_action_pressed("dodge"),
+		dodge_hold_threshold
+	)
+
+	# Apply only the physical pushback caused by the enemy's block.
+	block_recoil_velocity = block_recoil_velocity.move_toward(
+		Vector2.ZERO,
+		block_recoil_friction * delta
+	)
+
+	velocity = block_recoil_velocity
+	move_and_slide()
+
+	# No movement, direction changes or offensive actions during stagger.
+	if decision == CombatRules.Transition.WAIT:
+		return
+
+	# Read direction only AFTER the recovery animation finishes.
+	var direction: Vector2 = Input.get_vector(
+		"ui_left", "ui_right", "ui_up", "ui_down"
+	)
+
+	var held_time: float = combat_logic.hold_time
+
+	# Restore neutral and remove remaining recoil.
+	combat_logic.finish_blocked_slash()
+	clear_dodge_input()
+	block_recoil_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
+	sprite.play("idle_" + facing_direction)
+	notify_enemies_guard()
+
+	# Execute the authorised defensive action.
+	match decision:
+		CombatRules.Transition.QUICKSTEP:
+			start_quickstep(direction, true)
+
+		CombatRules.Transition.DODGE_PREPARE:
+			start_dodge_preparation()
+
+		CombatRules.Transition.DIVE_ROLL:
+			start_direct_dive_roll(direction)
+
+		CombatRules.Transition.DODGE_PENDING:
+			dodge_input_pending = true
+			dodge_hold_timer = held_time
+			dodge_requested_direction = direction
