@@ -1,6 +1,7 @@
 # Romulus Development Bible — Combat Prototype
 
-**Latest milestone:** Core Moveset V1.0 — Normal Jump & Heavy Jump Attack, 26–27 December 2026 (Sydney time); creator accepted the moveset. [27 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b); all five actual local files synchronized and verified, four video links in README.
+**Latest gameplay milestone:** First free-form slash chaining sequence — 27 December 2026 (creator accepted locally; latest source/videos pending).
+**Verified baseline:** Core Moveset V1.0 — Normal Jump & Heavy Jump Attack, 26–27 December 2026 (Sydney time); creator accepted the moveset. [27 December actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b); all five actual local files synchronized and verified, four video links in README.
 **Purpose:** Preserve working mechanical rules, effective implementation patterns, unsuccessful experiments, and invariants before expanding the full game.  
 **Authority rule:** **Current running project source + Godot Inspector overrides > latest uploaded source > milestone notes > earlier chat suggestions.** Do not overwrite a verified working project based on older values in this document.
 
@@ -10,7 +11,21 @@
 
 Refinement and free-form integration are a single milestone. [Refinement section in README](../README.md#moveset-refinement--free-form-combat) is the chronological session showcase for implemented changes, tested transition rules and video evidence. At the end of each development session, update that section, this Bible, the cumulative problem-solving log and video index; record the actual tested source checkpoint when files are supplied.
 
-Decide each transition before implementation: eligible source/destination, activation timing, input, recovery/commitment, preserved state, and reset conditions. Do not introduce universal cancels or automatically refresh invulnerability, damage windows, defensive endurance or other consequences. These are design principles; individual transition rules remain to be decided and tested. Core Moveset V1.0 remains the verified baseline. The basic three-hit string and combo priming follow this milestone.
+Decide each transition before implementation: eligible source/destination, activation timing, input, recovery/commitment, preserved state, and reset conditions. Do not introduce universal cancels or automatically refresh invulnerability, damage windows, defensive endurance or other consequences. These are design principles; individual transition rules are defined and tested incrementally. Core Moveset V1.0 remains the verified baseline. The basic three-hit string and combo priming follow this milestone.
+
+### Session 1 — accepted slash chaining (27 December 2026)
+
+[Free Form Logic — detailed transition matrix, timing and data cleaning](../Game%20Logic/Combat/Free%20Form%20Combat/Free%20Form%20Logic.md) · [Session videos](../Game%20Logic/Combat/Free%20Form%20Combat/README.md) · [Code checkpoint](../Game%20Logic/Combat/Free%20Form%20Combat/Code/README.md).
+
+- Standalone slash: confirmed hit, intentional new Square hold (buffer around halfway, hold threshold 0.20 s) enables a transition into thrust preparation near final frame; normal release may skewer, precision release may lunge. Preserve the precise chain tap and prevent repeat-single-slash resets.
+- Chained reverse: the initiating Square press (second input) is held to branch to thrust preparation. A tap release does not break the original chain, and a third-input hold is not the thrust shortcut. Confirmed hit required for the offensive branch.
+- Both eligible slashes permit late quickstep or earlier held Circle buffering for roll; correctly timed hold/release can bypass the preparation animation, never adding new i-frames. Preserve existing dodge action properties.
+- Standalone slash on block: use dedicated directional `slash_blocked_*` poses, physical recoil and committed restricted recovery. No normal movement, jump or Square during the lock. Circle buffering is accepted throughout stagger; execution waits until recovery ends. Reviewed timing: 0.45 s recovery and release tolerance, 0.15 s contextual hold. Blocked reverse and other stagger sources are not included in this new rule.
+- Slash-origin precision release final window **0.75–1.05 s** (previously 0.55–1.20 s); ordinary neutral release remains **0.80–0.95 s**. Consume the origin flag on release so subsequent thrusts do not inherit it.
+- Per-combatant shared `CombatLogic` node at `res://Scripts/Combat/combat_logic.gd` stores intent, hold/release, hit confirmation and decisions. Player retains physical actions, input polling and animations. Enemy AI integration is future work. Original guard pressure and core move properties remain authoritative.
+- Data cleaning: move reusable buffer and timing rules out of the 2,404-line player script, remove obsolete experimental locks/windows in the intermediate refactor, retain only necessary adapters and existing attack rules. Don't delete useful mandatory recovery simply to make chaining easier.
+
+Creator accepted this sequence locally. Final actual source and videos are pending; intermediate fixture checks are not a substitute for testing the final version. Next: decide normal thrust/skewer transitions. The full core moveset backup remains the last verified actual-source checkpoint.
 
 ## Normal Jump — 26–27 December 2026 (Sydney time)
 
