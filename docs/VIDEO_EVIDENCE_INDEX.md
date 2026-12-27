@@ -3,6 +3,20 @@
 **Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), Normal & Precision Counter (21 December), Quickstep & Dive Roll (24 December), and Normal Jump & Heavy Jump Attack (26–27 December).  
 **Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations both final counter demonstrations and four dodge demonstrations. All four compressed jump clips are embedded in README; attachment URLs verified. Historical entries below retain their original publication context.
 
+## Free-form combat — first slash chaining sequence (27 December 2026)
+
+Creator accepted the first sequence locally. These are planned recording filenames, not evidence already received or published. Record and compress each original, then upload the publication copy in the [Free Form Combat gameplay video section](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-1).
+
+| Original filename | Compressed filename | Evidence intended | Status |
+|---|---|---|---|
+| `Romulus_FreeForm_SingleSlash_Thrust_Skewer.mp4` | `Romulus_FreeForm_SingleSlash_Thrust_Skewer_Compressed.mp4` | Land a single slash, hold Square during the eligible window, then release outside precision timing to demonstrate normal thrust and skewer. | Awaiting recording |
+| `Romulus_FreeForm_SingleSlash_Precision_Release.mp4` | `Romulus_FreeForm_SingleSlash_Precision_Release_Compressed.mp4` | Land a single slash, hold Square to prepare, then release in the contextual precision window; show the lunge. | Awaiting recording |
+| `Romulus_FreeForm_SingleSlash_Dodge_Transitions.mp4` | `Romulus_FreeForm_SingleSlash_Dodge_Transitions_Compressed.mp4` | Show a late Circle tap for quickstep and a buffered hold/release for dive roll, including bypass of the ready pose when correctly timed. | Awaiting recording |
+| `Romulus_FreeForm_ReverseSlash_Thrust_Skewer.mp4` | `Romulus_FreeForm_ReverseSlash_Thrust_Skewer_Compressed.mp4` | Tap Square, then hold the second Square input to branch from the reverse into thrust preparation and a normal skewer. Contrast with two taps preserving the chain loop. | Awaiting recording |
+| `Romulus_FreeForm_ReverseSlash_Precision_Release.mp4` | `Romulus_FreeForm_ReverseSlash_Precision_Release_Compressed.mp4` | Tap then hold Square to branch from the confirmed reverse hit; release in the contextual precision window. | Awaiting recording |
+| `Romulus_FreeForm_ReverseSlash_Dodge_Transitions.mp4` | `Romulus_FreeForm_ReverseSlash_Dodge_Transitions_Compressed.mp4` | Show late quickstep and earlier dive-roll buffering after a confirmed reverse hit. | Awaiting recording |
+| `Romulus_FreeForm_BlockedSlash_Dodge_Recovery.mp4` | `Romulus_FreeForm_BlockedSlash_Dodge_Recovery_Compressed.mp4` | Strike a guarding dummy, show recoil and the locked recovery pose, buffer Circle during stagger, and demonstrate the dodge only after recovery. Show that buffered Square and movement do not cancel it. | Awaiting recording |
+
 ## Normal jump and heavy jump attack — 26–27 December 2026
 
 Core moveset accepted by the creator. Four original recordings received and compressed for the README, with full original resolution and 30 fps retained. Durations and publication-copy sizes measured from file metadata; successful decoding checked. Visual gameplay contents not independently reviewed; attachment URLs verified in README.
