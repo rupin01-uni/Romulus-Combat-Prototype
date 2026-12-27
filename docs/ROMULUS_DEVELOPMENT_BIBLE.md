@@ -6,6 +6,12 @@
 
 **Cumulative problem-solving reference:** [Problem Solving & Development Decisions](ROMULUS_PROBLEM_SOLVING_LOG.md). Append new documented problems and lessons at each milestone; preserve rejected experiments and evidence boundaries.
 
+## Current development phase — Moveset Refinement & Free-Form Combat
+
+Refinement and free-form integration are a single milestone. [Refinement section in README](../README.md#moveset-refinement--free-form-combat) is the chronological session showcase for implemented changes, tested transition rules and video evidence. At the end of each development session, update that section, this Bible, the cumulative problem-solving log and video index; record the actual tested source checkpoint when files are supplied.
+
+Decide each transition before implementation: eligible source/destination, activation timing, input, recovery/commitment, preserved state, and reset conditions. Do not introduce universal cancels or automatically refresh invulnerability, damage windows, defensive endurance or other consequences. These are design principles; individual transition rules remain to be decided and tested. Core Moveset V1.0 remains the verified baseline. The basic three-hit string and combo priming follow this milestone.
+
 ## Normal Jump — 26–27 December 2026 (Sydney time)
 
 **Status:** Creator accepted the four-direction normal jump and the completed core moveset locally. X (Cross) is the jump action; Circle remains the quickstep / dive-roll action.
