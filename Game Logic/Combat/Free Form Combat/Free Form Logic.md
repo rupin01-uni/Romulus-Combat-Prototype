@@ -1,0 +1,59 @@
+# Free Form Logic — Session 1
+
+**Date:** 27 December 2026 (Sydney time)  
+**Status:** Creator accepted in local playtesting; final source snapshot and videos pending.  
+**Baseline:** [Core Moveset V1.0](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b).
+
+## Design goals
+
+Connect the existing moveset rather than add a new attack. Reward intentional decisions and readable hit-confirmed branches while retaining the original chain rhythm and vulnerability on blocked strikes. A buffer records intent; it does not automatically cancel recovery or grant invulnerability.
+
+## Accepted transitions
+
+| Source | Input / condition | Outcome |
+|---|---|---|
+| Standalone single overhead slash, confirmed hit | New Square hold; buffer can begin around halfway; deliberate hold of at least 0.20 s; eligible exit near the end of the animation | Thrust preparation; normal release can skewer a valid enemy; precision release can lunge |
+| Standalone single slash | Precisely timed Square tap at the original continuation window | Original chain continuation, not another standalone slash |
+| Confirmed chained reverse slash | Hold the Square press that initiated the reverse (second input); deliberate hold confirmed near slash exit | Thrust preparation, then normal or precision release |
+| Chained reverse slash | Tap and release the initiating Square; timed later taps | Preserve original chain loop; a third-input hold is not the reverse-to-thrust shortcut |
+| Confirmed eligible slash (overhead or reverse) | Circle tap at the late/eligible window | Quickstep, no i-frames |
+| Eligible slash | Earlier Circle hold, from frame 2 in the reviewed implementation; correctly timed release near exit | Dive roll, skipping preparation when permitted; otherwise enter existing ready/hold flow |
+| Blocked standalone slash | Circle tap or hold buffered at any point of blocked reaction | Execute eligible quickstep or dive roll only when recovery ends |
+| Blocked standalone slash | Square, normal movement or jump during recovery | No action cancel; only existing physical recoil moves the body during the locked pose |
+| Blocked or missed slash | Attempt offensive hit-confirmed branch | No successful-hit thrust transition |
+
+Do not treat the blocked standalone slash rule as a universal stagger rule or extend it to blocked reverse attacks without a design decision. Original guarded-chain behaviours and enemy guard opportunities remain intact. Roll immunity belongs to the existing initial roll frames only; preparation and quickstep remain vulnerable.
+
+## Precision release tuning
+
+| Entry to thrust preparation | Start | End | Width |
+|---|---:|---:|---:|
+| Neutral (unchanged) | 0.80 s | 0.95 s | 0.15 s |
+| Both accepted slash transitions (final tuning) | 0.75 s | 1.05 s | 0.30 s |
+| Earlier slash experiment (superseded) | 0.55 s | 1.20 s | 0.65 s |
+
+The contextual charge window applies once, only to preparation reached from a successful slash. The context is consumed when evaluating release so a later neutral thrust cannot inherit the wider timing. Source values are from session instructions and creator acceptance, pending verification against latest files and Inspector values.
+
+## Architecture and data cleaning
+
+The original player script had reached 2,404 lines. Extracting shared input buffering and transition decisions reduces duplication and separates combat rules from the character's physical implementation.
+
+- Runtime component: `res://Scripts/Combat/combat_logic.gd`, class `CombatLogic`. A distinct instance per combatant; no global mutable combat state.
+- Shared rule layer: abstract attack/dodge intent, timestamps/hold duration, release tracking, confirmed-hit state, eligibility and transition decision, blocked-slash recovery, contextual precision timing. Group under **FREE-FORM TRANSITIONS** and a subordinate blocked-slash recovery section.
+- Player adapter: controller polling, sprite frames/direction, actual movement, hitbox/damage callbacks, animation changes, execution of returned decisions, and existing attacks/dodges. Minimal connections remain in the player; moving every action into combat logic would couple it to Romulus.
+- Future enemy AI supplies its own attack/dodge intent and combat context; it does not read the player's controller. Enemies are not yet wired to this component.
+- Consolidated the scattered experimental buffer state and stale recovery restrictions; removed obsolete recoil-lock/buffer-fraction/quickstep-window declarations in an intermediate reviewed refactor. Keep existing core recovery and original chain timing, rather than deleting intentional commitment.
+- Corrected reverse context propagation to the slash evaluator rather than passing it to the unrelated buffer resolver. Preserved existing guard-pressure priority before free-form dispatch.
+- Use dedicated `slash_blocked_up/down/left/right` poses (single frames) rather than reusing `deflect_*` animation names: stance deflections and blocked attacks are different states.
+- Blocked recovery reviewed settings: 0.45 s total, 0.45 s buffered roll-release tolerance and 0.15 s hold threshold. The ordinary buffered roll has its own release tolerance (0.10 s in the reviewed component). Final uploaded source/Inspector remains authoritative.
+
+## Validation and scope
+
+- Creator confirmed regular chain loop, first slash transitions, blocked-slash defensive buffer, reverse hold transition and tightened precision timing during local iterative testing.
+- Intermediate component/script versions were checked with Godot 4.8 synthetic fixtures; these tests do not validate the final manually edited scripts, real sprite assets or every in-game interaction.
+- Final source checkpoint is pending the latest `combat_logic.gd`, `player.gd`, and `Player.tscn`. Prior third-input version is superseded and must not be labelled final.
+- [Video evidence and upload slots](README.md#gameplay-videos--session-1). No footage published yet.
+
+## Next scope
+
+Design normal thrust and skewer transitions individually, decide what can chain and which states must persist. Do not implement universal resets or combo priming before the basic three-hit combo milestone.
