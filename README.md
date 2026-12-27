@@ -511,6 +511,19 @@ https://github.com/user-attachments/assets/c84c1cfd-11a7-4d91-bb3d-dda1bca37156
 
 [Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md) · [Problem-solving log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md) · [Video evidence index](docs/VIDEO_EVIDENCE_INDEX.md)
 
+## Moveset Refinement & Free-Form Combat
+
+**In development — follows the verified [Core Moveset V1.0 checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/caaa6b08bc160fc563bd18564eaa036c77df549b).**
+
+Refinement and free-form transitions are one milestone. The goal is to connect the existing moves without making attack commitment, defensive endurance or enemy punish windows meaningless. Each session will be recorded below with its implemented changes, accepted transition/reset rules, local test results and gameplay demonstration links. Failed experiments and fixes will also be recorded in the [cumulative problem-solving log](docs/ROMULUS_PROBLEM_SOLVING_LOG.md); approved rules go into the [Development Bible](docs/ROMULUS_DEVELOPMENT_BIBLE.md), and published footage into the [video evidence index](docs/VIDEO_EVIDENCE_INDEX.md).
+
+- Determine which moves may chain, when transitions open, and which state consequences must persist rather than reset.
+- Refine animation, recovery, input handling and hit timing together as needed.
+- Preserve the accepted core moveset unless a deliberate, tested refinement supersedes it.
+- After free-form integration, implement the basic three-hit string and combo priming as the next milestone.
+
+**Session status:** Planning started. No refinement changes or new videos have been implemented yet.
+
 ## What is implemented?
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
