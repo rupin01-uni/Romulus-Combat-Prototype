@@ -522,7 +522,16 @@ Refinement and free-form transitions are one milestone. The goal is to connect t
 - Preserve the accepted core moveset unless a deliberate, tested refinement supersedes it.
 - After free-form integration, implement the basic three-hit string and combo priming as the next milestone.
 
-**Session status:** Planning started. No refinement changes or new videos have been implemented yet.
+**Session 1 — 27 December 2026: first chaining sequence complete (creator-accepted locally).**
+
+- Confirmed standalone slash and chained reverse can branch to thrust preparation, normal skewer, precision release, quickstep or dive roll. Hold the reverse slash's initiating Square input to branch; regular taps preserve the original chain loop.
+- Both slash transitions use a contextual precision release window of **0.75–1.05 seconds**; the neutral window remains **0.80–0.95 seconds**.
+- A blocked standalone slash commits Romulus to recoil and a locked reaction, but Circle can be buffered throughout it. No movement or attack cancels the pose; the dodge begins when recovery finishes.
+- Modular refactor: reusable combat rule component, character-specific execution retained in player script. Future enemies can provide their own intents; they are not connected yet.
+
+**[Free Form Combat — session videos and upload slots](Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-1)** · [Free Form Logic and data cleaning](Game%20Logic/Combat/Free%20Form%20Combat/Free%20Form%20Logic.md) · [Combat logic source checkpoint](Game%20Logic/Combat/Free%20Form%20Combat/Code/README.md)
+
+The latest creator-tested scripts and new footage are pending upload. Next: design normal thrust/skewer transitions.
 
 ## What is implemented?
 
