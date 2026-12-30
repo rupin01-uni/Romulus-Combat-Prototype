@@ -533,7 +533,21 @@ Refinement and free-form transitions are one milestone. The goal is to connect t
 
 [27 December free-form Session 1 actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/d0db3e273675c8105790f224b218d2ca6a2ab6e3). All three newly uploaded files match their committed Git blob hashes; existing project settings and training-dummy source also match the previously supplied files. Godot 4.8 headless syntax checks passed for the player, combat component and dummy; 33/33 targeted component checks passed for confirmed-hit transitions, reverse initiating hold and tap, chain preservation, precision timing and context consumption, separate instances, and blocked-slash dodge buffering. The four new blocked-slash animation poses are single-frame, non-looping at 5 FPS. The creator tested the actual game locally; the licensed sprite art and full playable scene were not independently run. All seven gameplay video attachment URLs are present under their corresponding headings in the Free Form Combat README. Link placement verified; video playback and contents were not independently reviewed. Next: design normal thrust/skewer transitions.
 
+### Session 2 — Defensive movement refinement (30 December 2026)
+
+**Creator-accepted:** faster-feeling Circle arbitration with immediate movement lock, fixed preparation facing, independently selected dive direction, improved long-distance dive and impact shake, vulnerable four-direction double body roll with deceleration/seated recovery, and direct body-roll escape from third-deflection disorientation.
+
+**[UPLOAD TODAY'S VIDEOS HERE — Session 2 gameplay recordings](Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2)**
+
+[Technical rules](Game%20Logic/Combat/Free%20Form%20Combat/Free%20Form%20Logic.md#session-2--defensive-movement-refinement--stagger-escape-30-december-2026) · [Complete mechanics list (names only)](docs/ROMULUS_MECHANICS_LIST.md) · [Generated player code reference](Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd)
+
+Verified actual runtime source remains the 27 December checkpoint pending matching creator-exported player script and scene; new code preserved separately. Today's video uploads are pending.
+
 ## What is implemented?
+
+**[Complete mechanics list](docs/ROMULUS_MECHANICS_LIST.md)**
+
+- **Defensive refinements (30 December):** immediate Circle input lock, four-direction prep-facing lock and independently aimed dive, stronger ground-impact animation, second-tap body roll, and body-roll escape after third deflection. No new i-frames on quickstep or body roll. Creator-accepted; source sync pending.
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
 - **Two-hit sword chains:** overhead (10 damage) → reverse (18 damage). Correctly timed inputs allow continued chaining.
