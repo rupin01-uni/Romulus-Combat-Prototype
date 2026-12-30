@@ -541,7 +541,7 @@ Refinement and free-form transitions are one milestone. The goal is to connect t
 
 [Technical rules](Game%20Logic/Combat/Free%20Form%20Combat/Free%20Form%20Logic.md#session-2--defensive-movement-refinement--stagger-escape-30-december-2026) · [Complete mechanics list (names only)](docs/ROMULUS_MECHANICS_LIST.md) · [Generated player code reference](Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd)
 
-Verified actual runtime source remains the 27 December checkpoint pending matching creator-exported player script and scene; new code preserved separately. Today's video uploads are pending.
+Verified actual runtime source remains the 27 December checkpoint pending matching creator-exported player script and scene; new code preserved separately. Four creator-selected videos are pending GitHub upload; duplicate planned demonstrations have been removed from the upload list.
 
 ## What is implemented?
 
