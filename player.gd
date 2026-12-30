@@ -58,10 +58,12 @@ var jump_attack_direct_targets: Array[Node2D] = []
 var quickstep_recovery_timer: float = 0.0
 var quickstep_obstructed: bool = false
 # Tap Circle for a quickstep; hold Circle for dodge preparation.
-@export var dodge_hold_threshold: float = 0.20
+@export var dodge_hold_threshold: float = 0.25
 var dodge_hold_timer: float = 0.0
 var dodge_input_pending: bool = false
 var dodge_requested_direction: Vector2 = Vector2.ZERO
+# Remember facing from the initial Circle press, before movement changes it.
+var dodge_press_facing: String = ""
 
 # Committed stationary dodge preparation, with a brief visual readiness signal.
 var is_dodge_preparing: bool = false
@@ -71,14 +73,19 @@ var dodge_prepare_direction: String = "down"
 var dodge_prepare_shake_timer: float = 0.0
 
 # Four-direction dive roll. Initial frames grant invulnerability only while travelling.
-@export var dodge_roll_distance: float = 160.0
-@export var dodge_roll_duration: float = 0.24
+# Total distance covered during the dive roll.
+@export var dodge_roll_distance: float = 450.0
+
+# Percentage of total distance covered during the initial dive.
+# The remaining distance is covered during the ground tumble.
+@export_range(0.1, 0.9, 0.01) var dodge_roll_dive_distance_fraction: float = 0.2566667
+@export var dodge_roll_duration: float = 0.45
 @export var dodge_roll_iframe_duration: float = 0.10
-@export var dodge_roll_hop_height: float = 4.0
+@export var dodge_roll_hop_height: float = 14.0
 @export var dodge_roll_landing_duration: float = 0.25
 # Preserve the approved horizontal dive and grounded landing choreography.
-@export_range(0.1, 0.8, 0.01) var dodge_roll_dive_fraction: float = 0.50
-@export var dodge_roll_tumble_sink: float = 6.0
+@export_range(0.1, 0.8, 0.01) var dodge_roll_dive_fraction: float = 0.44444
+@export var dodge_roll_tumble_sink: float = 18.0
 @export var dodge_roll_landing_sink: float = 3.0
 var is_dodge_rolling: bool = false
 var dodge_roll_elapsed: float = 0.0
@@ -93,6 +100,48 @@ var is_quickstepping: bool = false
 var quickstep_timer: float = 0.0
 var quickstep_direction: Vector2 = Vector2.ZERO
 var quickstep_start_position: Vector2 = Vector2.ZERO
+# ==================================================
+# BODY ROLL — SECOND QUICKSTEP
+# ==================================================
+
+# Physical movement and grounded animation settings.
+@export var body_roll_distance: float = 150.0
+# Give the first rotation a controlled pace and the second a slower finish.
+@export var body_roll_duration: float = 0.64
+@export_range(0.1, 0.9, 0.01) var body_roll_first_time_fraction: float = 0.3375
+@export_range(0.1, 0.9, 0.01) var body_roll_first_distance_fraction: float = 0.60
+@export var body_roll_ground_sink: float = 12.0
+@export var body_roll_recovery_duration: float = 0.30
+
+# Visual depth and impact feedback during grounded rolling only.
+@export_range(0.1, 1.0, 0.01) var body_roll_scale_factor: float = 0.92
+@export_range(0.0, 1.0, 0.01) var body_roll_darkness: float = 0.82
+@export var body_roll_shake_strength: float = 12.0
+@export var body_roll_shake_duration: float = 0.12
+
+# Keep the original sprite transform and tint for exact restoration.
+var body_roll_original_scale: Vector2 = Vector2.ONE
+var body_roll_original_tint: Color = Color.WHITE
+
+# Tracks active body roll movement and recovery.
+var is_body_rolling: bool = false
+var body_roll_elapsed: float = 0.0
+var body_roll_direction: Vector2 = Vector2.ZERO
+var body_roll_floor_y: float = 0.0
+
+# Buffers the second Circle tap during the initial quickstep.
+var body_roll_input_pending: bool = false
+var body_roll_input_buffered: bool = false
+var body_roll_hold_timer: float = 0.0
+var body_roll_requested_direction: Vector2 = Vector2.ZERO
+# Allow a second Circle tap shortly after quickstep recovery.
+@export var body_roll_chain_window: float = 0.30
+
+# Remaining time to continue the quickstep sequence.
+var body_roll_chain_timer: float = 0.0
+
+# Remember whether a new Circle input belongs to the second dodge.
+var body_roll_followup_pending: bool = false
 
 # Tracks the hold-and-release thrust attack.
 var thrust_hold_timer: float = 0.0
@@ -144,6 +193,8 @@ var counter_travel_direction: Vector2 = Vector2.ZERO
 var counter_collision_exception: bool = false
 
 @export var disorientation_duration: float = 1.20
+# Minimum committed stagger before a buffered body roll is allowed.
+@export var disorientation_body_roll_lock: float = 0.12
 var disorientation_timer: float = 0.0
 
 
@@ -256,6 +307,15 @@ func _ready() -> void:
 
 # Controls movement, attacks, combos and recovery.
 func _physics_process(delta: float) -> void:
+	# Gradually close the secondary dodge continuation window.
+	body_roll_chain_timer = maxf(body_roll_chain_timer - delta, 0.0)
+
+	# Body roll owns movement, animation and recovery until it finishes.
+	# Without this branch the sprite stays horizontal while neutral movement runs.
+	if is_body_rolling:
+		update_body_roll(delta)
+		return
+
 	# Blocked-slash recovery permits only movement and authorised dodges.
 	if combat_logic.blocked_slash_active:
 		update_blocked_slash_recovery(delta)
@@ -278,8 +338,9 @@ func _physics_process(delta: float) -> void:
 		update_precision_counter(delta)
 		return
 
-	# Continue an already-started neutral quickstep, never cancel a combat action.
+	# Accept a second Circle tap throughout quickstep travel and recovery.
 	if is_quickstepping:
+		buffer_body_roll_input(delta)
 		update_quickstep(delta)
 		return
 
@@ -348,11 +409,9 @@ func _physics_process(delta: float) -> void:
 			end_chain_pressure()
 			notify_enemies_guard()
 
-	# Hold the disorientation pose until the future dodge recovery.
+	# Third deflection permits only a direct, vulnerable body-roll escape.
 	if is_disoriented:
-		disorientation_timer = maxf(disorientation_timer - delta, 0.0)
-		velocity = block_recoil_velocity
-		move_and_slide()
+		update_disorientation(delta)
 		return
 
 	# Defensive stance re-entry.
@@ -656,7 +715,7 @@ func _on_animation_finished() -> void:
 	# Jump and dodge timing is mechanical, independent of the sprite's FPS.
 	if is_jumping or is_jump_attacking:
 		return
-	if is_quickstepping or is_dodge_preparing or is_dodge_rolling:
+	if is_quickstepping or is_dodge_preparing or is_dodge_rolling or is_body_rolling:
 		return
 
 	if is_countering:
@@ -898,6 +957,9 @@ func take_damage(amount: int, damage_type: String = "melee") -> void:
 		print("Precision thrust — melee damage avoided!")
 		return
 	if is_disoriented and amount > 0:
+		# The existing damage recovery cancels any unspent escape input.
+		reset_body_roll_buffer()
+		clear_dodge_input()
 		is_disoriented = false
 		disorientation_timer = 0.0
 		stance_deflection_count = 0
@@ -1285,8 +1347,11 @@ func handle_stance_deflection(attacker: Node2D) -> void:
 	block_recoil_velocity *= 0.5
 
 	if stance_deflection_count >= MAX_STANCE_DEFLECTIONS:
+		# Start a fresh escape window, never inherit a previous quickstep.
+		reset_body_roll_buffer()
+		clear_dodge_input()
 		is_disoriented = true
-		disorientation_timer = disorientation_duration
+		disorientation_timer = maxf(disorientation_duration, 0.0)
 		sprite.play("disoriented_" + thrust_direction)
 		print("Romulus is disoriented!")
 	else:
@@ -1302,6 +1367,41 @@ func handle_stance_deflection(attacker: Node2D) -> void:
 		else:
 			counter_target = null
 		print("Deflection: ", stance_deflection_count)
+
+# Maintain committed third-deflection stagger and accept a single Circle tap.
+func update_disorientation(delta: float) -> void:
+	disorientation_timer = maxf(disorientation_timer - delta, 0.0)
+
+	# Reuse body-roll tap/hold arbitration. Without stick input, retreat
+	# directly away from the stance direction, not the last quickstep.
+	buffer_body_roll_input(delta, -get_thrust_direction_vector())
+
+	# The initial stagger always plays, even if the player taps immediately.
+	var total: float = maxf(disorientation_duration, 0.0)
+	var initial_lock: float = clampf(disorientation_body_roll_lock, 0.0, total)
+	var elapsed: float = total - disorientation_timer
+	if body_roll_input_buffered and elapsed + 0.00001 >= initial_lock:
+		var direction: Vector2 = body_roll_requested_direction
+		# Validate the existing five-frame body roll before clearing stagger.
+		if start_body_roll(direction):
+			is_disoriented = false
+			disorientation_timer = 0.0
+			stance_deflection_count = 0
+			deflection_reentry_timer = 0.0
+			deflection_square_released = false
+			thrust_stagger_timer = 0.0
+			block_recoil_velocity = Vector2.ZERO
+			close_deflection_pose()
+			print("Third deflection — escaped by body roll!")
+			return
+
+		# Failed animation validation leaves Romulus disoriented, able to retry.
+		reset_body_roll_buffer()
+
+	# Neither walking nor any other action may bypass the disorientation.
+	velocity = block_recoil_velocity
+	move_and_slide()
+
 
 # End the visible recovery and its normal counter opportunity without
 # resetting the deflection sequence or its separate stance re-entry window.
@@ -1472,6 +1572,7 @@ func can_start_quickstep() -> bool:
 		(sprite.animation.begins_with("idle_") or sprite.animation.begins_with("walk_"))
 		and not is_countering
 		and not is_quickstepping
+		and not is_body_rolling
 		and not is_jumping
 		and not is_jump_attacking
 		and not is_dodge_preparing
@@ -1494,14 +1595,19 @@ func can_start_quickstep() -> bool:
 	)
 
 
-# Discard pending taps when neutral is lost.
+# Clear dodge input and secondary dodge continuation states.
 func clear_dodge_input() -> void:
 	dodge_input_pending = false
 	dodge_hold_timer = 0.0
 	dodge_requested_direction = Vector2.ZERO
+	dodge_press_facing = ""
+
+	# Prevent stale secondary dodge inputs from carrying into other actions.
+	body_roll_followup_pending = false
+	body_roll_chain_timer = 0.0
 
 
-# Circle tap/hold arbitration, with no precision-release requirement.
+# Distinguish quickstep, secondary body roll and dive roll inputs.
 func process_dodge_input(delta: float, direction: Vector2) -> bool:
 	if not can_start_quickstep():
 		clear_dodge_input()
@@ -1512,21 +1618,69 @@ func process_dodge_input(delta: float, direction: Vector2) -> bool:
 		dodge_hold_timer = 0.0
 		dodge_requested_direction = Vector2.ZERO
 
+		# Preserve facing immediately when Circle is pressed.
+		dodge_press_facing = facing_direction
+
+		# NEW: Determine whether this is a secondary dodge input.
+		body_roll_followup_pending = body_roll_chain_timer > 0.0
+
+		# Default to the previous quickstep direction without analogue input.
+		if body_roll_followup_pending:
+			dodge_requested_direction = quickstep_direction
+
+		# Consume the continuation window.
+		body_roll_chain_timer = 0.0
+
 	if not dodge_input_pending:
 		return false
 
+	# Independently select the requested dodge direction.
 	if direction.length() > 0.2:
 		dodge_requested_direction = direction
 
 	if Input.is_action_pressed("dodge"):
 		dodge_hold_timer += delta
+
 		if dodge_hold_timer >= dodge_hold_threshold:
+			var initial_facing: String = dodge_press_facing
+			var requested_direction: Vector2 = dodge_requested_direction
+
+			# A deliberate hold always selects regular dive roll preparation.
 			clear_dodge_input()
-			return start_dodge_preparation()
+
+			if initial_facing != "":
+				facing_direction = initial_facing
+
+			if not start_dodge_preparation():
+				return false
+
+			# Preserve independent directional selection during preparation.
+			if requested_direction.length() > 0.2:
+				if absf(requested_direction.x) > absf(requested_direction.y):
+					dodge_prepare_direction = "right" if requested_direction.x > 0.0 else "left"
+				else:
+					dodge_prepare_direction = "down" if requested_direction.y > 0.0 else "up"
+
+			return true
+
+		# Preserve immediate movement lock during tap or hold detection.
+		velocity = Vector2.ZERO
+		sprite.play("idle_" + facing_direction)
+		return true
 
 	if Input.is_action_just_released("dodge"):
+		# Store the intended action before clearing the input state.
 		var requested_direction: Vector2 = dodge_requested_direction
+		var execute_body_roll: bool = body_roll_followup_pending
+
 		clear_dodge_input()
+
+		# NEW: A second tap within the continuation window selects body roll.
+		if execute_body_roll:
+			if start_body_roll(requested_direction):
+				return true
+
+		# Otherwise perform the regular quickstep.
 		return start_quickstep(requested_direction)
 
 	return false
@@ -1591,6 +1745,10 @@ func start_quickstep(direction: Vector2, recovery_escape: bool = false) -> bool:
 	quickstep_timer = maxf(quickstep_duration, 0.01)
 	quickstep_recovery_timer = 0.0
 	quickstep_obstructed = false
+	# Each new quickstep starts with a clean secondary dodge buffer.
+	reset_body_roll_buffer()
+	body_roll_chain_timer = 0.0
+	body_roll_followup_pending = false
 	is_quickstepping = true
 	velocity = Vector2.ZERO
 	sprite.position = Vector2.ZERO
@@ -1603,16 +1761,86 @@ func start_quickstep(direction: Vector2, recovery_escape: bool = false) -> bool:
 	print("Quickstep started: ", quickstep_direction, " from ", quickstep_start_position)
 	return true
 
+# Clear the shared body-roll buffer without changing normal dodge input.
+func reset_body_roll_buffer() -> void:
+	body_roll_input_pending = false
+	body_roll_input_buffered = false
+	body_roll_hold_timer = 0.0
+	body_roll_requested_direction = Vector2.ZERO
 
-# Move the body with collisions; lift only the sprite to create a small hop.
-func update_quickstep(delta: float) -> void:
-	# Retain the accepted brief landing pose before restoring controls.
-	if quickstep_timer <= 0.0:
-		quickstep_recovery_timer -= delta
-		if quickstep_recovery_timer <= 0.0:
-			finish_quickstep(quickstep_obstructed)
+
+# Register a short Circle tap from a quickstep or a third-deflection stagger.
+func buffer_body_roll_input(delta: float, fallback_direction: Vector2 = Vector2.ZERO) -> void:
+	# Only one additional dodge or stagger escape may be buffered.
+	if body_roll_input_buffered:
 		return
 
+	var direction: Vector2 = Input.get_vector(
+		"ui_left",
+		"ui_right",
+		"ui_up",
+		"ui_down"
+	)
+
+	# Begin detecting the second Circle input.
+	if Input.is_action_just_pressed("dodge"):
+		body_roll_input_pending = true
+		body_roll_hold_timer = 0.0
+
+		# Quickstep defaults to its prior travel; stagger supplies a retreat.
+		body_roll_requested_direction = fallback_direction if fallback_direction.length() > 0.2 else quickstep_direction
+
+	if not body_roll_input_pending:
+		return
+
+	# Allow the second dodge to use an independent direction.
+	if direction.length() > 0.2:
+		body_roll_requested_direction = direction
+
+	if Input.is_action_pressed("dodge"):
+		body_roll_hold_timer += delta
+
+	# Only a short tap authorises the secondary body roll.
+	if Input.is_action_just_released("dodge"):
+		body_roll_input_pending = false
+
+		# Validate the requested direction before interrupting the first quickstep.
+		var suffix: String = get_body_roll_direction_name(body_roll_requested_direction)
+		if (
+			body_roll_hold_timer < dodge_hold_threshold
+			and suffix != ""
+			and has_dodge_frames("body_roll_" + suffix, 5)
+		):
+			body_roll_input_buffered = true
+			print("Body roll buffered!")
+
+		body_roll_hold_timer = 0.0
+		
+# Advance the quickstep and allow an immediate secondary body roll.
+func update_quickstep(delta: float) -> void:
+
+	# A confirmed second Circle tap immediately begins the body roll.
+	if body_roll_input_buffered:
+		finish_quickstep(quickstep_obstructed)
+		return
+
+	# Handle quickstep landing recovery.
+	if quickstep_timer <= 0.0:
+		quickstep_recovery_timer -= delta
+
+		if quickstep_recovery_timer <= 0.0:
+
+			# Do not discard a second Circle input that is still
+			# being classified as a tap or hold.
+			if body_roll_input_pending:
+				if body_roll_hold_timer < dodge_hold_threshold:
+					return
+
+			finish_quickstep(quickstep_obstructed)
+
+		return
+
+	# Preserve the existing quickstep movement.
 	var duration: float = maxf(quickstep_duration, 0.01)
 	var step_time: float = minf(delta, quickstep_timer)
 	var step_speed: float = maxf(quickstep_distance, 0.0) / duration
@@ -1622,10 +1850,17 @@ func update_quickstep(delta: float) -> void:
 	)
 
 	quickstep_timer = maxf(quickstep_timer - step_time, 0.0)
-	var progress: float = clampf(1.0 - quickstep_timer / duration, 0.0, 1.0)
+
+	# Preserve the original quickstep hop.
+	var progress: float = clampf(
+		1.0 - quickstep_timer / duration,
+		0.0,
+		1.0
+	)
+
 	sprite.position.y = -sin(progress * PI) * quickstep_hop_height
 
-	# A physical obstruction ends the dodge; never phase through an enemy.
+	# Finish physical movement when time expires or an obstacle is hit.
 	if collision != null or quickstep_timer <= 0.00001:
 		quickstep_timer = 0.0
 		quickstep_recovery_timer = maxf(quickstep_recovery_duration, 0.0)
@@ -1634,21 +1869,242 @@ func update_quickstep(delta: float) -> void:
 		sprite.position = Vector2.ZERO
 
 
-# Landing keeps the facing of the backstep pose until normal movement resumes.
+# Finish the initial quickstep and allow a secondary dodge.
 func finish_quickstep(obstructed: bool) -> void:
 	is_quickstepping = false
 	quickstep_timer = 0.0
 	velocity = Vector2.ZERO
 	sprite.position = Vector2.ZERO
 	sprite.play("idle_" + facing_direction)
+
 	print("Quickstep distance: ", global_position.distance_to(quickstep_start_position))
+
 	if obstructed:
 		print("Quickstep obstructed!")
 
+	# Preserve the second tap and its independently selected direction.
+	var execute_body_roll: bool = body_roll_input_buffered
+	var requested_direction: Vector2 = body_roll_requested_direction
+
+	# Consume the buffered input.
+	reset_body_roll_buffer()
+	body_roll_chain_timer = 0.0
+
+	# Immediately execute an already buffered body roll.
+	if execute_body_roll:
+		if start_body_roll(requested_direction):
+			return
+
+	# NEW: Allow a second tap even after returning to neutral.
+	body_roll_chain_timer = body_roll_chain_window
+
+# Convert the independently selected input to one of four cardinal directions.
+func get_body_roll_direction_name(direction: Vector2) -> String:
+	if direction.length() <= 0.2:
+		return ""
+	if absf(direction.x) > absf(direction.y):
+		return "right" if direction.x > 0.0 else "left"
+	return "down" if direction.y > 0.0 else "up"
+
+
+# Start the secondary quickstep as a grounded body roll in all four directions.
+func start_body_roll(direction: Vector2) -> bool:
+	if is_body_rolling:
+		return false
+	var suffix: String = get_body_roll_direction_name(direction)
+	if suffix == "":
+		return false
+
+	var animation_name: String = "body_roll_" + suffix
+
+	# Ensure all four rolling frames and recovery frame exist.
+	if not has_dodge_frames(animation_name, 5):
+		return false
+
+	# Store the original appearance before scaling or tinting the body roll.
+	body_roll_original_scale = sprite.scale
+	body_roll_original_tint = sprite.self_modulate
+
+	# Store the original ground alignment before changing sprites.
+	body_roll_floor_y = sprite.position.y + dodge_pose_bottom(
+		str(sprite.animation), sprite.frame, 0.0
+	)
+
+	# Consume the chain or stagger escape before starting the body roll.
+	clear_dodge_input()
+	reset_body_roll_buffer()
+	is_body_rolling = true
+	body_roll_elapsed = 0.0
+	velocity = Vector2.ZERO
+
+	# Travel direction and mechanical facing are perpendicular.
+	# The facing stays locked throughout both rotations and seated recovery.
+	match suffix:
+		"right":
+			body_roll_direction = Vector2.RIGHT
+			facing_direction = "down"
+		"left":
+			body_roll_direction = Vector2.LEFT
+			facing_direction = "up"
+		"up":
+			body_roll_direction = Vector2.UP
+			facing_direction = "right"
+		"down":
+			body_roll_direction = Vector2.DOWN
+			facing_direction = "left"
+
+	sprite.play(animation_name)
+	sprite.pause()
+
+	# Immediately assume the grounded horizontal pose.
+	set_body_roll_pose(0)
+
+	print("Body roll started: ", suffix, " | Facing: ", facing_direction)
+	return true
+
+
+# Control sprite orientation independently of physical movement.
+func set_body_roll_pose(frame_index: int) -> void:
+	sprite.set_frame_and_progress(frame_index, 0.0)
+
+	if frame_index < 4:
+		# Keep both alternating sprites in the same head orientation.
+		# A 0-degree sprite points head-up; positive quarter-turn points right.
+		if body_roll_direction == Vector2.RIGHT:
+			sprite.rotation = PI
+		elif body_roll_direction == Vector2.LEFT:
+			sprite.rotation = 0.0
+		elif body_roll_direction == Vector2.UP:
+			sprite.rotation = PI * 0.5
+		else:
+			sprite.rotation = -PI * 0.5
+		# A smaller, darker sprite suggests a body closer to the ground.
+		sprite.scale = body_roll_original_scale * clampf(body_roll_scale_factor, 0.1, 1.0)
+		var shade: float = clampf(body_roll_darkness, 0.0, 1.0)
+		# Use self_modulate so the existing red damage flash remains independent.
+		sprite.self_modulate = body_roll_original_tint * Color(shade, shade, shade, 1.0)
+	else:
+		# Restore the upright seated pose and appearance on frame 4.
+		sprite.rotation = 0.0
+		sprite.scale = body_roll_original_scale
+		sprite.self_modulate = body_roll_original_tint
+
+	# Align using the current scaled silhouette; never resize the collision body.
+	var bottom: float = dodge_pose_bottom(
+		str(sprite.animation),
+		frame_index,
+		sprite.rotation
+	)
+
+	sprite.position = Vector2(0.0, body_roll_floor_y - bottom)
+
+	if frame_index < 4:
+		# The entire rolling phase remains below the original foot plane.
+		sprite.position.y += body_roll_ground_sink
+
+		# Two contact pulses: one per rotation, not one per sprite frame.
+		# Derive the pulse from elapsed time, so it never changes travel or recovery.
+		var duration: float = maxf(body_roll_duration, 0.01)
+		var first_duration: float = duration * clampf(body_roll_first_time_fraction, 0.1, 0.9)
+		# Restart the contact pulse exactly at the beginning of each rotation.
+		var contact_time: float = body_roll_elapsed
+		var cycle_duration: float = first_duration
+		if body_roll_elapsed >= first_duration:
+			contact_time -= first_duration
+			cycle_duration = duration - first_duration
+		var shake_duration: float = minf(maxf(body_roll_shake_duration, 0.0), cycle_duration)
+		if shake_duration > 0.0 and contact_time < shake_duration:
+			var shake_progress: float = contact_time / shake_duration
+			var shake: float = cos(shake_progress * TAU) * body_roll_shake_strength * (1.0 - shake_progress)
+			sprite.position.y += shake
+
+
+# Advance grounded movement and manually control animation frames.
+func update_body_roll(delta: float) -> void:
+	var duration: float = maxf(body_roll_duration, 0.01)
+
+	# Frame 4: committed stationary recovery.
+	if body_roll_elapsed >= duration:
+		body_roll_elapsed += delta
+
+		if body_roll_elapsed >= duration + body_roll_recovery_duration:
+			finish_body_roll()
+
+		return
+
+	# First rotation carries more momentum, second rotation covers less
+	# distance over a longer time. The two distances still sum to the total.
+	var first_duration: float = duration * clampf(body_roll_first_time_fraction, 0.1, 0.9)
+	var first_distance: float = maxf(body_roll_distance, 0.0) * clampf(body_roll_first_distance_fraction, 0.0, 1.0)
+	var second_distance: float = maxf(body_roll_distance, 0.0) - first_distance
+	var step_time: float = minf(delta, duration - body_roll_elapsed)
+
+	# Integrate the exact distance on each side of the phase boundary.
+	var first_time: float = clampf(first_duration - body_roll_elapsed, 0.0, step_time)
+	var second_time: float = step_time - first_time
+	var travel_distance: float = (
+		first_distance / first_duration * first_time
+		+ second_distance / (duration - first_duration) * second_time
+	)
+	var collision = move_and_collide(body_roll_direction * travel_distance)
+	body_roll_elapsed += step_time
+
+	var progress: float = clampf(body_roll_elapsed / duration, 0.0, 1.0)
+	# Allocate two sprite frames to each rotation, using independent timings.
+	var rolling_frame: int
+	if body_roll_elapsed < first_duration:
+		rolling_frame = mini(int(body_roll_elapsed / first_duration * 2.0), 1)
+	else:
+		var second_progress: float = (body_roll_elapsed - first_duration) / (duration - first_duration)
+		rolling_frame = 2 + mini(int(second_progress * 2.0), 1)
+
+	set_body_roll_pose(rolling_frame)
+
+	# Finish travel when the duration ends or an obstacle is encountered.
+	if progress >= 0.9999 or collision != null:
+		body_roll_elapsed = duration
+		velocity = Vector2.ZERO
+		set_body_roll_pose(4)
+
+
+# Restore neutral controls after the body roll recovery.
+func finish_body_roll() -> void:
+	is_body_rolling = false
+	body_roll_elapsed = 0.0
+	# No secondary dodge is carried across the committed recovery.
+	clear_dodge_input()
+	velocity = Vector2.ZERO
+
+	# Restore the normal upright sprite even if recovery is ended early.
+	sprite.rotation = 0.0
+	sprite.position = Vector2.ZERO
+	sprite.scale = body_roll_original_scale
+	sprite.self_modulate = body_roll_original_tint
+
+	# Maintain the perpendicular facing selected at the start of the body roll.
+	sprite.play("idle_" + facing_direction)
+
+	print("Body roll complete!")
+	
 # Start a stationary, vulnerable dodge preparation stance.
 func start_dodge_preparation() -> bool:
+	# Keep the default roll direction independent of the preparation art.
 	dodge_prepare_direction = facing_direction
-	var animation_name: String = "dodge_prepare_" + dodge_prepare_direction
+
+	# The existing preparation animations are named for the opposite
+	# travel direction: dodge_prepare_left visually faces right.
+	var pose_direction: String = facing_direction
+	match facing_direction:
+		"right":
+			pose_direction = "left"
+		"left":
+			pose_direction = "right"
+		"up":
+			pose_direction = "down"
+		"down":
+			pose_direction = "up"
+
+	var animation_name: String = "dodge_prepare_" + pose_direction
 	if not has_dodge_frames(animation_name, 1):
 		return false
 
@@ -1665,37 +2121,29 @@ func start_dodge_preparation() -> bool:
 	return true
 
 
-# Keep the current accepted preparation behavior: facing can change, body cannot.
-# Separating preparation pose from release direction is deferred until refinement.
+# Lock the preparation pose while independently selecting roll travel.
 func update_dodge_preparation(delta: float) -> void:
 	velocity = Vector2.ZERO
 	var direction: Vector2 = Input.get_vector(
 		"ui_left", "ui_right", "ui_up", "ui_down"
 	)
 
+	# Store the selected roll direction, but leave facing and the sprite
+	# unchanged. A neutral stick retains the last valid choice.
 	if direction.length() > 0.2:
-		var requested_facing: String
 		if absf(direction.x) > absf(direction.y):
-			requested_facing = "right" if direction.x > 0.0 else "left"
+			dodge_prepare_direction = "right" if direction.x > 0.0 else "left"
 		else:
-			requested_facing = "down" if direction.y > 0.0 else "up"
+			dodge_prepare_direction = "down" if direction.y > 0.0 else "up"
 
-		var animation_name: String = "dodge_prepare_" + requested_facing
-		if animation_name != sprite.animation and has_dodge_frames(animation_name, 1):
-			dodge_prepare_direction = requested_facing
-			facing_direction = requested_facing
-			sprite.play(animation_name)
-			sprite.set_frame_and_progress(0, 0.0)
-			sprite.pause()
-
-	# Readiness shake affects only the visual sprite and triggers once per hold.
+	# The ready shake is visual only and triggers once per hold.
 	if dodge_prepare_shake_timer > 0.0:
 		dodge_prepare_shake_timer = maxf(dodge_prepare_shake_timer - delta, 0.0)
 		sprite.position = Vector2(randf_range(-dodge_prepare_shake_strength, dodge_prepare_shake_strength), 0.0)
 	else:
 		sprite.position = Vector2.ZERO
 
-	# Release begins a roll in the currently selected preparation direction.
+	# Only the actual roll updates facing and selects its travel animation.
 	if not Input.is_action_pressed("dodge"):
 		if start_dodge_roll():
 			return
@@ -1794,7 +2242,7 @@ func dodge_roll_initial_angle() -> float:
 	return 0.0
 
 
-# Begin a roll in the selected preparation direction.
+# Begin a roll in the selected travel direction, independent of the ready pose.
 func start_dodge_roll() -> bool:
 	if not is_dodge_preparing:
 		return false
@@ -1842,51 +2290,102 @@ func start_dodge_roll() -> bool:
 	return true
 
 
-# Three visual phases: launch, grounded tumble, kneeling recovery.
-# Side rolls mirror the approved rightward choreography. Up/down use the
-# opposite-facing middle frame upside down, without a sideways somersault.
+# Three visual phases: dive, accelerated tumble and kneeling recovery.
 func update_dodge_roll(delta: float) -> void:
 	var duration: float = maxf(dodge_roll_duration, 0.01)
 
-	# Frame 2: hold the kneeling pose, vulnerable and stationary, then neutral.
+	# Frame 2: preserve stationary, vulnerable landing recovery.
 	if dodge_roll_elapsed >= duration:
 		dodge_roll_elapsed += delta
 		if dodge_roll_elapsed >= duration + maxf(dodge_roll_landing_duration, 0.0):
 			finish_dodge_roll()
 		return
 
-	# Each cardinal direction covers the same distance unless blocked.
+	# Preserve the existing animation timing.
+	var dive_fraction: float = clampf(dodge_roll_dive_fraction, 0.1, 0.8)
+	var dive_duration: float = duration * dive_fraction
+
+	# NEW: Divide total travel distance between dive and tumble.
+	var total_distance: float = maxf(dodge_roll_distance, 0.0)
+	var dive_distance: float = total_distance * dodge_roll_dive_distance_fraction
+	var tumble_distance: float = total_distance - dive_distance
+
+	# NEW: Calculate independent movement speeds.
+	var dive_speed: float = dive_distance / dive_duration
+	var tumble_speed: float = tumble_distance / (duration - dive_duration)
+
 	var step_time: float = minf(delta, duration - dodge_roll_elapsed)
-	var roll_speed: float = maxf(dodge_roll_distance, 0.0) / duration
-	var collision = move_and_collide(dodge_roll_direction * roll_speed * step_time)
+
+	# NEW: Accurately split movement when crossing between both phases.
+	var dive_time: float = clampf(
+		dive_duration - dodge_roll_elapsed,
+		0.0,
+		step_time
+	)
+	var tumble_time: float = step_time - dive_time
+
+	var travel_distance: float = (
+		dive_speed * dive_time
+		+ tumble_speed * tumble_time
+	)
+
+	# Maintain physical collisions throughout both movement phases.
+	var collision = move_and_collide(
+		dodge_roll_direction * travel_distance
+	)
+
 	dodge_roll_elapsed += step_time
 	var progress: float = clampf(dodge_roll_elapsed / duration, 0.0, 1.0)
-	var dive_fraction: float = clampf(dodge_roll_dive_fraction, 0.1, 0.8)
 
 	if progress < dive_fraction:
-		# Frame 0: longer directional dive with a tiny rise and fall.
+		# Frame 0: preserve the existing horizontal dive and hop.
 		var dive_progress: float = progress / dive_fraction
 		var lift: float = sin(dive_progress * PI) * maxf(dodge_roll_hop_height, 0.0)
+
 		set_dodge_roll_pose(0, dodge_roll_initial_angle(), lift)
+
 	else:
-		# Frame 1: touch the floor and tumble. Preserve the custom sink.
-		var tumble_progress: float = (progress - dive_fraction) / (1.0 - dive_fraction)
+		# Frame 1: preserve the original rotation and ground tumble.
+		var tumble_progress: float = (
+			(progress - dive_fraction) / (1.0 - dive_fraction)
+		)
+
 		var angle: float
+
 		if dodge_roll_direction == Vector2.RIGHT:
 			angle = lerpf(PI * 0.5, TAU, tumble_progress)
+
 		elif dodge_roll_direction == Vector2.LEFT:
 			angle = lerpf(-PI * 0.5, -TAU, tumble_progress)
+
 		else:
-			# Vertical rolls use an opposite-facing sprite, rotated upside down.
+			# Vertical rolls use the existing upside-down middle frame.
 			angle = PI
+
 		set_dodge_roll_pose(1, angle, 0.0)
+
+		# Preserve the sprite's custom ground dip.
+				# Preserve the existing grounded tumble depth.
 		sprite.position.y += dodge_roll_tumble_sink
 
-	# Frame 2: plant the approved kneeling pose and end travel/initial i-frames.
+		# Brief vertical vibration when Romulus contacts the ground.
+		var contact_time: float = maxf(dodge_roll_elapsed - dive_duration, 0.0)
+		var contact_shake_duration: float = 0.20
+		var contact_shake_strength: float = 18.0
+
+		# Gradually remove the vibration without interrupting the roll.
+		if contact_time < contact_shake_duration:
+			var shake_progress: float = contact_time / contact_shake_duration
+			sprite.position.y += cos(shake_progress * TAU) * contact_shake_strength * (1.0 - shake_progress)
+
+	# Frame 2: finish movement and plant the kneeling pose.
 	if progress >= 0.9999 or collision != null:
 		dodge_roll_elapsed = duration
 		velocity = Vector2.ZERO
+
 		set_dodge_roll_pose(2, 0.0, 0.0)
+
+		# Preserve the approved landing position.
 		sprite.position.y += dodge_roll_landing_sink
 
 
