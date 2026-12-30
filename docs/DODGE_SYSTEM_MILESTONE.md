@@ -1,5 +1,7 @@
 # Romulus — Quickstep & Dive Roll Technical Milestone
 
+**30 December follow-up:** This report preserves the original 24 December tuning and scope. The [Session 2 Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md#session-2--defensive-movement-refinement--stagger-escape-30-december-2026) supersedes the old prep-facing, threshold, travel and neutral-only dodge rules: immediate Circle movement lock, locked preparation facing, 450 px dive and initial-only i-frames, new vulnerable body roll and third-deflection body-roll escape. [Session 2 recording prompts](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2).
+
 **Date:** 24 December 2026 (Australia/Sydney)  
 **Status:** Core four-direction quickstep, stationary dodge preparation, dive roll and initial-only invulnerability accepted by the creator in local gameplay. H-key heavy attack test confirmed by the creator.  
 **Scope:** 2D Godot 4 / GDScript prototype; not a completed game.
