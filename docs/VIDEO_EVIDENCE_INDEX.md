@@ -1,5 +1,26 @@
 # Romulus Combat Prototype — Video Evidence Index
 
+## Defensive movement refinement — 30 December 2026
+
+**Recording list — pending upload / independent review.** Publish under [Session 2 recording prompts](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2). Preserve older videos as historical footage.
+
+| Recording | What to demonstrate |
+|---|---|
+| `Romulus_Optimized_Quickstep_Input.mp4` | Walk, tap Circle in each direction and show immediate movement lock, quickstep on release, then normal control after recovery. |
+| `Romulus_Dodge_Preparation_Direction_Lock.mp4` | Face right, hold Circle, aim down while stationary, then release. Show the right-facing ready pose remaining fixed until the downward dive. Repeat with another direction. |
+| `Romulus_Refined_Dive_Roll_Four_Directions.mp4` | Hold and release Circle in all four directions. Show the lifted dive, grounded tumble, long travel and kneeling recovery. |
+| `Romulus_Dive_Roll_Impact_Shake.mp4` | Show the side-facing dive in close view, emphasizing the brief ground-contact vibration and stable landing. |
+| `Romulus_Refined_Dive_Roll_IFrame_Test.mp4` | Enable H heavy AoE test; release Circle just before impact while still inside the AoE. Contrast a successful initial i-frame avoidance with a mistimed vulnerable roll. |
+| `Romulus_Initial_Body_Roll_Animation.mp4` | Use original recorded early body-roll footage if available. Do not recreate it as historical footage. |
+| `Romulus_Refined_Body_Roll_Four_Directions.mp4` | Perform quickstep then body roll in each cardinal direction. Show alternating stomach/back poses, shrinking, darkening, two impact pulses, deceleration and seated recovery. |
+| `Romulus_Quickstep_To_Body_Roll_Transition.mp4` | Tap Circle, tap again during the quickstep, and show the body roll begins as soon as the second tap is confirmed. Also show the short post-quickstep continuation window. |
+| `Romulus_Multidirectional_Body_Roll_Transition.mp4` | Quickstep left then body roll up; quickstep up then body roll right; quickstep down then body roll right. Show independent second direction. |
+| `Romulus_Body_Roll_Vulnerability_Test.mp4` | Use the H heavy AoE test to let the impact overlap an active body roll inside the radius; show damage, contrasting the dive's initial protection. |
+| `Romulus_Third_Deflection_Stagger_Body_Roll_Escape.mp4` | Enable C three-hit test. Deflect three strikes, show disorientation, tap Circle with a direction, show a short initial stagger then direct body roll and seated recovery. Demonstrate the roll is vulnerable. |
+| `Romulus_Complete_Dodge_System_Showcase.mp4` | Demonstrate single-tap quickstep, double-tap body roll, hold/release dive roll and third-deflection escape in one continuous combat clip. |
+
+Source scope: [30 December generated player reference](../Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd) is the generated reference, not a new verified local scene checkpoint.
+
 **Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), Normal & Precision Counter (21 December), Quickstep & Dive Roll (24 December), and Normal Jump & Heavy Jump Attack (26–27 December).  
 **Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations both final counter demonstrations and four dodge demonstrations. All four compressed jump clips are embedded in README; attachment URLs verified. Historical entries below retain their original publication context.
 
