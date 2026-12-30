@@ -123,7 +123,11 @@ Immediate movement lock on Circle press; a short tap performs a responsive quick
 
 Recording: `Romulus_Optimized_Quickstep_Input.mp4`.
 
-**UPLOAD VIDEO HERE — Optimized quickstep input**
+
+
+https://github.com/user-attachments/assets/cac249de-cdb6-4f56-b272-dc9af6d2f48f
+
+
 
 ### Dodge preparation direction lock
 
@@ -131,7 +135,35 @@ Romulus retains his initial ready pose while the analogue stick independently se
 
 Recording: `Romulus_Dodge_Preparation_Direction_Lock.mp4`.
 
-**UPLOAD VIDEO HERE — Dodge preparation direction lock**
+
+
+https://github.com/user-attachments/assets/b682c2d0-0c11-4913-92fa-3a0cd2a2b21c
+
+
+
+https://github.com/user-attachments/assets/be9357de-fde3-4069-bae4-fc589300c56e
+
+
+
+https://github.com/user-attachments/assets/1d1b78e4-1a0f-4e8d-b5c6-92fceccb5769
+
+
+
+https://github.com/user-attachments/assets/ad98aee3-7e37-4d6c-9e1a-69e647bf2812
+
+
+
+https://github.com/user-attachments/assets/7eb7e017-ef66-4ad0-9c17-dff5b5dd00f4
+
+
+
+https://github.com/user-attachments/assets/bfc35b51-e6ca-4f17-a4cc-0f20ceb38187
+
+
+
+https://github.com/user-attachments/assets/cc973148-3dba-489d-9b44-1a738b1c12a6
+
+
 
 ### Quickstep to body roll transition
 
@@ -139,7 +171,11 @@ A second Circle tap during quickstep or its short continuation window starts the
 
 Recording: `Romulus_Quickstep_To_Body_Roll_Transition.mp4`.
 
-**UPLOAD VIDEO HERE — Quickstep to body roll transition**
+
+
+https://github.com/user-attachments/assets/60479bc9-645b-48c0-88a2-0405c46bfa3d
+
+
 
 ### Third-deflection stagger body roll escape
 
@@ -147,7 +183,11 @@ After the third successive deflection, a single buffered Circle tap initiates th
 
 Recording: `Romulus_Third_Deflection_Stagger_Body_Roll_Escape.mp4`.
 
-**UPLOAD VIDEO HERE — Third-deflection stagger body roll escape**
+
+
+https://github.com/user-attachments/assets/c02f9f34-a343-4220-9a9a-a5f0c3efb9a4
+
+
 
 ## Additional refinements documented in Session 2
 
