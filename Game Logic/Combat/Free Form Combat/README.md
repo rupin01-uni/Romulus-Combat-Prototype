@@ -113,9 +113,11 @@ https://github.com/user-attachments/assets/f5395f1a-ed07-4567-8fb1-d69bdc31f6d9
 
 [Session 2 technical rules](Free%20Form%20Logic.md#session-2--defensive-movement-refinement--stagger-escape-30-december-2026) · [Generated player reference](Code/player_2026-12-30.gd) · [Complete mechanics list](../../../docs/ROMULUS_MECHANICS_LIST.md)
 
+[30 December Session 2 actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/ce31b17ef9ebc6c7019b55fff081da53212e0c6c) — both creator-exported files synchronized unchanged; all three script syntax checks passed. The scene contains four new five-frame body-roll animations.
+
 ## Gameplay videos — Session 2
 
-Four representative recordings selected by the creator; overlapping demonstrations are consolidated. Full mechanics and technical explanations are retained below and in [Free Form Logic](Free%20Form%20Logic.md). Publication is pending until the four GitHub attachment URLs are inserted.
+Four representative recordings selected by the creator; overlapping demonstrations are consolidated. Full mechanics and technical explanations are retained below and in [Free Form Logic](Free%20Form%20Logic.md). All four creator-selected recordings are published below; URL placements verified, playback not independently reviewed.
 
 ### Optimized quickstep input
 
