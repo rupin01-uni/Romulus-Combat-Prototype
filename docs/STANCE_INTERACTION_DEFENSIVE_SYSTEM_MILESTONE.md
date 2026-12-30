@@ -1,5 +1,7 @@
 # Romulus — Stance Interaction & Defensive System Milestone
 
+**30 December follow-up:** Third deflection now permits a buffered single Circle tap into a vulnerable body roll after a 0.12 s initial stagger lock. It resets endurance only on a valid roll start; the historical damage exit remains. Deflect 1/2 and counter properties retained. See [Session 2 Development Bible](ROMULUS_DEVELOPMENT_BIBLE.md#session-2--defensive-movement-refinement--stagger-escape-30-december-2026).
+
 **24 December follow-up:** Core neutral-only Circle quickstep and dive roll, including initial-only 0.10 s roll i-frames, are now implemented and creator-accepted; H heavy AoE test confirmed locally. Historical proposed X-tap/backflip and movement-enabled preparation rules below are superseded. Jump and qualifying dodge-to-deflection continuity/disorientation recovery remain future work. See [Dodge System Milestone](DODGE_SYSTEM_MILESTONE.md) and [updated plan](PRECISION_COUNTER_AND_DODGE_PLAN.md). This historical report retains its original source checkpoint.
 
 **Session:** 15–16 December 2026 (Sydney time)  
