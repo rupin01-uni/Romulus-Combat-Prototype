@@ -2,7 +2,7 @@
 
 ## Defensive movement refinement — 30 December 2026
 
-**Four creator-selected recordings — received as attachments, GitHub publication and independent review pending.** Publish under [Session 2 gameplay videos](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2). Redundant proposed recordings were removed from the upload list, not from the mechanical documentation. Preserve older videos as historical footage.
+**Four creator-selected recordings — published; corresponding GitHub attachment URLs verified, playback not independently reviewed.** Available under [Session 2 gameplay videos](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2). Redundant proposed recordings were removed from the upload list, not from the mechanical documentation. Preserve older videos as historical footage.
 
 | Recording | What it is intended to demonstrate |
 |---|---|
@@ -11,7 +11,7 @@
 | `Romulus_Quickstep_To_Body_Roll_Transition.mp4` | A second Circle tap during quickstep or its short continuation window starts the grounded double body roll. The second direction can be selected independently. The roll has no i-frames and ends with a seated recovery. |
 | `Romulus_Third_Deflection_Stagger_Body_Roll_Escape.mp4` | After the third successive deflection, a single buffered Circle tap initiates the body roll after the initial stagger lock. The escape is vulnerable and consumes the accumulated defensive endurance. |
 
-Source scope: [30 December generated player reference](../Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd) is the generated reference, not a new verified local scene checkpoint.
+Source scope: [30 December generated player reference](../Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd) is byte-identical to the uploaded canonical player at the [30 December Session 2 actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/ce31b17ef9ebc6c7019b55fff081da53212e0c6c). The matching local scene is also synchronized.
 
 **Milestones:** Training Dummy Behaviour (7 December 2026), player-side Thrust Moveset (11 December), enemy thrust interactions (13–15 December) Stance Interaction & Defensive System (15–16 December), Normal & Precision Counter (21 December), Quickstep & Dive Roll (24 December), and Normal Jump & Heavy Jump Attack (26–27 December).  
 **Evidence status:** The [README](../README.md) contains the earlier training-dummy and thrust footage plus four enemy thrust demonstrations and four stance demonstrations both final counter demonstrations and four dodge demonstrations. All four compressed jump clips are embedded in README; attachment URLs verified. Historical entries below retain their original publication context.
