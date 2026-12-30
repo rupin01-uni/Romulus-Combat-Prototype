@@ -537,17 +537,17 @@ Refinement and free-form transitions are one milestone. The goal is to connect t
 
 **Creator-accepted:** faster-feeling Circle arbitration with immediate movement lock, fixed preparation facing, independently selected dive direction, improved long-distance dive and impact shake, vulnerable four-direction double body roll with deceleration/seated recovery, and direct body-roll escape from third-deflection disorientation.
 
-**[UPLOAD TODAY'S VIDEOS HERE — Session 2 gameplay recordings](Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2)**
+**[WATCH — Session 2 gameplay recordings](Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2)**
 
 [Technical rules](Game%20Logic/Combat/Free%20Form%20Combat/Free%20Form%20Logic.md#session-2--defensive-movement-refinement--stagger-escape-30-december-2026) · [Complete mechanics list (names only)](docs/ROMULUS_MECHANICS_LIST.md) · [Generated player code reference](Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd)
 
-Verified actual runtime source remains the 27 December checkpoint pending matching creator-exported player script and scene; new code preserved separately. Four creator-selected videos are pending GitHub upload; duplicate planned demonstrations have been removed from the upload list.
+[30 December Session 2 actual-source checkpoint](https://github.com/rupin01-uni/Romulus-Combat-Prototype/commit/ce31b17ef9ebc6c7019b55fff081da53212e0c6c): both creator-exported files synchronized unchanged and Git blob hashes verified. All four new directional body-roll animations have five frames; script syntax checks passed. Four creator-selected videos are published in the session showcase. Full-scene execution and video playback not independently verified; licensed sprite art remains excluded.
 
 ## What is implemented?
 
 **[Complete mechanics list](docs/ROMULUS_MECHANICS_LIST.md)**
 
-- **Defensive refinements (30 December):** immediate Circle input lock, four-direction prep-facing lock and independently aimed dive, stronger ground-impact animation, second-tap body roll, and body-roll escape after third deflection. No new i-frames on quickstep or body roll. Creator-accepted; source sync pending.
+- **Defensive refinements (30 December):** immediate Circle input lock, four-direction prep-facing lock and independently aimed dive, stronger ground-impact animation, second-tap body roll, and body-roll escape after third deflection. No new i-frames on quickstep or body roll. Creator-accepted; source checkpoint verified.
 
 - **Four-direction movement and attack animations** with keyboard/controller input.
 - **Two-hit sword chains:** overhead (10 damage) → reverse (18 damage). Correctly timed inputs allow continued chaining.
