@@ -2,22 +2,14 @@
 
 ## Defensive movement refinement — 30 December 2026
 
-**Recording list — pending upload / independent review.** Publish under [Session 2 recording prompts](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2). Preserve older videos as historical footage.
+**Four creator-selected recordings — received as attachments, GitHub publication and independent review pending.** Publish under [Session 2 gameplay videos](../Game%20Logic/Combat/Free%20Form%20Combat/README.md#gameplay-videos--session-2). Redundant proposed recordings were removed from the upload list, not from the mechanical documentation. Preserve older videos as historical footage.
 
-| Recording | What to demonstrate |
+| Recording | What it is intended to demonstrate |
 |---|---|
-| `Romulus_Optimized_Quickstep_Input.mp4` | Walk, tap Circle in each direction and show immediate movement lock, quickstep on release, then normal control after recovery. |
-| `Romulus_Dodge_Preparation_Direction_Lock.mp4` | Face right, hold Circle, aim down while stationary, then release. Show the right-facing ready pose remaining fixed until the downward dive. Repeat with another direction. |
-| `Romulus_Refined_Dive_Roll_Four_Directions.mp4` | Hold and release Circle in all four directions. Show the lifted dive, grounded tumble, long travel and kneeling recovery. |
-| `Romulus_Dive_Roll_Impact_Shake.mp4` | Show the side-facing dive in close view, emphasizing the brief ground-contact vibration and stable landing. |
-| `Romulus_Refined_Dive_Roll_IFrame_Test.mp4` | Enable H heavy AoE test; release Circle just before impact while still inside the AoE. Contrast a successful initial i-frame avoidance with a mistimed vulnerable roll. |
-| `Romulus_Initial_Body_Roll_Animation.mp4` | Use original recorded early body-roll footage if available. Do not recreate it as historical footage. |
-| `Romulus_Refined_Body_Roll_Four_Directions.mp4` | Perform quickstep then body roll in each cardinal direction. Show alternating stomach/back poses, shrinking, darkening, two impact pulses, deceleration and seated recovery. |
-| `Romulus_Quickstep_To_Body_Roll_Transition.mp4` | Tap Circle, tap again during the quickstep, and show the body roll begins as soon as the second tap is confirmed. Also show the short post-quickstep continuation window. |
-| `Romulus_Multidirectional_Body_Roll_Transition.mp4` | Quickstep left then body roll up; quickstep up then body roll right; quickstep down then body roll right. Show independent second direction. |
-| `Romulus_Body_Roll_Vulnerability_Test.mp4` | Use the H heavy AoE test to let the impact overlap an active body roll inside the radius; show damage, contrasting the dive's initial protection. |
-| `Romulus_Third_Deflection_Stagger_Body_Roll_Escape.mp4` | Enable C three-hit test. Deflect three strikes, show disorientation, tap Circle with a direction, show a short initial stagger then direct body roll and seated recovery. Demonstrate the roll is vulnerable. |
-| `Romulus_Complete_Dodge_System_Showcase.mp4` | Demonstrate single-tap quickstep, double-tap body roll, hold/release dive roll and third-deflection escape in one continuous combat clip. |
+| `Romulus_Optimized_Quickstep_Input.mp4` | Immediate movement lock on Circle press; a short tap performs a responsive quickstep on release, followed by the existing recovery. |
+| `Romulus_Dodge_Preparation_Direction_Lock.mp4` | Romulus retains his initial ready pose while the analogue stick independently selects the direction of the eventual dive. The roll retains its existing initial-only i-frames. |
+| `Romulus_Quickstep_To_Body_Roll_Transition.mp4` | A second Circle tap during quickstep or its short continuation window starts the grounded double body roll. The second direction can be selected independently. The roll has no i-frames and ends with a seated recovery. |
+| `Romulus_Third_Deflection_Stagger_Body_Roll_Escape.mp4` | After the third successive deflection, a single buffered Circle tap initiates the body roll after the initial stagger lock. The escape is vulnerable and consumes the accumulated defensive endurance. |
 
 Source scope: [30 December generated player reference](../Game%20Logic/Combat/Free%20Form%20Combat/Code/player_2026-12-30.gd) is the generated reference, not a new verified local scene checkpoint.
 
