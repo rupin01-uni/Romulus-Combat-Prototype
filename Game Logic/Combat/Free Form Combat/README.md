@@ -115,11 +115,11 @@ https://github.com/user-attachments/assets/f5395f1a-ed07-4567-8fb1-d69bdc31f6d9
 
 ## Gameplay videos — Session 2
 
-**UPLOAD HERE:** Open this README in edit mode, find each matching heading, drag the compressed MP4 immediately below its bold upload prompt, then commit changes. Replace the prompt with the generated GitHub attachment URL, leaving the filename and description in place. No recordings for this session are attached yet.
+Four representative recordings selected by the creator; overlapping demonstrations are consolidated. Full mechanics and technical explanations are retained below and in [Free Form Logic](Free%20Form%20Logic.md). Publication is pending until the four GitHub attachment URLs are inserted.
 
 ### Optimized quickstep input
 
-Walk, tap Circle in each direction and show immediate movement lock, quickstep on release, then normal control after recovery.
+Immediate movement lock on Circle press; a short tap performs a responsive quickstep on release, followed by the existing recovery.
 
 Recording: `Romulus_Optimized_Quickstep_Input.mp4`.
 
@@ -127,91 +127,37 @@ Recording: `Romulus_Optimized_Quickstep_Input.mp4`.
 
 ### Dodge preparation direction lock
 
-Face right, hold Circle, aim down while stationary, then release. Show the right-facing ready pose remaining fixed until the downward dive. Repeat with another direction.
+Romulus retains his initial ready pose while the analogue stick independently selects the direction of the eventual dive. The roll retains its existing initial-only i-frames.
 
 Recording: `Romulus_Dodge_Preparation_Direction_Lock.mp4`.
 
 **UPLOAD VIDEO HERE — Dodge preparation direction lock**
 
-### Refined dive roll — four directions
-
-Hold and release Circle in all four directions. Show the lifted dive, grounded tumble, long travel and kneeling recovery.
-
-Recording: `Romulus_Refined_Dive_Roll_Four_Directions.mp4`.
-
-**UPLOAD VIDEO HERE — Refined dive roll — four directions**
-
-### Dive roll impact shake
-
-Show the side-facing dive in close view, emphasizing the brief ground-contact vibration and stable landing.
-
-Recording: `Romulus_Dive_Roll_Impact_Shake.mp4`.
-
-**UPLOAD VIDEO HERE — Dive roll impact shake**
-
-### Refined dive roll i-frame test
-
-Enable H heavy AoE test; release Circle just before impact while still inside the AoE. Contrast a successful initial i-frame avoidance with a mistimed vulnerable roll.
-
-Recording: `Romulus_Refined_Dive_Roll_IFrame_Test.mp4`.
-
-**UPLOAD VIDEO HERE — Refined dive roll i-frame test**
-
-### Initial body roll animation (optional BEFORE)
-
-Use original recorded early body-roll footage if available. Do not recreate it as historical footage.
-
-Recording: `Romulus_Initial_Body_Roll_Animation.mp4`.
-
-**UPLOAD VIDEO HERE — Initial body roll animation (optional BEFORE)**
-
-### Refined body roll — four directions
-
-Perform quickstep then body roll in each cardinal direction. Show alternating stomach/back poses, shrinking, darkening, two impact pulses, deceleration and seated recovery.
-
-Recording: `Romulus_Refined_Body_Roll_Four_Directions.mp4`.
-
-**UPLOAD VIDEO HERE — Refined body roll — four directions**
-
 ### Quickstep to body roll transition
 
-Tap Circle, tap again during the quickstep, and show the body roll begins as soon as the second tap is confirmed. Also show the short post-quickstep continuation window.
+A second Circle tap during quickstep or its short continuation window starts the grounded double body roll. The second direction can be selected independently. The roll has no i-frames and ends with a seated recovery.
 
 Recording: `Romulus_Quickstep_To_Body_Roll_Transition.mp4`.
 
 **UPLOAD VIDEO HERE — Quickstep to body roll transition**
 
-### Multidirectional body roll transition
-
-Quickstep left then body roll up; quickstep up then body roll right; quickstep down then body roll right. Show independent second direction.
-
-Recording: `Romulus_Multidirectional_Body_Roll_Transition.mp4`.
-
-**UPLOAD VIDEO HERE — Multidirectional body roll transition**
-
-### Body roll vulnerability test
-
-Use the H heavy AoE test to let the impact overlap an active body roll inside the radius; show damage, contrasting the dive's initial protection.
-
-Recording: `Romulus_Body_Roll_Vulnerability_Test.mp4`.
-
-**UPLOAD VIDEO HERE — Body roll vulnerability test**
-
 ### Third-deflection stagger body roll escape
 
-Enable C three-hit test. Deflect three strikes, show disorientation, tap Circle with a direction, show a short initial stagger then direct body roll and seated recovery. Demonstrate the roll is vulnerable.
+After the third successive deflection, a single buffered Circle tap initiates the body roll after the initial stagger lock. The escape is vulnerable and consumes the accumulated defensive endurance.
 
 Recording: `Romulus_Third_Deflection_Stagger_Body_Roll_Escape.mp4`.
 
 **UPLOAD VIDEO HERE — Third-deflection stagger body roll escape**
 
-### Complete dodge system showcase
+## Additional refinements documented in Session 2
 
-Demonstrate single-tap quickstep, double-tap body roll, hold/release dive roll and third-deflection escape in one continuous combat clip.
-
-Recording: `Romulus_Complete_Dodge_System_Showcase.mp4`.
-
-**UPLOAD VIDEO HERE — Complete dodge system showcase**
+- **Refined four-direction dive roll:** Lifted horizontal dive, independently tuned travel and grounded tumble, longer total displacement and vulnerable kneeling recovery.
+- **Ground-contact impact:** Silhouette-based grounding and a damped vertical shake emphasize the moment of impact without shifting the collider.
+- **Dive roll i-frames:** Only the initial 0.10 s of travel grants invulnerability; preparation, later tumble and recovery remain vulnerable. The earlier H-key heavy AoE demonstration remains historical evidence.
+- **Body roll development:** Early animation iterations were replaced by the accepted five-frame sequence. Alternating stomach/back sprites, perpendicular head orientation, reduced scale and brightness, ground dip and two synchronized impact pulses sell the roll. The first rotation covers more distance and the second slows before seated recovery.
+- **Multidirectional body roll:** The second tap's direction is independent of the first quickstep; a direct stagger escape can also travel in any cardinal direction.
+- **Body roll vulnerability:** Neither quickstep nor body roll grants i-frames. The dive roll alone retains its initial invulnerability among these three evasive moves.
+- **Combined defensive system:** Tap Circle for quickstep, tap again for body roll, or hold and release for dive roll. The separate third-deflection transition provides a direct body roll after a committed initial stagger. No universal cancel.
 
 ## Next session
 
